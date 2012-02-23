@@ -6,7 +6,7 @@ SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了�
 3. Showcase 演示了其他五花八门的被用于JavaEE应用的技术。
 
 ## Document
-* [Quick Start](http：//github.com/springside/springside4/wiki/QuickStart)
-* [Design](http://github.com/springside/springside4/wiki/Design)
+* [Quick Start](QuickStart)
+* [Design](Design)
 
 
