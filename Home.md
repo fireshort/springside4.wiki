@@ -12,5 +12,6 @@ SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了�
 * [Quick Start](http://github.com/springside/springside4/wiki/QuickStart) -- 快速开始指南
 * [Design](http://github.com/springside/springside4/wiki/Design) -- 设计与选型文档
 * [Reference](http://github.com/springside/springside4/wiki/Reference) -- 参考手册
+* [RoadMap](http://github.com/springside/springside4/wiki/RoadMap) -- 开发计划
 
 
