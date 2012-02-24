@@ -6,7 +6,7 @@ SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了�
 3. Showcase 演示了其他五花八门的被用于JavaEE应用的技术。
 
 ## DownLoad
- 4.0 RC1 will be comming soon, 请留意[TODO.txt] (http://github.com/springside/springside4/blob/master/TODO.txt)里的完成情况
+ 4.0 RC1 will be comming soon, 请留意[TODO.txt] (http://github.com/springside/springside4/blob/master/TODO.txt)的完成情况
 
 ## Document
 * [Quick Start](http://github.com/springside/springside4/wiki/QuickStart) -- 快速开始指南
