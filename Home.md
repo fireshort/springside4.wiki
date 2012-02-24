@@ -15,4 +15,7 @@ SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了�
 * [Reference Manual](http://github.com/springside/springside4/wiki/Reference) -- 参考手册
 * [RoadMap](http://github.com/springside/springside4/wiki/RoadMap) -- 开发计划
 
+## Resources
+* [Jenkins Online](http://ec2-107-22-29-7.compute-1.amazonaws.com/hudson)
+* [江南白衣的微博](http://www.weibo.com/calvin1978) 
 
