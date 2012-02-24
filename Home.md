@@ -5,9 +5,12 @@ SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了�
 2. Mini-Service 演示了一个迷你的SOAP/REST风格的Web Service。
 3. Showcase 演示了其他五花八门的被用于JavaEE应用的技术。
 
+## DownLoad
+ 4.0 RC1 will be comming soon, 请留意[TODO.txt] (http://github.com/springside/springside4/blob/master/TODO.txt)里的完成情况
+
 ## Document
 * [Quick Start](http://github.com/springside/springside4/wiki/QuickStart) -- 快速开始指南
 * [Design](http://github.com/springside/springside4/wiki/Design) -- 设计与选型文档
-* [RoadMap&ChangeLog] (http://github.com/springside/springside4/blob/master/TODO.txt) -- 开发计划与变更记录
+* [Reference](http://github.com/springside/springside4/wiki/Reference) -- 参考手册
 
 
