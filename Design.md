@@ -10,13 +10,11 @@
 **CSS Framework**： 随便挑的[Blueprint CSS](http://blueprintcss.org/)，提供了简便的布局能力和基本的页面美化。
 
 ## Database
-**ORM Framework**
-快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
+**ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
 
 追求高性能的应用，如mini-service这种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
 
-**Cache**:
-在JVM里的缓存，最老牌最多人用的依然是[Ehcache](http://ehcache.org/)，JBoss的infinispan喊得再大声也没多少人用。有时间要看看它被Teracotta收购后有什么新功能。 
+**Cache**： 在JVM里的缓存，最老牌最多人用的依然是[Ehcache](http://ehcache.org/)，JBoss的infinispan喊得再大声也没多少人用。有时间要看看它被Teracotta收购后有什么新功能。 
 
 而中央式的缓存，[Memcache](http://memcached.org/)已经成为了事实标准。而且当主创撒手不管后，社区现在反而有着稳定的更新。 Client方面，比较稳健选择的还是[Spymemcached](http://code.google.com/p/spymemcached/)。
 
@@ -27,15 +25,22 @@
 
 **Security Framework**： 选择[Apache Shiro](http://shiro.apache.org/)是因为SpringSecurity的代码复杂度已经超过了它的实际需要，扩展困难痛苦。另一个原因是SpringSecurity的基本API居然只支持基于角色的判断hasRole("Administrator")，而Shiro同时还支持我们其实更常用的基于Permission的判断(hasPermission("User:Edit"))。
 
-**JMS**: [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。
+**JMS**： [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。
 
-**Schedule**: 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务，有空同样看看它被Teracotta收购后有什么新功能。
+**Schedule**： 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务，有空同样看看它被Teracotta收购后有什么新功能。
 
 ##Utilizes
-**General** [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，连package名也改了的3.0版，全面支持泛型。 
+**General**： [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，3.0版连package名也改了，全面支持泛型。 
 
-[Guava](http://code.google.com/p/guava-libraries/) 最近是Google新鲜推出的优雅产品。但说它会完全替代其他的类库又不一定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache](http://commons.apache.org/io/)的好使。
- JodaTime2, Jackson, Dozer, POI,HttpClient， Hibernate Validator
+[Guava](http://code.google.com/p/guava-libraries/) Google新鲜推出的优雅产品。但说它会一桶天下又不定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache](http://commons.apache.org/io/)的好使。
+
+**XML**: 还是JDK自带的JAXB算了，不折腾。
+
+**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思而且性能比GSon1.X快很多。
+
+**Bean Validator**: JSR303 Bean Validator的用途越来越广， [Hibernate Validator](http://www.hibernate.org/subprojects/validator.html)没太多的竞争对手。
+
+最后[JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[HttpClient](http://hc.apache.org/)这种也没什么好说了，提一下[Dozer](http://dozer.sourceforge.net/)，在异构对象间复制值。
 
 ##Test
 Junit, Selenium2,
