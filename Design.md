@@ -23,7 +23,9 @@
 ## Services
 **SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
 
-**Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)。CXF也提供Restful的能力，但总有些小问题。Spring MVC也可以的。 但最后还是用Jersey，因为是标准，而且比较单纯。当然，如果性能是目标，直接写Servlet也没啥。 在Restful Client方面，暂时还没有JAX-RS标准，Jersey的Client是最好用的，比Apache HttpClient和Spring的RestTemplate好用。
+**Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)。CXF也提供Restful的能力，但总有些小问题。Spring MVC也可以的。 但最后还是用Jersey，因为是标准，而且比较单纯。当然，如果性能是目标，直接写Servlet也没啥。 
+
+在Restful Client方面，暂时还没有JAX-RS标准，Jersey的Client是最好用的，比Apache HttpClient和Spring的RestTemplate好用。
 
 **Security Framework**： 选择[Apache Shiro](http://shiro.apache.org/)是因为SpringSecurity的代码复杂度已经超过了它的实际需要，扩展困难痛苦。另一个原因是SpringSecurity的基本API居然只支持基于角色的判断hasRole("Administrator")，而Shiro同时还支持我们其实更常用的基于Permission的判断(hasPermission("User:Edit"))。
 
@@ -57,12 +59,12 @@
 
   用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。
 
-  用[H2 Database](http://www.h2database.com/)一是因为它的性能比Derby好得多，二来是用它的Standalone版本，不想在示例里使用嵌入式数据库，和实际的开发模式差别太大。
+  用[H2 Database](http://www.h2database.com/)的Standalone版本来演示，是因为不想使用嵌入式数据库，和实际的开发模式差别太大。另外H2的嵌入式版本在有些必须用到数据库的Unit Test中性能超快。
 
-  用[DBUnit|http://www.dbunit.org]来初始化系统默认数据和测试数据，是因为它能用数据库无关的XML语言来定义数据。
+  [DBUnit](http://www.dbunit.org)，可以像RoR的Yaml那样用XML定义数据库的系统默认数据或测试中的测试数据。
 
-  监控方面，一是使用JMX，二是像MongoDB那样提供Resful接口+JSON格式的数据。 
+  监控方面，可以使用JMX， 也可以像MongoDB那样提供Resful接口+JSON格式的数据。 
 
   另外，用[Perf4j](http://perf4j.codehaus.org/)来获取代码的执行效率，[Log4jdbc](http://code.google.com/p/log4jdbc/)查看实际执行SQL，都是纯个人爱好。
 
-  最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分好项目的默认选择了。
+  最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分好项目的共同爱好。
