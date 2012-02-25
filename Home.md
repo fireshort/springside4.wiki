@@ -1,5 +1,7 @@
 ## Introduction
-SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了三个示例应用：
+SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考架构，是Java企业级应用中主流的技术选型，以及最佳实践的总结与演示。
+
+它主要包含了三个示例应用：
 
 1. Mini-Web: 演示了一个迷你的CRUD Web应用。
 2. Mini-Service: 演示了一个迷你的SOAP/REST风格的Web Service。
@@ -16,6 +18,7 @@ SpringSide是一个基于Spring的JavaEE应用参考架构，它主要包含了�
 * [RoadMap](http://github.com/springside/springside4/wiki/RoadMap) -- 开发计划
 
 ## Resources
-* [Jenkins Online](http://ec2-107-22-29-7.compute-1.amazonaws.com/hudson)
+* [官方主站](http://www.springside.org.cn)
+* [讨论区](http://www.oschina.net/p/springside/)
 * [江南白衣的微博](http://www.weibo.com/calvin1978) 
 
