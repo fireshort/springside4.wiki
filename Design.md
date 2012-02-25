@@ -55,10 +55,14 @@
 ##Infrastructure
   JDK6这样没什么兼容性问题又成熟得一塌糊涂的版本建议大家都升级吧。JDK7也不错，有G1垃圾收集器和Try-Catch新语法这种语法糖。 
 
-  用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，平时一般连Eclipse插件都不用，因为不想拷贝War到Plugin目录浪费时间， 直接自己在代码里启动了。 
+  用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。
 
-  用[H2](http://www.h2database.com/)一是因为它的性能比Derby什么的好得多，二来是用它的Standalone版本，不想太嵌入式，和实际的开发模式差别太大。
+  用[H2 Database](http://www.h2database.com/)一是因为它的性能比Derby好得多，二来是用它的Standalone版本，不想在示例里使用嵌入式数据库，和实际的开发模式差别太大。
 
-  监控方面，一是使用JMX，二是像MongoDB那样提供Resful接口+JSON格式的数据。另外用[Perf4j](http://perf4j.codehaus.org/)来获取代码的执行效率，[Log4jdbc|http://code.google.com/p/log4jdbc/]查看实际执行SQL，都是纯个人爱好。
+  用[DBUnit|http://www.dbunit.org]来初始化系统默认数据和测试数据，是因为它能用数据库无关的XML语言来定义数据。
 
-  最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分项目的默认选择。
+  监控方面，一是使用JMX，二是像MongoDB那样提供Resful接口+JSON格式的数据。 
+
+  另外，用[Perf4j](http://perf4j.codehaus.org/)来获取代码的执行效率，[Log4jdbc](http://code.google.com/p/log4jdbc/)查看实际执行SQL，都是纯个人爱好。
+
+  最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分好项目的默认选择了。
