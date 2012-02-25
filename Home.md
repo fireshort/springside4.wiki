@@ -1,5 +1,5 @@
 ## Introduction
-SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考架构，是Java企业级应用中主流的技术选型，以及最佳实践的总结与演示。
+SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考架构，是JavaEE世界中主流的技术选型，以及最佳实践的总结与演示。
 
 它主要包含了三个示例应用：
 
