@@ -9,6 +9,8 @@
 
 **CSS Framework**： 随便挑的[Blueprint CSS](http://blueprintcss.org/)，提供了简便的布局能力和基本的页面美化。
 
+**JavaScrit/CSS Compress**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
+
 ## Database
 **ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
 
@@ -32,19 +34,23 @@
 ##Utilizes
 **General**： [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，3.0版连package名也改了，全面支持泛型。 
 
-[Guava](http://code.google.com/p/guava-libraries/) Google新鲜推出的优雅产品。但说它会一桶天下又不定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache](http://commons.apache.org/io/)的好使。
+[Guava](http://code.google.com/p/guava-libraries/) Google新鲜推出的优雅产品。但说它会一桶天下又不定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache Commons IO](http://commons.apache.org/io/)的好使。
 
-**XML**: 还是JDK自带的JAXB算了，不折腾。
+**XML**: 用JDK自带的JAXB就算了，不折腾。
 
-**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思而且性能比GSon1.X快很多。
+**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思而且比GSon1.X快很多。
 
 **Bean Validator**: JSR303 Bean Validator的用途越来越广， [Hibernate Validator](http://www.hibernate.org/subprojects/validator.html)没太多的竞争对手。
 
-最后[JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[HttpClient](http://hc.apache.org/)这种也没什么好说了，提一下[Dozer](http://dozer.sourceforge.net/)，在异构对象间复制值。
+最后，[Dozer](http://dozer.sourceforge.net/)，可以在异构对象间复制值。[Freemarker](http://www.freemarker.org/)即使不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这种也没什么好说了。提一下
 
 ##Test
-Junit, Selenium2,
-Mockito + PowerMock
+**Unit Test**: [JUnit](http://www.junit.org/)始终是正统，TestNG的功能如测试用例分组它也慢慢支持了。
+
+**Mock**: [Mockito](http://code.google.com/p/mockito/)的API比老牌的EasyMock更为优雅，而[PowerMock](http://code.google.com/p/powermock/)则能配合Mockito完成static方法，final方法这些Mockito做不了的mock。
+
+**Integration Test**:Selenium与WebDriver的合并后，最大改进是原来基于javascript的方案， 变成了直接调用浏览器的核心API，性能好了不少。
+
 
 ##Infrasture
-JDK6, Jetty7， DBUnit, Jenkins, Sonar
+JDK6, Jetty7， H2，DBUnit, Jenkins, Sonar，Perf4j
