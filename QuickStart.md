@@ -7,9 +7,10 @@
 
 ## Contents
 解压下载包后，会看到三个目录：
-* Modules  -- SpringSide自行封装的块，parent是公共的pom.xml，core是一些使用率最高的核心代码，extension是不一定会用上的扩展。
-* Examples -- 三个主要的示例项目。
-* Support  -- 其他杂项内容，如ActiveMQ服务器的推荐配置文件，Eclipse的推荐Formatter等。
+
+* Modules  -- SpringSide封装的代码。parent是公共的pom.xml，core是一些使用率最高的核心代码，extension是不一定会用上的扩展。
+* Examples -- 三个主要的示例项目，不再重复。
+* Support  -- 其他杂项内容，如ActiveMQ服务器的推荐配置文件，Eclipse的推荐Formatter等等。
 
 ## Run examples
 有个醒目的quick-start.bat可以运行，但都是标准的maven命令，自己敲一下键盘也可以。
