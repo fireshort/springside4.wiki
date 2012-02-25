@@ -1,10 +1,10 @@
 ## Introduction
 SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考架构，是JavaEE世界中主流的技术选型，以及最佳实践的总结与演示。
 
-它主要包含了三个示例应用：
+三个示例应用：
 
-1. Mini-Web: 演示了一个迷你的CRUD Web应用。
-2. Mini-Service: 演示了一个迷你的SOAP/REST风格的Web Service。
+1. Mini-Web: 一个迷你的CRUD Web应用。
+2. Mini-Service: 一个SOAP/REST风格的Web Service。
 3. Showcase: 演示了其他五花八门的JavaEE技术大派对。
 
 ## Download
