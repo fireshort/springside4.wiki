@@ -9,7 +9,7 @@
 
 **CSS Framework**： 随便挑的[Blueprint CSS](http://blueprintcss.org/)，提供了简便的布局能力和基本的页面美化。
 
-**JavaScrit/CSS Compress**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
+**JavaScrit/CSS Compressor**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
 
 ## Database
 **ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
@@ -29,7 +29,7 @@
 
 **Security Framework**： 选择[Apache Shiro](http://shiro.apache.org/)是因为SpringSecurity的代码复杂度已经超过了它的实际需要，扩展困难痛苦。另一个原因是SpringSecurity的基本API居然只支持基于角色的判断hasRole("Administrator")，而Shiro同时还支持我们其实更常用的基于Permission的判断(hasPermission("User:Edit"))。
 
-**JMS**： [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。
+**JMS**： [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。 Spring自带的JMS封装很好用。
 
 **Schedule**： 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务，有空同样看看它被Teracotta收购后有什么新功能。
 
@@ -40,9 +40,13 @@
 
 **XML**: 用JDK自带的JAXB就算了，不折腾。
 
-**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思而且比GSon1.X快很多。
+**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思，而且比GSon1.X快很多。
 
 **Bean Validator**: JSR303 Bean Validator的用途越来越广， [Hibernate Validator](http://www.hibernate.org/subprojects/validator.html)没太多的竞争对手。
+
+**Email**: Spring自带的Email封装挺好用的。
+
+**Logging**: [Slf4j](http://www.slf4j.org/)作为入口，早就替代了Apache Common Logging了，下面的实现还是选[Log4j](http://logging.apache.org/log4j/1.2/index.html)，虽然明显作者的后作Logback的实现与功能都更好，但架不住用户数的问题。
 
 最后，[Dozer](http://dozer.sourceforge.net/)，可以在异构对象间复制值。[Freemarker](http://www.freemarker.org/)即使不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这种也没什么好说了。提一下
 
@@ -61,7 +65,9 @@
 
   用[H2 Database](http://www.h2database.com/)的Standalone版本来演示，是因为不想使用嵌入式数据库，和实际的开发模式差别太大。另外H2的嵌入式版本在有些必须用到数据库的Unit Test中性能超快。
 
-  [DBUnit](http://www.dbunit.org)，可以像RoR的Yaml那样用XML定义数据库的系统默认数据或测试中的测试数据。
+  用[DBUnit](http://www.dbunit.org)，可以像RoR的Yaml那样用XML定义数据库的系统默认数据或测试中的测试数据。
+
+  用[Maven](http://maven.apache.org)，在项目构建脚本不复杂的时候的首选，否则就只能ant+ivy了，或者像hibernate和spring一样，用gradle.
 
   监控方面，可以使用JMX， 也可以像MongoDB那样提供Resful接口+JSON格式的数据。 
 
