@@ -17,5 +17,5 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 ## Resources
 * [讨论区](http://www.oschina.net/p/springside/)
-* 江南白衣的微博](http://www.weibo.com/calvin1978) 
+* [江南白衣的微博](http://www.weibo.com/calvin1978) 
 
