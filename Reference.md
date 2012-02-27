@@ -1,3 +1,3 @@
 [Spring MVC](https://github.com/springside/springside4/wiki/SpringMVC)
 
-[Shiro](https://github.com/springside/springside4/wiki/Shiro)
+[Maven](https://github.com/springside/springside4/wiki/Maven)
