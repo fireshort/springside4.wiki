@@ -22,11 +22,10 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
 	</context-param>
 
 3.在用到ApplicationContext的测试用例中，也需要定义
-
-   @ContextConfiguration(locations = { "/applicationContext.xml" })
-
-   @ActiveProfiles("test")
-
-   public class AccountDaoTest extends SpringTxTestCase {
-   }
+<pre>
+    @ContextConfiguration(locations = { "/applicationContext.xml" })
+    @ActiveProfiles("test")
+    public class AccountDaoTest extends SpringTxTestCase {
+    }
+</pre>
 
