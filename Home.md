@@ -3,7 +3,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 1. Mini-Web: 一个迷你的CRUD Web应用
 2. Mini-Service: 一个SOAP/REST风格的Web Service。
-3. Showcase: 演示了其他五花八门的JavaEE技术大派对。
+3. Showcase: 五花八门的JavaEE技术大派对。
 
 ## Download
  4.0 RC1 will be comming soon, 请留意[TODO] (http://github.com/springside/springside4/blob/master/TODO.txt)的完成情况。
@@ -16,6 +16,6 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [RoadMap](http://github.com/springside/springside4/wiki/RoadMap) -- 开发计划
 
 ## Resources
-* [讨论区](http://www.oschina.net/p/springside/)
+* [OSChina讨论区](http://www.oschina.net/p/springside/)
 * [江南白衣的微博](http://www.weibo.com/calvin1978) 
 
