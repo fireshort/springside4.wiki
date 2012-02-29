@@ -33,7 +33,8 @@ TestNG的皇牌功能，可以将用例分成几组，比如超慢的Nightly组�
       </configuration>
     </plugin>
 ```
-**TestCase**, testSlow()将不会被执行。
+TestCase中的testSlow()将不会被执行。
+
 ```java
     public class AppTest {
       @Test
