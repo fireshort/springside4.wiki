@@ -22,6 +22,9 @@ TestNG的皇牌功能，可以将用例分成几组，比如超慢的Nightly组�
 
 在Maven的测试插件里没这个麻烦，它会自行读取@Category标签来过滤。
 
+**pom.xml**
+
+```xml
     <plugin>
       <artifactId>maven-surefire-plugin</artifactId>
       <version>2.11</version>
@@ -29,8 +32,10 @@ TestNG的皇牌功能，可以将用例分成几组，比如超慢的Nightly组�
         <groups>com.mycompany.SlowTests</groups>
       </configuration>
     </plugin>
+```
+**Testcase**
 
-
+```java
     public class AppTest {
       @Test
       @Category(com.mycompany.SlowTests.class)
@@ -44,4 +49,4 @@ TestNG的皇牌功能，可以将用例分成几组，比如超慢的Nightly组�
         System.out.println("fast");
       }
     }
-
+```
