@@ -29,23 +29,22 @@ TestNG的皇牌功能，可以将用例分成几组，比如超慢的Nightly组�
       <artifactId>maven-surefire-plugin</artifactId>
       <version>2.11</version>
       <configuration>
-        <groups>com.mycompany.SlowTests</groups>
+        <groups>com.mycompany.FastTests</groups>
       </configuration>
     </plugin>
 ```
-**Testcase**
-
+**TestCase**, testSlow将不会被执行。
 ```java
     public class AppTest {
       @Test
-      @Category(com.mycompany.SlowTests.class)
+      @Category(SlowTests.class)
       public void testSlow() {
         System.out.println("slow");
       }
 
       @Test
-      @Category(com.cmycompany.FastTests.class)
-      public void testSlow() {
+      @Category(FastTests.class)
+      public void testFast() {
         System.out.println("fast");
       }
     }
