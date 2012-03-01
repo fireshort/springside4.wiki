@@ -42,7 +42,7 @@
 /account/user/** = perms["user:view"]
 /account/group/** = perms["group:view"] 
 ```
-  authc filter 监听/login的POST请求(Get的不管)进行登录认证。如果成功就跳到上面配的successfulUrl，如果失败就forward到login page，不过这时候就是POST的，那个打酱油的LoginController要注意。
+  authc filter 监听/login的POST请求(Get的不管)进行登录认证。如果成功就跳回前一个页面 或者上面配的successfulUrl，如果失败就forward到login page，不过这时候就是POST的，那个打酱油的LoginController要注意。
       
   logout filter 负责监听/logout，所以把"退出登录"的链接设为/logout即可
  
