@@ -34,3 +34,4 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
     }
 ```
 
+在springside里只演示了production和test两个环境，当然实际还有本人开发环境，集成测试环境等等一堆环境，需要大家有效的利用spring的Profile功能，与Spring的properties文件加载时可顺位覆盖的特性(放一些不在版本管理中的local properties文件)，灵活的组合自己的环境管理。
