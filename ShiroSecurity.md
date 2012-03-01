@@ -1,55 +1,56 @@
 # Shiro Security
 ## Overview
 ### 1.权限模型
-  除了够简单，Shiro与SpringSecurity的不同在于支持权限判断与角色判断两套API，代码里既可以简单的判断hasRole("administrator")，也可以更准确的判断hasPermission("Order:Approve")。
+除了够简单，Shiro与SpringSecurity的不同在于支持权限判断与角色判断两套API，代码里既可以简单的判断hasRole("administrator")，也可以更准确的判断hasPermission("Order:Approve")。
 
-  实际上，大部分的应用都采用后者，角色只用来组织管理一堆权限的集合，而不会在最终代码(JSP, URL Filter, Java Code)里用作直接的权限判断。
+实际上，大部分的应用都采用后者，角色只用来组织管理一堆权限的集合，而不会在最终代码(JSP, URL Filter, Java Code)里用作直接的权限判断。
 
-  而SpringSecurity和JAAS却都只支持基于角色判断的API，所以在以前的代码里都会别扭的把Role当Permission来使用("ROLE_User:Approve")。
+而SpringSecurity和JAAS却都只支持基于角色判断的API，所以在以前的代码里都会别扭的把Role当Permission来使用("ROLE_User:Approve")。
 
-  当然Shiro也有个小问题，对于Role的判断支持or的操作，对于Permission只支持and的，不知道是概念问题还是怎么。
+当然Shiro也有个小问题，对于Role的判断支持or的操作，对于Permission只支持and的，不知道是概念问题还是怎么。
 
 ### 2.权限构造
-  另一个不同的地方是， SpringSecurity用户的权限在login时就构造好并保存在session中。如果中途改变用户或角色的权限，只能想办法把他踢走重登录才能生效。 而Shiro会在每次检验权限时才查询权限。当然，为了性能考虑，Shiro提供了起码两种权限缓存方案，一种是存在JVM内存中，一种是放在Ehcache里。 
+另一个不同的地方是， SpringSecurity用户的权限在login时就构造好并保存在session中。如果中途改变用户或角色的权限，只能想办法把他踢走重登录才能生效。 而Shiro会在每次检验权限时才查询权限。当然，为了性能考虑，Shiro提供了起码两种权限缓存方案，一种是存在JVM内存中，一种是放在Ehcache里。 
 
-  这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后清除shiro的权限缓存，见mini-web的AccountManager
+这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后清除shiro的权限缓存，见mini-web的AccountManager
 
 ### 3.权限控制模型
-  权限控制分为URL，页面内容和Java代码三层。 老规矩是URL的控制在一个Spring的applicationContext.xml里配置，页面内容用taglib，java代码用Annotation。
+权限控制分为URL，页面内容和Java代码三层。 老规矩是URL的控制在一个Spring的applicationContext.xml里配置，页面内容用taglib，java代码用Annotation。
 
 ## Step by Step
 ###Step1. 创建一个login.jsp
-  默认的input框名字应该是user,password和rememberMe。
+默认的input框名字应该是user,password和rememberMe。
 
-  注意实际的login和logout操作都是由配置在applicationContext.xml中的shiroFilter来完成的，所以即使是在SpringMVC里写一个打酱油的Controller，它也只应该负责显示初始的login.jsp和登录如果失败再次显示login.jsp。
+如果登录出现异常，它会放一个叫"shiroLoginFailure"的requestAttribute,内容则是Exception的类名。
+
+注意实际的login和logout操作都是由配置在applicationContext.xml中的shiroFilter来完成的，所以即使是在SpringMVC里写一个打酱油的Controller，它也只应该负责显示初始的login.jsp和登录如果失败再次显示login.jsp。
 
 ###Step2. 实现一个AuthorizingRealm
-   实现查找用户，查找权限的函数，最好再封装一下更方便的清理权限数据缓存的函数。
+ 实现查找用户，查找权限的函数。
 
 ###Step3. web.xml里ShiroFilter统统管起来
-    用Shiro filter管住/*，注意这里spring的DelegatingFilterProxy，需要在applcationContext.xml里定义一个与filter-name 同名的bean
+ 用Shiro filter管住/*，注意这里spring的DelegatingFilterProxy，需要在applcationContext.xml里定义一个与filter-name 同名的bean
 
 ###Step4. applicationContext.xml中的配置
-    最重要是ShiroFilter中filterChainDefinitions的配置，配置从上到下，以最上面的为准
-    详细的解释在这里： http://shiro.apache.org/web.html#Web-defaultfilters， 而mini-web的配置如下：
+  最重要是ShiroFilter中filterChainDefinitions的配置，配置从上到下，以最上面的为准
+ 详细的解释在这里： http://shiro.apache.org/web.html#Web-defaultfilters， 而mini-web的配置如下：
 
 ```
-	/login = authc
-	/logout = logout
-	/static/** = anon
-    	/account/user/** = perms["user:view"]
-    	/account/group/** = perms["group:view"] 
+/login = authc
+/logout = logout
+/static/** = anon
+/account/user/** = perms["user:view"]
+/account/group/** = perms["group:view"] 
 ```
-      authc filter 监听/login的POST请求(Get的不管)进行登录认证。如果成功就跳到上面配的successfulUrl，如果失败就forward到login page，不过这时候就是POST的，那个打酱油的LoginController要注意。
+  authc filter 监听/login的POST请求(Get的不管)进行登录认证。如果成功就跳到上面配的successfulUrl，如果失败就forward到login page，不过这时候就是POST的，那个打酱油的LoginController要注意。
       
-      logout filter 负责监听/logout，所以把"退出登录"的链接设为/logout即可
+  logout filter 负责监听/logout，所以把"退出登录"的链接设为/logout即可
  
-      /static/** 这些静态图片都不需要监控，轻轻放过，然后后面几个link就需要permission控制了。
+  /static/** 这些静态图片都不需要监控，轻轻放过，然后后面几个link就需要permission控制了。
 
 #Step5. JSP内容控制
-    http://shiro.apache.org/web.html#Web-taglibrary， 提供了那些必然有的标签，如<guest>表示只有未登录才显示(显示请登录)，<user>表示只有登录了才显示(显示请退出)，<hasPermission>检查权限等等.
+ http://shiro.apache.org/web.html#Web-taglibrary， 提供了那些必然有的标签，如<guest>表示只有未登录才显示(显示请登录)，<user>表示只有登录了才显示(显示请退出)，<hasPermission>检查权限等等.
 
-    比较有趣是显示当前用户的标签，你可以在reaml登录时自定义一个用户对象，然后用<shiro:principal property="firstName"/> 显示想显示的属性。
-      
+ 比较有趣是显示当前用户的标签，你可以在reaml登录时自定义一个用户对象，然后用显示下面的标签想显示的属性。
 
-
+    <principal property="firstName"/> 
