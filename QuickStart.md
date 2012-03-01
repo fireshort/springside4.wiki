@@ -1,5 +1,5 @@
 ## Preparation
-那种一点都不环保的100多M的傻瓜安装包不会再有了。你需要:
+那种一点都不环保的100多M的傻瓜安装包不会再有了。你首先需要的是下载依赖包时的一点点耐心，然后是：
 
 1. Install JDK 6.0+ and set the JAVA_HOME.
 2. Install Maven 3.0.4 and set the PATH. 
