@@ -15,7 +15,7 @@
 这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后清除shiro的权限缓存，见mini-web的AccountManager
 
 ### 3.权限控制模型
-权限控制分为URL，页面内容和Java代码三层。 老规矩是URL的控制在一个Spring的applicationContext.xml里配置，页面内容用taglib，java代码用Annotation。
+权限控制分为页面内容，URL，和Java代码三层。 老规矩是页面内容用taglib，URL的控制在applicationContext.xml里配置，java代码用Annotation。页面内容的控制保证了善良的用户不会点击自己无权限的功能。而对于恶意用户，在URL还是Java层(又分Controller或Service两层)进行校验可按实际需求而定。
 
 ## Step by Step
 ###Step1. 创建一个login.jsp
@@ -47,6 +47,8 @@
   logout filter 负责监听/logout，所以把"退出登录"的链接设为/logout即可
  
   /static/** 这些静态图片都不需要监控，轻轻放过，然后后面几个link就需要permission控制了。
+
+  另外RememberMe默认由cookie实现，有效时间一年，如果需要改变，配置新的RememberMeManager并注入SecurityManager.
 
 #Step5. JSP内容控制
  http://shiro.apache.org/web.html#Web-taglibrary， 提供了那些必然有的标签，如<guest>表示只有未登录才显示(显示请登录)，<user>表示只有登录了才显示(显示请退出)，<hasPermission>检查权限等等.
