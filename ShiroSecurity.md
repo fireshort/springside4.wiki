@@ -58,6 +58,6 @@
     <principal property="firstName"/> 
 
 ## 让人忧伤的问题
-   与Spring Data JPA同时使用时，ShiroFilterFacotryBean的BeanPostProcessor报找不到XXDao类，可能是Spring Data JPA的BeanPostProcessor还没完成自己的任务吧。看了下Shiro里也没干啥，所以自己copy&paste了一个ShiroFilterFactoryBean出来，取消BeanPostProcessor定义的方法，暂时性的规避这个问题。
+   与Spring Data JPA同时使用时，ShiroFilterFacotryBean的BeanPostProcessor报找不到XXDao类，可能是Spring Data JPA的BeanPostProcessor还没完成自己的任务吧。看了下Shiro里也没干啥，所以自己copy&paste了一个ShiroFilterFactoryBean出来，让它不要implement BeanPostProcessor接口，暂时性的规避这个问题。
 
 [返回参考手册](https://github.com/springside/springside4/wiki)
