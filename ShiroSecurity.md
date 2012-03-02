@@ -50,7 +50,7 @@
 
   另外RememberMe默认由cookie实现，有效时间一年，如果需要改变，配置新的RememberMeManager并注入SecurityManager.
 
-#Step5. JSP内容控制
+###Step5. JSP内容控制
  http://shiro.apache.org/web.html#Web-taglibrary， 提供了那些必然有的标签，如<guest>表示只有未登录才显示(显示请登录)，<user>表示只有登录了才显示(显示请退出)，<hasPermission>检查权限等等.
 
  比较有趣是显示当前用户的标签，你可以在reaml登录时自定义一个用户对象，然后用显示下面的标签想显示的属性。
