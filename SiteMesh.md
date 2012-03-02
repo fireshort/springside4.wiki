@@ -21,7 +21,7 @@
 ```
 
 ###配置陷阱
-1.注意SiteMesh官网文档中的exclude有拼写错误，不要copy&paste。
-2.虽然官网例子的路径是/static/*， 但实际配置发现只有/static/能工作，不能有*.
+1. 注意SiteMesh官网文档中的exclude有拼写错误，不要copy&paste。
+2. 虽然官网例子的路径是/static/*， 但实际配置发现只有/static/能工作，不能有*.
 
 [返回参考手册](https://github.com/springside/springside4/wiki/Reference)
