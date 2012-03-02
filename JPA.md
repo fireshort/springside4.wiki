@@ -7,9 +7,7 @@
 	}
 ```
 
-使用上很简单，快速浏览一下它的文档就够了
-
-http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/
+使用上很简单，快速浏览一下[它的在线文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)就够了。 另外在IBM DW上有一个很详细的中文版教程 -- [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html)
 
 只有一个坑爹的地方，如果要为UserDao扩展方法，会新增一个UserDaoCustom接口，这时候，实现类的名字必须是UserDaoImpl，而不是UserDaoCustomImpl。
 
