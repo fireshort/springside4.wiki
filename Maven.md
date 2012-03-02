@@ -51,6 +51,9 @@ TestCase中的testSlow()将不会被执行。
     }
 ```
 ##3.脚本？脚本！！
-   虽然Maven的理想很丰满，什么都是插件，什么都是阶段，但实际项目还是有很多需要干点小事情的时候，比如springside里更新本地测试数据库。这时候有几种选择，一种是用ant脚本，需要依赖包的时候用ant的maven插件，另一种是maven里用antrun插件。
+   虽然Maven的理想很丰满，什么都是插件，什么都是阶段，但实际项目还是有很多需要脚本干点小事情的时候，比如springside里更新本地测试数据库。这时候有几种选择，一种是用ant脚本，需要依赖包的时候用ant的maven插件，另一种是maven里用antrun插件。
 
-   因为Ant的maven插件老是被忘记下，所以springside里选择了用maven的antrun插件，另外也不搞什么阶段了，定义出独立的profile，然后如下运行： mvn -Prefreshdb antrun:run
+   因为Ant的maven插件老是被忘记下，所以springside里选择了用maven的antrun插件，另外也不搞什么阶段了，定义出独立的profile，直接运行goal： mvn -Prefreshdb antrun:run
+
+
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
