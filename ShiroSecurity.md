@@ -9,12 +9,12 @@
 
 当然Shiro也有个小问题，对于Role的判断支持or的操作，对于Permission只支持and的，不知道是概念问题还是怎么。
 
-### 2.权限构造
+### 2.用户权限构造
 另一个不同的地方是， SpringSecurity用户的权限在login时就构造好并保存在session中。如果中途改变用户或角色的权限，只能想办法把他踢走重登录才能生效。 而Shiro会在每次检验权限时才查询权限。当然，为了性能考虑，Shiro提供了起码两种权限缓存方案，一种是存在JVM内存中，一种是放在Ehcache里。 
 
 这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后清除shiro的权限缓存，见mini-web的AccountManager
 
-### 3.权限控制模型
+### 3.权限控制
 权限控制分为页面内容，URL，和Java代码三层。 老规矩是页面内容用taglib，URL的控制在applicationContext.xml里配置，java代码用Annotation。页面内容的控制保证了善良的用户不会点击自己无权限的功能。而对于恶意用户，在URL还是Java层(又分Controller或Service两层)进行校验可按实际需求而定。
 
 ## Step by Step
@@ -56,3 +56,8 @@
  比较有趣是显示当前用户的标签，你可以在reaml登录时自定义一个用户对象，然后用显示下面的标签想显示的属性。
 
     <principal property="firstName"/> 
+
+## 让人忧伤的问题
+   与Spring Data JPA同时使用时，ShiroFilterFacotryBean的BeanPostProcessor报找不到XXDao类，可能是Spring Data JPA的BeanPostProcessor还没完成自己的任务吧。看了下Shiro里也没干啥，所以自己copy&paste了一个ShiroFilterFactoryBean出来，取消BeanPostProcessor定义的方法，暂时性的规避这个问题。
+
+[返回参考手册](https://github.com/springside/springside4/wiki)
