@@ -37,4 +37,4 @@
 在mini-web里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
 
 ### 3. SpringSide Modules
-暂时的只有一个Jpas只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
+暂时的Jpas里只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
