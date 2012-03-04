@@ -94,7 +94,8 @@ public class UserController {
 	@RequestMapping(value = "save")
 	public String save(User user, RedirectAttributes redirectAttributes) {
 		accountManager.saveUser(user);
-		redirectAttributes.addFlashAttribute("message", "Create user " + user.getLoginName() + " success");
+		redirectAttributes.addFlashAttribute("message", "Create user " + user.getLoginName()
+                + " success");
 		return "redirect:/account/user/";
 	}
 }
@@ -116,7 +117,8 @@ public class UserDetailController {
 	@RequestMapping(value = "save/{id}")
 	public String save(@ModelAttribute("user") User user, RedirectAttributes redirectAttributes) {
 		accountManager.saveUser(user);
-		redirectAttributes.addFlashAttribute("message", "Modify user " + user.getLoginName() + " success");
+		redirectAttributes.addFlashAttribute("message", "Modify user "  + user.getLoginName() 
+                + " success");
 		return "redirect:/account/user/";
 	}
 
