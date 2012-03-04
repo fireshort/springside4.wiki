@@ -9,8 +9,8 @@ Blueprint CSS 提供了最基本的页面/表单美化 和 Layout控制能力。
 
 
 ##2. 定制化typography部分
-Blueprint的typography和form虽然能让你偷不少懒，但有点管得太多了，最明显是一些颜色的部分，比如下面的Table部分，还有<a>链接的部分。
-自己认真做的项目，可能要自己逐条Review一下。
+Blueprint的typography和form虽然能让你偷不少懒，但有点管得太多了，最明显是一些颜色的部分，比如下面的Table部分，还有链接颜色。
+不是快速开发的原型项目，可能要自己逐条Review一下。
 
 ```css
 thead th {background:#c3d9ff;}
