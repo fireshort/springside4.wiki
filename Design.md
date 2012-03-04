@@ -75,5 +75,5 @@
 
   最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分好项目的共同爱好。
 
-## 7. RoadMap
-  请看 [RoadMap] (http://github.com/springside/springside4/wiki/Roadmap) 
+## 7. 未来计划
+  请看 [RoadMap] (http://github.com/springside/springside4/wiki/Roadmap) 。
