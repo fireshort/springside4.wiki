@@ -1,4 +1,4 @@
-## Web
+## 1. Web
 **MVC Framwork**： SpringMVC3.0 Restful的风格终于回归了MVC框架的简单本质，对比之下Struts2概念太复杂更新又太懒了。
 
 **Template**：JSP2.0且尽量使用JSP EL而不是taglib，一向是SpringSide的推荐，Freemarker们始终有点小众。
@@ -11,7 +11,7 @@
 
 **JavaScrit/CSS Compressor**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
 
-## Database
+## 2. Database
 **ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
 
 追求高性能的应用，如mini-service这种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
@@ -20,7 +20,7 @@
 
 而中央式的缓存，[Memcache](http://memcached.org/)已经成为了事实标准。而且当主创撒手不管后，社区现在反而有着稳定的更新。 Client方面，比较稳健选择的还是[Spymemcached](http://code.google.com/p/spymemcached/)。
 
-## Services
+## 3. Services
 **SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
 
 **Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)。CXF也提供Restful的能力，但总有些小问题。Spring MVC也可以的。 但最后还是用Jersey，因为是标准，而且比较单纯。当然，如果性能是目标，直接写Servlet也没啥。 
@@ -33,7 +33,7 @@
 
 **Schedule**： 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务，有空同样看看它被Teracotta收购后有什么新功能。
 
-##Utilizes
+## 4. Utilizes
 **General**： [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，3.0版连package名也改了，全面支持泛型。 
 
 [Guava](http://code.google.com/p/guava-libraries/) Google新鲜推出的优雅产品。但说它会一桶天下又不定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache Commons IO](http://commons.apache.org/io/)的好使。
@@ -50,7 +50,7 @@
 
 最后，[Dozer](http://dozer.sourceforge.net/)，可以在异构对象间复制值。[Freemarker](http://www.freemarker.org/)即使不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这种也没什么好说了。提一下
 
-##Test
+## 5. Test
 **Unit Test**: [JUnit](http://www.junit.org/)始终是正统，TestNG的功能如测试用例分组它也慢慢支持了。
 
 **Mock**: [Mockito](http://code.google.com/p/mockito/)的API比老牌的EasyMock更为优雅，而[PowerMock](http://code.google.com/p/powermock/)则能配合Mockito完成static方法，final方法这些Mockito做不了的mock。
@@ -58,7 +58,7 @@
 **Integration Test**:Selenium与WebDriver的合并后，最大改进是原来基于javascript的方案， 变成了直接调用浏览器的核心API，性能好了不少。
 
 
-##Infrastructure
+## 6. Infrastructure
   JDK6这样没什么兼容性问题又成熟得一塌糊涂的版本建议大家都升级吧。JDK7也不错，有G1垃圾收集器和Try-Catch新语法这种语法糖。 
 
   用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。
@@ -74,3 +74,6 @@
   另外，用[Perf4j](http://perf4j.codehaus.org/)来获取代码的执行效率，[Log4jdbc](http://code.google.com/p/log4jdbc/)查看实际执行SQL，都是纯个人爱好。
 
   最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分好项目的共同爱好。
+
+## 7. RoadMap
+  请看 [RoadMap] (http://github.com/springside/springside4/wiki/Roadmap) 
