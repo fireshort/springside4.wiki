@@ -29,6 +29,7 @@ public class User extends IdEntity {
 }
 ```
    2.2 执行JpaMapptingTest校验正确。
+
    2.3 Spring能自动扫描@Entity类，无需配置。
 
 ## 3. DAO
@@ -46,7 +47,7 @@ public interface UserDao extends PagingAndSortingRepository<User, Long> {
 
 ## 4.Service
 
-   4.1 按业务划分新建或使用已有Service，根据需求添加方法定义。注意事务定义。
+   4.1 按业务划分新建或使用已有Service，根据需求添加方法定义。 注意事务定义。
 ```java
 @Component
 @Transactional(readOnly = true)
@@ -68,7 +69,7 @@ public class AccountManager {
 
 ## Web Controller
    
-  4.1  写一个Controller负责List, Create, Delete
+  4.1  写一个Controller负责List, Create, Delete。
 
 ```java
 @Controller
@@ -130,6 +131,6 @@ public class UserDetailController {
 
 ##5. JSP
 
-   5.1 写一个List页面，一个Form页面，例子略。
+   5.1 写一个List页面，一个Form页面， 参见mini-web。
 
    5.2 对关键页面流程应该编写Selenium功能测试用例。
