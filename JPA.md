@@ -7,11 +7,15 @@
 	}
 ```
 
-使用上很简单，快速浏览一下[它的在线文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)就够了。 另外在IBM DW上有一个很详细的中文版教程 -- [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html)
+使用上很简单，快速浏览一下下面的资料就够了。 
 
 只有一个坑爹的地方，如果要为UserDao扩展方法，会新增一个UserDaoCustom接口，这时候，实现类的名字必须是UserDaoImpl，而不是UserDaoCustomImpl。
 
 另外，除了智能地翻译连Less,Not,And,Or都支持的方法名，它当然也可以直接用@Query在方法上标注复杂的查询语句。
+
+###资料
+* [官方文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)
+* [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) IBM DW上的中文版教程.
 
 ## JPA
 ### 1. NamingStrategy ###
@@ -28,3 +32,9 @@
 		</property>
 	</bean>
 ```
+
+### 2. 测试所有Mapping的Case
+在mini-web里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
+
+### 3. SpringSide Modules
+暂时的只有一个Jpas只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
