@@ -14,3 +14,5 @@
 ###FindBugs
 * Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block"
 * Disable "Correctness - Field not initialized in constructor"
+* Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"
+* Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"
