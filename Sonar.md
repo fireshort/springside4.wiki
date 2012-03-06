@@ -1,11 +1,16 @@
+##Overview
+   [Sonar](http://www.sonarsource.org/) -- an open platform to manage code quality. 是SCM, CI, Issue Tracker,Wiki外，另一个必不可少的项目管理软件，什么maven site，什么Jenkins插件，和它比都弱爆了。
+
 ##Changes from Sonar way
 ###Whole
 * Change all Blocker to Critical
 
 ###Checkstyle
 * Disable "Final Class"
-* Change "Visibility Modifier" add protectedAllowed
+* Disable "Visibility Modifier"
 * Change "Magic Number" from Minor to Info
+
+(另有不少值得添加的规则，稍后补上)
 
 ###PMD
 * Disable "Avoid Throwing Raw Exception Types"
