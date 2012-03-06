@@ -16,7 +16,7 @@
 
 进入modules目录里，依次为parent,core,extension 运行mvn install，编译打包安装到Maven的本地仓库。
 
-进入support/h2目录里，执行mvn java:exec将H2数据库运行起来。
+进入support/h2目录里，执行mvn exec:java将H2数据库运行起来。
 
 进入examples目录，对你感兴趣的项目执行，先执行 mvn antrun:run -Prefreshdb 初始化数据,再运行 mvn jetty:run 启动jetty。如果想同时运行多个项目，需要加上不同的端口定义，如 jetty:run -Djetty.port=8082
 
