@@ -1,11 +1,12 @@
 ##Overview
    [Sonar](http://www.sonarsource.org/) -- an open platform to manage code quality. 是SCM, CI, Issue Tracker和Wiki外，另一个必不可少的项目管理软件，什么maven site，什么Jenkins插件，和它比都弱爆了。
 
-##Changes from Sonar way(2.13.1)
-###Whole
-* Change all Blocker to Critical
+## SpringSide Profile
+   SpringSide的Profile在Soanr 2.13.1的Sonar way with Findbugs规则上进行修改。 规则已导出到support/sonar目录里。
 
-###Checkstyle
+   为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。
+
+###Checkstyle changes
 * Enable "JavaNCSS", classMaximum from 1500 to 500,fileMaximum from 2000 to 600 
 * Enable "Nested For Depth", max from 1 to 3
 * Enable "Declaration Order", from Info to Minor
@@ -14,11 +15,11 @@
 * Change "Visibility Modifier" protectedAllowed=true , from Major to Info
 * Change "Magic Number" from Minor to Info
 
-###PMD
+###PMD changes
 * Disable "Avoid Throwing Raw Exception Types"
 * Disable "Signature Declare Throws Exception"
 
-###FindBugs
+###FindBugs changes
 * Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block"
 * Disable "Correctness - Field not initialized in constructor"
 * Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"
