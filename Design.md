@@ -9,9 +9,20 @@
 
 **CSS Framework**： 随便挑的[Blueprint CSS](http://blueprintcss.org/)，提供了简便的布局能力和基本的页面美化。
 
-**JavaScrit/CSS Compressor**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
+**JavaScript/CSS Compressor**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
 
-## 2. Database
+## 2. WebService
+**SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
+
+**Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)，标准，单纯。CXF也提供Restful的能力，但总有些小问题。如果同时有Web页面又不想用两个框架，Spring MVC也完全可以的。 如果追求极致的性能标，直接写Servlet也没啥。 
+
+在Restful Client方面，暂时还没有JAX-RS标准，Jersey的Client是最好用的，比Apache HttpClient和Spring的RestTemplate好用。
+
+为了隔绝变化影响，隐藏细节，对外暴露的DTO和应用内部的领域对象是不同的类型，用[Dozer](http://dozer.sourceforge.net/)进行复制。
+
+请求参数的校验，JSR303 Bean Validator的实现[Hibernate Validator](http://www.hibernate.org/subprojects/validator.html)没太多的竞争对手。
+
+## 3. Database
 **ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
 
 追求高性能的应用，如mini-service这种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
@@ -21,12 +32,6 @@
 而中央式的缓存，[Memcache](http://memcached.org/)已经成为了事实标准。而且当主创撒手不管后，社区现在反而有着稳定的更新。 Client方面，比较稳健选择的还是[Spymemcached](http://code.google.com/p/spymemcached/)。
 
 ## 3. Services
-**SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
-
-**Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)。CXF也提供Restful的能力，但总有些小问题。Spring MVC也可以的。 但最后还是用Jersey，因为是标准，而且比较单纯。当然，如果性能是目标，直接写Servlet也没啥。 
-
-在Restful Client方面，暂时还没有JAX-RS标准，Jersey的Client是最好用的，比Apache HttpClient和Spring的RestTemplate好用。
-
 **Security Framework**： 选择[Apache Shiro](http://shiro.apache.org/)是因为SpringSecurity的代码复杂度已经超过了它的实际需要，扩展困难痛苦。另一个原因是SpringSecurity的基本API居然只支持基于角色的判断hasRole("Administrator")，而Shiro同时还支持我们其实更常用的基于Permission的判断(hasPermission("User:Edit"))。
 
 **JMS**： [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。 Spring自带的JMS封装很好用。
@@ -42,13 +47,11 @@
 
 **JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思，而且比GSon1.X快很多。
 
-**Bean Validator**: JSR303 Bean Validator的用途越来越广， [Hibernate Validator](http://www.hibernate.org/subprojects/validator.html)没太多的竞争对手。
-
 **Email**: Spring自带的Email封装挺好用的。
 
 **Logging**: [Slf4j](http://www.slf4j.org/)作为入口，早就替代了Apache Common Logging了，下面的实现还是选[Log4j](http://logging.apache.org/log4j/1.2/index.html)，虽然明显作者的后作Logback的实现与功能都更好，但架不住用户数的问题。
 
-最后，[Dozer](http://dozer.sourceforge.net/)，可以在异构对象间复制值。[Freemarker](http://www.freemarker.org/)即使不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这种也没什么好说了。提一下
+最后，[Freemarker](http://www.freemarker.org/)即使不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这种也没什么好说了。
 
 ## 5. Test
 **Unit Test**: [JUnit](http://www.junit.org/)始终是正统，TestNG的功能如测试用例分组它也慢慢支持了。
