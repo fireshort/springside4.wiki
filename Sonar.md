@@ -7,13 +7,14 @@
    为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。
 
 ###Checkstyle changes
-* Enable "JavaNCSS", classMaximum from 1500 to 500,fileMaximum from 2000 to 600 
+* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600 
 * Enable "Nested For Depth", max from 1 to 3
 * Enable "Declaration Order", from Info to Minor
-* Enalbe "Javadoc Style", checkEmptyJavadoc=true, from Major to Minor
-* Disable "Final Class"
+* Enable "Modified Control Variable"
+* Change "Redundant Throws" allow uncheked=true 
 * Change "Visibility Modifier" protectedAllowed=true , from Major to Info
 * Change "Magic Number" from Minor to Info
+* Disable "Final Class"
 
 ###PMD changes
 * Disable "Avoid Throwing Raw Exception Types"
