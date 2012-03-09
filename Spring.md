@@ -41,3 +41,4 @@ Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合
 
 配置还是建议老规矩，Dao，Manager, Controller, WebService这些类似的，配置要求不高的Bean就用@Component标注并使用@Autowired注入依赖.其他独立性比较强的就用XML配置并在XML里显式的说明注入关系。
 
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
