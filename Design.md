@@ -36,7 +36,7 @@
 
 **JMS**： [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。 Spring自带的JMS封装很好用。
 
-**Schedule**： 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务，有空同样看看它被Teracotta收购后有什么新功能。
+**Schedule**： 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务。
 
 ## 4. Utilizes
 **General**： [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，3.0版连package名也改了，全面支持泛型。 
