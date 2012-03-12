@@ -20,20 +20,19 @@ driver.manage().timeouts().implicitlyWait(seconds, TimeUnit.SECONDS);
 ###4. check/uncheck/isChecked
 2.0没有checkbox的check这个概念，只有selected，向后兼容了一把。
 
-###5. getSelect(by)
-总算，在处理Select框时，support包里有个org.openqa.selenium.support.ui.Select，里面有一堆丰富的函数可用。
+###5. Select系列
+总算，在处理Select框时，support包里有个org.openqa.selenium.support.ui.Select，里面有一堆丰富的函数可用,如
+```java
+s.getSelect(by).selectByValue(value)
+```
 
 ###6. getValue(by)
 唉，WebElement这个抽象的对象里，getValue需要调用getAttribute("value")。
 
 ###7. waitfor
-2.0的support包里另一个给力的对象，在Selenium2里封装了waitForTextPresent(by,text,timeout)，waitForVisible(by,timeout),但ExpectedConditions里还有更多更多的条件可以使用，用waitForCondition(ExpectedConditions.xxxxxx, int timeout)调用。
+2.0的support包里另一个给力的对象，在Selenium2里封装了waitForTextPresent(by,text,timeout)， waitForValuePresent(by,value,timeout), waitForVisible(by,timeout),但ExpectedConditions里还有更多更多的条件可以使用，用waitForCondition(ExpectedConditions.xxxxxx, int timeout)调用。
 
 ###8.其他1.0特有函数
 isTextPresent(text),简单粗暴的看看页面里有没有出现某文本。
  
 getTable(by, rowIndex,colIndex), 取得单元格中的text。
-
-
-
-
