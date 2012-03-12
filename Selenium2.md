@@ -1,7 +1,7 @@
 ##Overview
 WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用浏览器核心API的方式，比1.0的JavaScript方式快了很多。另外，它的By的locator也比1.0时的String清晰。但它其他的API实在没有1.0方面。
 
-所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，让API重新变得友好。重新的封装时，参考了它那个向后兼容的实现。
+所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，让API重新变得友好。重新的封装时，参考了它那个向后兼容的WebDriverBackedSelenium的实现。
 
 ##Selenium2.java
 ###1. waitForPageLoad()
