@@ -41,3 +41,5 @@ s.waitForCondition(ExpectedConditions.xxxxxx(yyy,zzz), timeout);
 isTextPresent(text),简单粗暴的看看页面里有没有出现某文本。
  
 getTable(by, rowIndex,colIndex), 取得单元格中的text。
+
+-- [返回参考手册](https://github.com/springside/springside4/wiki/Reference) --
