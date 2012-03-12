@@ -15,23 +15,28 @@ driver.manage().timeouts().implicitlyWait(seconds, TimeUnit.SECONDS);
 2.0的driver.get(url)居然必须输入完整路径，不许使用相对路径。只好抄了下兼容函数，如果路径是相对路径时，自动补上baseUrl.
 
 ###3. type(by,text)
-2.0的type 不管input框里有没有值，只好自己补一个clean()上去
+2.0的type 不管input框里原来有没有值，只好自己补一个clean()上去.
 
 ###4. check/uncheck/isChecked
-2.0没有checkbox的check这个概念，只有selected，向后兼容了一把。
+2.0没有checkbox的check这个概念，只有isSelected， 又帮它向后兼容了一把。
 
 ###5. Select系列
 总算，在处理Select框时，support包里有个org.openqa.selenium.support.ui.Select，里面有一堆丰富的函数可用,如
 ```java
-s.getSelect(by).selectByValue(value)
+s.getSelect(by).selectByValue(value);
+s.getSelect(by).getFirstSelectedOption();
 ```
 
 ###6. getValue(by)
-唉，WebElement这个抽象的对象里，getValue需要调用getAttribute("value")。
+唉， WebElement这个抽象的对象里，getValue需要调用element.getAttribute("value")。
 
 ###7. waitfor
-2.0的support包里另一个给力的对象，在Selenium2里封装了waitForTextPresent(by,text,timeout)， waitForValuePresent(by,value,timeout), waitForVisible(by,timeout),但ExpectedConditions里还有更多更多的条件可以使用，用waitForCondition(ExpectedConditions.xxxxxx, int timeout)调用。
+2.0的support包里另一个给力的对象，在Selenium2里封装了waitForTextPresent(by,text,timeout)， waitForValuePresent(by,value,timeout), waitForVisible(by,timeout)
 
+但ExpectedConditions里还有更多更多的条件可以使用，可调用如下
+```java
+s.waitForCondition(ExpectedConditions.xxxxxx(yyy,zzz), timeout);
+```
 ###8.其他1.0特有函数
 isTextPresent(text),简单粗暴的看看页面里有没有出现某文本。
  
