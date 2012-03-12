@@ -4,7 +4,7 @@ WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用�
 所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，让API重新变得友好。重新的封装时，参考了它那个向后兼容的实现。
 
 ##Selenium2
-###1. waitForPageLoad
+###1. waitForPageLoad()
 selenium1.0的waitForPageLoad(timeout)函数没有了，而那些承诺会block住直到页面完全打开的get(url),click(by)函数，在firefox下一点效果没有。
 
 好在有另一个解决方式，implicitlyWait会findByElement()失败时，隐式等待直到Element出现。 这样，就连1.0那句烦人的waitForPage()也省了。
@@ -17,7 +17,7 @@ driver.manage().timeouts().implicitlyWait(seconds, TimeUnit.SECONDS);
 ###3. type(by,text)
 2.0的type 不管input框里原来有没有值，只好自己补一个clean()上去.
 
-###4. check/uncheck/isChecked
+###4. check/uncheck/isChecked系列
 2.0没有checkbox的check这个概念，只有isSelected， 又帮它向后兼容了一把。
 
 ###5. Select系列
@@ -30,8 +30,8 @@ s.getSelect(by).getFirstSelectedOption();
 ###6. getValue(by)
 唉， WebElement这个抽象的对象里，getValue需要调用element.getAttribute("value")。
 
-###7. waitfor
-2.0的support包里另一个给力的对象，在Selenium2里封装了waitForTextPresent(by,text,timeout)， waitForValuePresent(by,value,timeout), waitForVisible(by,timeout)
+###7. waitfor系列
+waitfor是Ajax 测试中很重要的功能，2.0的support包里另一个给力的对象，在Selenium2里封装了waitForTextPresent(by,text,timeout)， waitForValuePresent(by,value,timeout), waitForVisible(by,timeout)
 
 但ExpectedConditions里还有更多更多的条件可以使用，可调用如下
 ```java
