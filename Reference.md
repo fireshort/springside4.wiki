@@ -9,7 +9,7 @@
 * Develop Env: [Maven](http://github.com/springside/springside4/wiki/Maven), [Sonar](http://github.com/springside/springside4/wiki/Sonar)
 
 ##待添加部分
-JQuery + Plugins,  Jersey, Hibernate Validator, Jackson, Mockito+PowerMock
+JQuery + Plugins,  Hibernate Validator, Jackson, Mockito+PowerMock
 
 ##没有话说，享受沉默
 其余部分暂时不准备写文档，请直接参阅相关资料。
