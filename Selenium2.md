@@ -3,7 +3,7 @@ WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用�
 
 所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，让API重新变得友好。重新的封装时，参考了它那个向后兼容的实现。
 
-##Selenium2
+##Selenium2.java
 ###1. waitForPageLoad()
 selenium1.0的waitForPageLoad(timeout)函数没有了，而那些承诺会block住直到页面完全打开的get(url),click(by)函数，在firefox下一点效果没有。
 
