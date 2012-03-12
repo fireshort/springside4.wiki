@@ -10,6 +10,6 @@ Spring的Scheduler模块还有[schedule-task的namespace](http://static.springso
 Quartz更大的优势体现在保证集群中有且仅有一台服务器执行了任务，而且用JDBC持久化任务，保证任务不会被漏掉。
 
 ##Quart2.1与Spring3.1+
-Quartz2.1的API已经不再使用Spring的封装了。如果继续用，在applicationContext-*.xml中的JobDetailBean，MethodInvokingJobDetailBean，SimpleTriggerBean和CronTriggerBean 统统在"Bean"前面加上"Factory"，eg. CronTriggerFactoryBean
+Quartz2.1的API让大家不再依赖Spring的封装也能在applicationContext-*.xml中配置任务了。如果要继续用，那些JobDetailBean，MethodInvokingJobDetailBean，SimpleTriggerBean和CronTriggerBean 统统在"Bean"前面加上"Factory"，eg. CronTriggerFactoryBean
 
 最后升级一下数据库(如果有集群的，用jdbc持久化的话)
