@@ -3,6 +3,7 @@
 * [Spring MVC](http://github.com/springside/springside4/wiki/SpringMVC), [SiteMesh](https://github.com/springside/springside4/wiki/SiteMesh), [BluePrint CSS](http://github.com/springside/springside4/wiki/BluePrintCSS)
 * [JPA](http://github.com/springside/springside4/wiki/JPA)
 * [Shiro](http://github.com/springside/springside4/wiki/ShiroSecurity), [Crypto](http://github.com/springside/springside4/wiki/Crytpo)
+* [Schedule](http://github.com/springside/springside4/wiki/Schedule)
 * [Maven](http://github.com/springside/springside4/wiki/Maven), [Sonar](http://github.com/springside/springside4/wiki/Sonar)
 
 ##待添加部分
