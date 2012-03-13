@@ -1,3 +1,4 @@
+#Other Utilizes
 ##Email
 Spring Mail对JavaEE的Mail API做了很好的封装，在showcase项目演示了普通Email，带附件的Email，用Freemarker模板批量生成群发邮件等等。
 
