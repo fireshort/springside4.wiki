@@ -39,5 +39,20 @@
 ### 3. SpringSide Modules
 暂时的Jpas里只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
 
+##Hibernate
+###Ehcache配置的更新
+不再需要hibernate-ehcache.jar了, ehcache-core.jar里有更好的。
+原来的Provider
+```xml
+<prop key="hibernate.cache.provider_class">org.hibernate.cache.EhCacheProvider</prop>
+<prop key="hibernate.cache.provider_configuration_file_resource_path">ehcache/ehcache-hibernate-local.xml</prop>
+```
+hibernate3.3后换成
+
+```xml
+<prop key="hibernate.cache.region.factory_class">net.sf.ehcache.hibernate.SingletonEhCacheRegionFactory</prop>
+<prop key="net.sf.ehcache.configurationResourceName">ehcache/ehcache-hibernate-local.xml</prop>
+```
+
 ##Log4jdbc
   如果要想看到实际执行的sql和实际绑定的参数，可以打开log4jdbc，方法很简单，打开application.properties里jdbc driver和url的定义，换成log4jdbc的定义，并保证log4j.properties里log4jdbc的级别是info就行了。
