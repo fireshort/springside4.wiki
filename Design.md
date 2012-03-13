@@ -3,7 +3,7 @@
 
 **Template**：JSP2.0且尽量使用JSP EL而不是taglib，一向是SpringSide的推荐，Freemarker们始终有点小众。
 
-**Layout Decoration**： 一直想要这种框架，但Tiles们的配置都太复杂了，直到[SiteMesh](http://www.sitemesh.org/)的3.0版出现。
+**Layout Decoration**： 一直想要这种框架，但Tiles的配置都太复杂了，[SiteMesh](https://github.com/sitemesh/sitemesh2)好些。
 
 **Javascript Library**： 随大流用了[JQuery](http://www.jquery.com)。其实Dojo的面向对象语法更优美，但用户数和插件社区差了点。
 
