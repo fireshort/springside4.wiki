@@ -4,6 +4,6 @@
 
 Springsie的showcase里用命令行简单的调用
 
-···
+```
 java -jar yuicompressor-2.4.7.jar -o ..\src\main\webapp\static\showcase.min.css ..\src\main\webapp\static\showcase.css
-···
+```
