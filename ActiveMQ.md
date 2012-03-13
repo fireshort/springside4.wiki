@@ -1,6 +1,7 @@
+#ActiveMQ JMS
 ##没有话说，享受沉默
 
-JMS + Spring JMS +ActiveMQ 在showcase项目中已做了十分充分的演示，在support/activemq中还有它的配置文件优化示例，在SpringSide4.0中没有什么更新。
+Spring JMS +ActiveMQ 在showcase项目中已做了十分充分的演示，在support/activemq中还有它的配置文件优化示例，在SpringSide4.0中没有什么更新。
 
 因此暂时不准备写文档，请直接参阅相关资料。
 
