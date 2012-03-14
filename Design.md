@@ -11,6 +11,8 @@
 
 **JavaScript/CSS Compressor**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
 
+**Validation**: Spring MVC集成Hibernate Valiator的服务端校验已经很成熟了也很安全，但我更喜欢[JQuery Validate Plugin](http://bassistance.de/jquery-plugins/jquery-plugin-validation/)这种客户端校验的客户体验。
+
 ## 2. WebService
 **SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
 
