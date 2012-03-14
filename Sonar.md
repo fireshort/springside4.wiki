@@ -2,7 +2,7 @@
    [Sonar](http://www.sonarsource.org/) -- an open platform to manage code quality. 是SCM, CI, Issue Tracker和Wiki外，另一个必不可少的项目管理软件，什么maven site，什么Jenkins插件，和它比都弱爆了。
 
 ## SpringSide Profile
-   SpringSide的Profile在Soanr 2.13.1的Sonar way with Findbugs规则上进行修改。 规则已导出到support/sonar目录里。
+   SpringSide的Profile在Soanr 2.13.1的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
 
    为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。
 
