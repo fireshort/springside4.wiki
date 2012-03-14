@@ -42,4 +42,9 @@ isTextPresent(text),简单粗暴的看看页面里有没有出现某文本。
  
 getTable(by, rowIndex,colIndex), 取得单元格中的text。
 
--- [返回参考手册](https://github.com/springside/springside4/wiki/Reference) --
+##HtmlUnitDriver
+  这是Driver并不使用真正的浏览器而是使用HtmlUnit，坏处是经常不支持JavaScript。 而好处是速度快，而且不需要XWindow。跑Jenkins的机器通常是没有XWindow的，解决方法是再找一台Windows机器起一个Selenium Server再用RemoteDriver连接过去。如果懒的话，就可以用这个HtmlUnitDriver，只跑一些重要但简单的用例。
+
+  SpringSide在Jenkins上就跑了HtmlUnitDriver来运行一些最简单的用例，起码保证Examples是能启动的。
+
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
