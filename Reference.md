@@ -1,6 +1,6 @@
 ##初步完成部分
 * Core: [Spring](http://github.com/springside/springside4/wiki/Spring)
-* Web: [Spring MVC](http://github.com/springside/springside4/wiki/SpringMVC), [SiteMesh](https://github.com/springside/springside4/wiki/SiteMesh), [BluePrint CSS](http://github.com/springside/springside4/wiki/BluePrintCSS)， [YUICompressor](http://github.com/springside/springside4/wiki/YUICompressor)
+* Web: [Spring MVC](http://github.com/springside/springside4/wiki/SpringMVC), [SiteMesh](https://github.com/springside/springside4/wiki/SiteMesh), [JSP](http://github.com/springside/springside4/wiki/JSP), [BluePrint CSS](http://github.com/springside/springside4/wiki/BluePrintCSS)， [YUICompressor](http://github.com/springside/springside4/wiki/YUICompressor)
 * WebService: [Jersey](http://github.com/springside/springside4/wiki/Jersey), [CXF](http://github.com/springside/springside4/wiki/CXF)
 * Database: [JPA](http://github.com/springside/springside4/wiki/JPA)
 * Security: [Shiro](http://github.com/springside/springside4/wiki/ShiroSecurity), [Crypto](http://github.com/springside/springside4/wiki/Crytpo)
