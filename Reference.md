@@ -1,5 +1,5 @@
 ##初步完成部分
-* **Web**: [Spring MVC](http://github.com/springside/springside4/wiki/SpringMVC), [SiteMesh](https://github.com/springside/springside4/wiki/SiteMesh), [JSP/JSTL/Servlet](http://github.com/springside/springside4/wiki/JSP), [BluePrint CSS](http://github.com/springside/springside4/wiki/BluePrintCSS)， [YUICompressor](http://github.com/springside/springside4/wiki/YUICompressor)
+* **Web**: [Spring MVC](http://github.com/springside/springside4/wiki/SpringMVC), [SiteMesh](https://github.com/springside/springside4/wiki/SiteMesh), [JSP/JSTL/Servlet](http://github.com/springside/springside4/wiki/JSP), [BluePrint CSS](http://github.com/springside/springside4/wiki/BluePrintCSS), [YUICompressor](http://github.com/springside/springside4/wiki/YUICompressor)
 * **WebService**: [JAX-RS/Jersey](http://github.com/springside/springside4/wiki/Jersey), [JAX-WS/CXF/JAXB](http://github.com/springside/springside4/wiki/CXF)
 * **Data**: [JPA](http://github.com/springside/springside4/wiki/JPA)
 * **Service**: [Shiro Security](http://github.com/springside/springside4/wiki/ShiroSecurity), [Crypto](http://github.com/springside/springside4/wiki/Crytpo), [Schedule](http://github.com/springside/springside4/wiki/Schedule), [JMS/ActiveMQ](http://github.com/springside/springside4/wiki/ActiveMQ)
