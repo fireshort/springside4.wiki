@@ -1,9 +1,9 @@
-(未完成)
-
 ##设置
-1. 从[support/eclipse]（https://github.com/springside/springside4/tree/master/support/eclipse）中 导入CodeFormatter和Cleanup Profile
+1. 从[support/eclipse](https://github.com/springside/springside4/tree/master/support/eclipse)中 导入CodeFormatter和Cleanup Profile
   
     相对于Eclipse默认配置，变化如下......
+
+本来，Eclipse的Warnning/Error功能也挺实用，值得去设置一下的，但这些设置居然不能导出，也就作罢。
 
 2. import static org.junit.Assert.* 不会被解开成import static org.junit.Assert.Equal
     
@@ -12,15 +12,15 @@
 
 3. 设置智能内容辅助的热键
 
-因为默认的热键与输入法切换的热键冲突，所以需要修改General->Keys, 找到Content Assist，个人喜欢改为Shift + Space
+因为默认的热键与输入法切换的热键冲突，所以需要修改General->Keys, 找到Content Assist，个人喜欢改为Shift + Space。
 
 ##插件
 
 新版Eclipse的Eclipse　Markets太好用了。下载插件终于不是件太麻烦的事情，知道插件的名字，直接搜索然后安装就是了。
 
-1.SpringIDE，其实用途只是看application*.xml 文件时，写错类名会有提示，点类名会跳到相应的实现类。
+1.SpringIDE，其实用途只是看application*.xml 文件时，写错类名会有提示，点中Class名会跳到相应的实现类。
 
-2.EasyShell,在Eclipse左边的目录管理树里选easyshell，就可以打开文件夹，或者该目录下的dos shell。
+2.EasyShell,在Eclipse左边的目录管理树里选easyshell，就可以打开文件夹，或者打开该目录下的dos shell。
 
 3.M2Eclipse，其实用途只是看依赖包之间的依赖关系。
 
