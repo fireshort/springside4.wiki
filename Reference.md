@@ -8,4 +8,4 @@
 * **Develop Enviorment**: [Maven](http://github.com/springside/springside4/wiki/Maven), [Sonar](http://github.com/springside/springside4/wiki/Sonar)
 
 ##待添加部分
-JQuery + Plugins,  Hibernate Validator, Dozer, MyBatis，Caches, General Utils, Httpclient, Jackson,  Test Overview, Mockito+PowerMock，Per4j
+JQuery + Plugins,  Hibernate Validator, Dozer, MyBatis，Caches, General Utils, Httpclient, Jackson,  Test Overview, Mockito+PowerMock，Eclipse, Per4j
