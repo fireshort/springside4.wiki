@@ -13,7 +13,7 @@
  
  Step by Step的例子在这里 https://github.com/sitemesh/sitemesh2#readme
 
- 理论上SiteMesh只会搞那些MIME type为html的页面，但先exclude 一些静态内容和Restful API的路径会更省心
+ 理论上SiteMesh只会搞那些MIME type为html的页面，但在配置里先exclude掉一些静态内容和Restful API的路径会更省心
  
   SpringSide中的配置。
 ```xml
