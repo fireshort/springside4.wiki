@@ -5,7 +5,7 @@
 * **Service**: [Shiro Security](http://github.com/springside/springside4/wiki/ShiroSecurity), [Crypto](http://github.com/springside/springside4/wiki/Crytpo), [Schedule](http://github.com/springside/springside4/wiki/Schedule), [JMS/ActiveMQ](http://github.com/springside/springside4/wiki/ActiveMQ)
 * **Infrastructure**: [Spring](http://github.com/springside/springside4/wiki/Spring), [Other Utilizes](http://github.com/springside/springside4/wiki/OtherUtilizes)
 * **Test**: [Selenium2](https://github.com/springside/springside4/wiki/Selenium2)
-* **Develop Enviorment**: [Maven](http://github.com/springside/springside4/wiki/Maven), [Sonar](http://github.com/springside/springside4/wiki/Sonar)
+* **Develop Environment**: [Maven](http://github.com/springside/springside4/wiki/Maven), [Sonar](http://github.com/springside/springside4/wiki/Sonar)
 
 ##待添加部分
 JQuery + Plugins,  Hibernate Validator, Dozer, MyBatis，Caches, General Utils, Httpclient, Jackson,  Test Overview, Mockito+PowerMock，Eclipse, Per4j
