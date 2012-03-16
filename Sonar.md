@@ -8,22 +8,24 @@
 
    为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。
 
+   下面的修改中，除了标注"必改"的部分，其他都可根据项目需要。
+
 ###Checkstyle changes
-* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600 
-* Enable "Nested For Depth", max from 1 to 3
+* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600 (必改)
+* Enable "Nested For Depth", max from 1 to 3 (必改)
 * Enable "Declaration Order", from Info to Minor
 * Enable "Modified Control Variable"
 * Change "Redundant Throws" allow uncheked=true 
-* Change "Visibility Modifier" protectedAllowed=true , from Major to Info
-* Change "Magic Number" from Minor to Info
-* Disable "Final Class"
+* Change "Visibility Modifier" protectedAllowed=true , from Major to Info (必改)
+* Change "Magic Number" from Minor to Info  (必改)
+* Disable "Final Class" (必改)
 
 ###PMD changes
-* Disable "Avoid Throwing Raw Exception Types"
-* Disable "Signature Declare Throws Exception"
+* Disable "Avoid Throwing Raw Exception Types" (必改)
+* Disable "Signature Declare Throws Exception" (必改)
 
 ###FindBugs changes
-* Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block"
-* Disable "Correctness - Field not initialized in constructor"
+* Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block" (必改)
+* Disable "Correctness - Field not initialized in constructor" (必改)
 * Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"
 * Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"
