@@ -13,7 +13,9 @@
  
  Step by Step的例子在这里 https://github.com/sitemesh/sitemesh2#readme
 
- SpringSide中的配置，先exclude 一些静态内容
+ 理论上SiteMesh只会搞那些MIME type为html的页面，但先exclude 一些静态内容和Restful API的路径会更省心
+ 
+  SpringSide中的配置。
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <decorators defaultdir="/WEB-INF/layouts/">
