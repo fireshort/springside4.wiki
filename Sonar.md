@@ -6,26 +6,26 @@
 ## SpringSide Profile
    SpringSide的Profile在Soanr 2.13.1的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
 
-   为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。
-
-   下面的修改中，除了标注"必改"的部分，其他都可根据项目需要。
+   为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。标注Optional的条目是可改可不改的部分。
 
 ###Checkstyle changes
-* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600 (必改)
-* Enable "Nested For Depth", max from 1 to 3 (必改)
-* Enable "Declaration Order", from Info to Minor
-* Enable "Modified Control Variable"
-* Change "Redundant Throws" allow uncheked=true 
-* Change "Visibility Modifier" protectedAllowed=true , from Major to Info (必改)
-* Change "Magic Number" from Minor to Info  (必改)
-* Disable "Final Class" (必改)
+* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600
+* Enable "Nested For Depth", max from 1 to 3 
+* Enable "Declaration Order", from Info to Minor (Optional)
+* Change "Redundant Throws" allow uncheked=true (Optional)
+* Change "Visibility Modifier" protectedAllowed=true , from Major to Info
+* Change "Magic Number" from Minor to Info
+* Disable "Final Class"
 
 ###PMD changes
-* Disable "Avoid Throwing Raw Exception Types" (必改)
-* Disable "Signature Declare Throws Exception" (必改)
+* Disable "Avoid Throwing Raw Exception Types"
+* Disable "Signature Declare Throws Exception"
 
 ###FindBugs changes
-* Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block" (必改)
-* Disable "Correctness - Field not initialized in constructor" (必改)
-* Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"
-* Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"
+* Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block"
+* Disable "Correctness - Field not initialized in constructor"
+* Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"(Optional)
+* Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"(Optional)
+
+[返回参考手册](http://github.com/springside/springside4/wiki/Reference)
+
