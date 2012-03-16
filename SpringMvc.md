@@ -1,6 +1,7 @@
 ##OverView
    SpringMVC回归MVC本质，简简单单的Restful式函数，没有任何基类之后，应该是传统Request-Response框架中最好用的了。
 
+##Tips
 ### 1.事务失效的惨案
   Spring MVC最打击新人的事情，你必须保证spring-mvc.xml的<context:component-scan>只扫描Controller,而 applicationContext.xml里的不包含Controller. 否则你定义在applicationContext.xml里的事务就要失效了。方法如下：
 
@@ -68,3 +69,5 @@
 
 ### 5.输出跨域Ajax所需的JsonP
    网上说什么扩展JsonView什么的太复杂了，自己拿Jackson生成一个JsonP的字符串返回就好了。
+
+[返回参考手册](http://github.com/springside/springside4/wiki/Reference)
