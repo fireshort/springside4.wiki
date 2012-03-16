@@ -3,13 +3,13 @@
 
   它的实现原理，无非是用一个Filter读取页面准备输出的内容，然后分析页面内容，将title,header, body插入到模板里再重新输出。听到这里，是不是忍不住想到性能一定不咋样？然后想想，和传统的在页面里include header.jsp 有什么区别？
 
-  区别就是一个由页面自己控制include的内容，一个由框架控制include内容和layout。后者在layout方面的灵活性更大，Eclipse里那些header.jsp不会因为不完整而出红叉叉，内容页面也没有找不到include jsp的红叉叉。 
+  区别就是一个由页面自己控制include的内容，一个由框架控制include内容和layout。后者在layout方面的灵活性更大，Eclipse里的内容页面也不会因为没有找不到要include jsp的而出红叉叉。 
 
 ##SiteMesh3
-  SiteMesh3只有Alpha2版本而且很久没更新了，和SpringMVC配合，有些静态内容会出现NO Content的错误。 虽然它号称性能快3倍，但还是保险起见依然用SiteMesh2了。
+  SiteMesh3只有Alpha2版本而且很久没更新了，和SpringMVC配合，有些静态内容会出现NO Content的错误。 虽然它号称性能快3倍内存少一倍，但还是保险起见依然用SiteMesh2了。
 
 ##SiteMesh2使用
- Apache Tiles目前的配置还是则么繁琐，貌似每个目录下都需要一个配置文件，而SiteMesh则实现了简洁的集中配置
+ Apache Tiles目前的配置还是则么繁琐，貌似每个目录下都需要一个配置文件，而SiteMesh则实现了简洁的集中配置。
  
  Step by Step的例子在这里 https://github.com/sitemesh/sitemesh2#readme
 
