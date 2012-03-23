@@ -1,6 +1,6 @@
 #BluePrint CSS Framework
 
-Blueprint CSS 提供了最基本的页面/表单美化 和 Layout控制能力。 
+[Blueprint CSS](http://blueprintcss.org/) 提供了最基本的页面/表单美化 和 Layout控制能力。 
 
 ##1. Layout控制
 之前YUI CSS一层包一层，又container又component的太恐怖了，BluePrint简单的将页面设定为950px宽，然后平分了24格，每格30px宽而且margin-right 10px，你的div想要多少格，直接说就是了，比如span-12就要了12格宽。 如果你不是950px，不想分24格，也可以利用一些计算器，重新计算生成。
