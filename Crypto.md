@@ -18,14 +18,30 @@ public static byte[] generateSalt(int numBytes);
 
 ##Crypto加密
 ###Hmac密钥签名
-sha1，md5只是用来摘要，但因为是公开算法，人人都可以做摘要。而hmac是使用密钥的摘要，等同于 Des(sha1(input))，可以达到签名的效果。
+sha1，md5只是用来摘要，但因为是公开算法，人人都可以做摘要。而hmac是使用密钥的摘要，等同于 Des(sha1(input))，可以达到签名的效果,保证是你自己签的。
+HmacSha1Key的默认长度是160字节。
 
-###Des密钥加密
-老牌协议了，不多说。
+```java
+public static byte[] hmacSha1(byte[] input, byte[] key);
+public static boolean isMacValid(byte[] expected, byte[] input, byte[] key);
+public static byte[] generateHmacSha1Key();
+```
 
-###Aes密钥加密
-Des协议的新兴替代者。
+###AES密钥加密
+是DES协议的替代者，解决了DES中的不少问题，比如DES的Key长度只有64字节，3DES也只有128， 而AES可以是是128，192和256。
 
-总体来说， 使用salt并1024次迭代的sha-1， Hmac 和 Aes是平时的摘要，签名和加密的首选协议。
+和Hash中的salt值一样，AES中也有一个IV(初始向量)的概念，使得相同的明文会加密出不同的密文。不过要使用IV，就不能使用默认的EBC分组方式，加密算法要从"AES"改为"AES/CBC/PKCS5Padding"。
+
+```java
+public static byte[] aesEncrypt(byte[] input, byte[] key)
+public static byte[] aesEncrypt(byte[] input, byte[] key, byte[] iv)
+public static String aesDecrypt(byte[] input, byte[] key)
+public static String aesDecrypt(byte[] input, byte[] key, byte[] iv)
+public static byte[] generateAesKey()
+public static byte[] generateIV()
+```
+
+##总结
+总体来说， 使用salt并1024次迭代的sha-1， Hmac 和 Aes分别是摘要，签名和加密的首选协议。
 
 [返回参考手册] (https://github.com/springside/springside4/wiki/Reference)
