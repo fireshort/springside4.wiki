@@ -51,6 +51,6 @@ function fetchMashupContent() {
 }
 ```
 
-
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
 
 
