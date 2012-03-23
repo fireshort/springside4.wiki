@@ -44,10 +44,10 @@ JQuery Validate Plugin有两种用法:
 				},
 			messages: {
 				loginName: {
-					remote: "用户登录名已存在"
+					remote: "User Name Exists"
 				},
 				passwordConfirm: {
-					equalTo: "输入与上面相同的密码"
+					equalTo: "Input the same password as above"
 				}
 			},
 			errorContainer: "#messageBox",
@@ -59,7 +59,7 @@ JQuery Validate Plugin有两种用法:
 				}
 			});
 		});
-	</script>
+</script>
 ```
 
 * rules： 演示了各种的规则，最有趣的是remote规则，会发出Ajax请求校验用户名是否已存在。返回结果如果是"false"文本就是失败。
