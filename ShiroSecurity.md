@@ -76,15 +76,25 @@
 
     @RequiresPermissions("User:Edit")
 
-## 与Jersey结合的Restful权限简单控制
-见[Jersey](https://github.com/springside/springside4/wiki/ShiroSecurity/)章节
-
 ## SpringSide Core模块
 ### 1. TestHelper
 有時候单元测试中会使用到Shiro Context中的用户，ShiroTestHelper提供了方法绑定和清除当前线程的Subject.  
 但Subject本身也是不好创建的, Shiro的文档里推荐大家用MockObject，TestHelper也提供了实现.
 
-## 与Spring Data JPA集成的问题
+##Tips 
+### 1. 与Spring Data JPA集成的问题
    与Spring Data JPA同时使用时，ShiroFilterFacotryBean的BeanPostProcessor报找不到XXDao类，可能是Spring Data JPA的BeanPostProcessor还没完成自己的任务吧。一个workaround方法是在securitymanager的定义里加上depends-on="缺失Dao"的定义，强制Dao被初始化。
+
+### 2. Cache
+   如前所述，Shiro会在每次鉴权时重新获取用户的授权信息，一般需要用Cache缓存起来。  
+   目前自带的Cache是JVM内的，如果是服务器集群，在修改用户和角色的权限后，如何清理所有JVM内的缓存值得思考。  
+   另外，如果应用有需要频繁认证的Restful接口(如每次调用都要认证一次，而不是一次登录慢慢使用)，可以把认证信息也缓存起来（以UserNamePasswordToken为key), 打开ShiroRealm中的选项。
+
+```xml
+<property name="authorizationCachingEnabled" value="true"/>
+```
+
+## 3. 与Jersey结合的Restful权限简单控制
+见[Jersey](https://github.com/springside/springside4/wiki/ShiroSecurity/)章节
 
 [返回参考手册](https://github.com/springside/springside4/wiki)
