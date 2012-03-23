@@ -3,4 +3,6 @@
 Spring Mail对JavaEE的Mail API做了很好的封装，在showcase项目演示了普通Email，带附件的Email，用Freemarker模板批量生成群发邮件等等。
 
 ##Excel
-POI是唯一选择，在showcase项目中ExcelExportController(Excel生成, 并设定漂亮的格式)和ExcelExportControllerTest(Excel读取)已做了足够演示。
+Apache POI是唯一选择，在showcase项目中ExcelExportController(Excel生成, 冻结/合并单元格, 单元格字体/边框/颜色, 单元格数值格式/公式等特性)和ExcelExportControllerTest(Excel读取)已做了足够演示。
+
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
