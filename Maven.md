@@ -55,5 +55,23 @@ TestCase中的testSlow()将不会被执行。
 
    因为Ant的maven插件老是被忘记下，所以springside里选择了用maven的antrun插件，另外也不搞什么阶段了，定义出独立的profile，直接运行goal： mvn -Prefreshdb antrun:run
 
+   另外，exec:java来运行Java命令也不错。
+
+##4.其他Tips
+###4.1 透传命令行的参数到测试插件
+测试插件是自己Fork一个JVM出来的，所以启动Maven时的系统参数不会直接透传到测试中，比如我想在命令行控制selenium.driver，需要这样配置
+
+```xml
+<plugin>
+	<groupId>org.apache.maven.plugins</groupId>
+	<artifactId>maven-failsafe-plugin</artifactId>
+	<configuration>
+		<systemPropertyVariables>
+			<selenium.driver>${selenium.driver}</selenium.driver>
+		</systemPropertyVariables>
+	</configuration>
+</plugin>
+```
+
 
 [返回参考手册](https://github.com/springside/springside4/wiki/Reference)
