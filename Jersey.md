@@ -48,20 +48,18 @@ Client client = Client.create(clientConfig);
 ```
 
 ###2. Jersey的Client
-Jersey的Client见mini-service的AccountResourceClient和showcase的UserResourceClient
-```
-//取得JSON编码的UserDTO并转型为UserDTO
+Jersey的Client见mini-service的AccountResourceClient和showcase的UserResourceClient，个人觉得是最好用的Rest客户端。
+
+```java
 client.path("/users/" + id).accept(MediaType.APPLICATION_JSON).get(UserDTO.class);
 
-//取得List<UserDTO>，语法相对较怪，Java泛型List一直的难题。
 wr.accept(MediaType.APPLICATION_JSON).get(new GenericType<List<UserDTO>>() {});
 
-//取回String再自己慢慢转
 client.path("/users/search").queryParam("name", name).get(String.class);
 ```
 
 ###3. MultiPart
-下载jersey-multipart.jar，实际封装了MimePull。
+下载jersey-multipart.jar， 基于[MimePull](http://mimepull.java.net/)的实现。
 见showcase中的UserResourceClient和UserResourceServer
 Client:
 ```java
@@ -72,11 +70,11 @@ return client.path("/users/multipart").type("multipart/mixed").post(String.class
 ```
 Server:
 ```java
-	@Consumes("multipart/mixed")
-	public String multiPart(MultiPart multiPart) {
-		User user = multiPart.getBodyParts().get(0).getEntityAs(User.class);
-		String text = multiPart.getBodyParts().get(1).getEntityAs(String.class);
-	}
+@Consumes("multipart/mixed")
+public String multiPart(MultiPart multiPart) {
+	User user = multiPart.getBodyParts().get(0).getEntityAs(User.class);
+	String text = multiPart.getBodyParts().get(1).getEntityAs(String.class);
+}
 ```
 
 ###4. 与Shiro结合的Http-Basic认证与权限控制
@@ -99,9 +97,11 @@ public class ShiroExceptionMapper implements ExceptionMapper<UnauthorizedExcepti
 ```
 
 ##SpringSide Modules
-虽说是优美的Builder模式，但构造一个Exception或者Response的代码还是有点长，所以封装了Jerseys来实现快速构造。
+虽说Jax-RS用的是优美的Builder模式，但构造一个Exception或者Response的代码还是有点长，所以封装了Jerseys来实现快速构造。
 
 另外，Jersey抛出异常后不会自动打log，一定要自己写log，也封装在Jerseys的函数里了。
 
 ##资料
 Jersey的ChangeLog在某核心开发人员的Blog里: https://blogs.oracle.com/japod/
+
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
