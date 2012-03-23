@@ -19,4 +19,4 @@ tbody tr:nth-child(even) td, tbody tr.even td {background:#e5ecf9;}
 
 还有对一些消息Box的控制，如.error,  {background:#fbe3e4;color:#8a1f11;border-color:#fbc2c4;} 只要class名是error就生效，像jquery-validate插件，会在出错时把input框和旁边的<span>的错误提示框都搞成.error, 所以我给这个.error加了个div的前缀来暂时规避。
 
-[返回参考手册](https://github.com/springside/springside4/wiki)
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
