@@ -68,6 +68,6 @@
 而Group这种对象就没这么好彩了，需要写一个针对gorupList的Editor,详见mini-web示例。不过虽然麻烦点，但最终出去回来都自动绑定的效果还挺不错的。
 
 ### 5.输出跨域Ajax所需的JsonP
-   网上说什么扩展JsonView什么的太复杂了，自己拿Jackson生成一个JsonP的字符串返回就好了。
+   网上说什么扩展JsonView什么的太复杂了，自己拿Jackson生成一个JsonP的字符串返回就好了。 更多JSONP信息见[Ajax](http://github.com/springside/springside4/wiki/Reference)章节.
 
 [返回参考手册](http://github.com/springside/springside4/wiki/Reference)
