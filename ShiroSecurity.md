@@ -97,4 +97,4 @@
 ## 3. 与Jersey结合的Restful权限简单控制
 见[Jersey](https://github.com/springside/springside4/wiki/ShiroSecurity/)章节
 
-[返回参考手册](https://github.com/springside/springside4/wiki)
+[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
