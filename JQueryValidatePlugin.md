@@ -1,4 +1,4 @@
-#Jquery Validation Plugin
+#JQuery Validate Plugin
 
 Official Site : http://bassistance.de/jquery-plugins/jquery-plugin-validation
 
