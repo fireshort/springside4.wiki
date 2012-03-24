@@ -2,12 +2,13 @@
 
 Official Site : http://bassistance.de/jquery-plugins/jquery-plugin-validation
 
-JQuery Validate Plugin有两种用法:
+Document: http://docs.jquery.com/Plugins/Validation
 
-##简单模式
+mini-web中的userForm.jsp是最完整的演示。
 
-在input框中的Class属性里加上标签即可。在mini-web的login.jsp中就是这种模式
+##基本用法
 
+在input框中的加上标签即可。
 ```javascript
 <script>
 	$(document).ready(function() {
@@ -16,11 +17,13 @@ JQuery Validate Plugin有两种用法:
 </script>
 <form id="loginForm">
     <input type="text"  name="username" class="required"/>
+    <input type="password" name="password" class="required" minlength="3"/>
+    <input type="password" name="passwordConfirm" equalTo="#password"/>
 </form>
 ```
 
-##复杂模式
-在validate()函数中写设定，在mini-web的userForm.jsp中就是这种模式：
+##高级配置
+在validate()函数中写Options：
 
 ```javascript
 <script>
@@ -28,20 +31,10 @@ JQuery Validate Plugin有两种用法:
 		$("#inputForm").validate({
 			rules: {
 				loginName: {
-					required: true,
 					remote: "${ctx}/account/user/checkLoginName"
 					},
-				name: "required",
-				password: {
-					required: true,
-					minlength:3
-				},
-				passwordConfirm: {
-					equalTo:"#password"
-				},
-				email:"email",
-					groupList:"required"
-				},
+				groupList:"required"
+			},
 			messages: {
 				loginName: {
 					remote: "User Name Exists"
@@ -62,7 +55,7 @@ JQuery Validate Plugin有两种用法:
 </script>
 ```
 
-* rules： 演示了各种的规则，最有趣的是remote规则，会发出Ajax请求校验用户名是否已存在。返回结果如果是"false"文本就是失败。
+* rules： 不方便写在input框里的规则，比如remote规则，会发出Ajax请求校验用户名是否已存在。返回结果如果是"false"文本就是失败。
 
 * messages: 在默认的出错信息外，定义自己的自定义出错信息。
 
@@ -71,9 +64,8 @@ JQuery Validate Plugin有两种用法:
 * errorPlacement: 默认会在出错的元素后面append一个出错信息框，但像checkbox这种情况，则需要放到一个更高的地方。
 
 
-
 ###CSS控制
-出错时，默认会把input框的class设为error，然后插入一个class为error的<span>，可根据需要进行样式控制。
+出错时，默认会把input框的class设为error，然后插入一个class为error的<label>，可根据需要进行样式控制。
 
 
 [返回参考手册](https://github.com/springside/springside4/wiki/Reference)
