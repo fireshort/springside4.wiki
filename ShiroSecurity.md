@@ -10,9 +10,8 @@
 当然Shiro也有个问题，对于Role的判断支持or的操作，对于Permission只支持and的，要在下个版本才会像SpringSecurity3那样可以自由的写表达式。
 
 ### 2.用户权限构造
-另一个不同的地方是， SpringSecurity用户的权限在login时就构造好并保存在session中。如果中途改变用户或角色的权限，只能想办法把他踢走重登录才能生效。 而Shiro会在每次检验权限时才查询权限。当然，为了性能考虑，Shiro提供了起码两种权限缓存方案，一种是存在JVM内存中，一种是放在Ehcache里。 
+另一个不同的地方是， SpringSecurity用户的权限在login时就构造好并保存在session中。如果中途改变用户或角色的权限，只能想办法把他踢走重登录才能生效。 而Shiro会在每次检验权限时才查询权限。当然，为了性能考虑，Shiro提供了起码两种权限缓存方案，详见后面的Caching小节。
 
-这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后清除shiro的权限缓存。
 
 ### 3.权限控制
 权限控制分为页面内容，URL，和Java代码三层。 老规矩是页面内容用taglib，URL的控制在applicationContext.xml里配置，java代码用Annotation。
@@ -21,7 +20,7 @@
 
 ## Step by Step
 ###Step1. 创建一个login.jsp
-默认的input框名字应该是user,password和rememberMe。
+默认的input框名字应该是userName,password和rememberMe。
 
 如果登录出现异常，它会放一个叫"shiroLoginFailure"的requestAttribute, 内容则是Exception的类名, showcase中的login.jsp演示了对不同的异常显示不同的出错信息。
 
@@ -30,7 +29,7 @@
 ###Step2. 实现一个AuthorizingRealm
 查找用户AuthenticationInfo的函数，包括用户名、密码及Salt。
 查找权限的函数，Role与Permission均可。仅在CacheManager缓存不存在时被调用。
-清理特定用户权限数据的函数。
+清理用户权限数据的函数。
 
 另外showcase中的ShiroDbRealm还演示了一系列特别的需求：
 1. 可抛出shiro提供的一些特殊异常，如用户已被冻结.
@@ -87,7 +86,11 @@
 
 ### 2. Cache
    如前所述，Shiro会在每次鉴权时重新获取用户的授权信息，一般需要用Cache缓存起来。  
-   目前自带的Cache是JVM内的，如果是服务器集群，在修改用户和角色的权限后，如何清理所有JVM内的缓存值得思考。  
+   
+   这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后调用ShiroDB的清除缓存的API，清除某用户或全部用户的缓存。
+
+   默认的Cache是JVM内的。如果是服务器集群，最好使用shiro-ehcache模块，并配置Ehcache集群。 
+   
    另外，如果应用有需要频繁认证的Restful接口(如每次调用都要认证一次，而不是一次登录慢慢使用)，可以把认证信息也缓存起来（以UserNamePasswordToken为key), 打开ShiroRealm中的选项。
 
 ```xml
