@@ -20,7 +20,7 @@ validate（Object）的返回值是Set<ConstraintViolation<?>>，每一个Constr
 3.需要显示给中端用户但只需显示一种语言。
   这时候，建议在用annotation定义规则的时候，同时定义中文的，包含propertyPath的出错信息。如
 ```java
-   @NotEmpty(message="登录名不能为空")
+   @NotBlank(message="Some Chinese message")
    private String loginName;
 ```
 
