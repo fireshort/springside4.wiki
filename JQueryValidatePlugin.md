@@ -64,8 +64,13 @@ mini-web中的userForm.jsp是最完整的演示。
 * errorPlacement: 默认会在出错的元素后面append一个出错信息框，但像checkbox这种情况，则需要放到一个更高的地方。
 
 
-###CSS控制
+##CSS控制
 出错时，默认会把input框的class设为error，然后插入一个class为error的<label>，可根据需要进行样式控制。
 
+##良好的客户体验
+为什么说客户端验证的体验更好，除了不用真正提交form外，它还能：
+* 对于remote的验证，是会在input框失去焦点之后立刻就做的。而其他验证则只在第一次submit之后才会去做。
+* 但一旦发现错误，就会在用户输入后积极的重新校验，及时消去错误提示信息。
+* 如果出错，光标会只能的focous在出错的input框上.
 
 [返回参考手册](https://github.com/springside/springside4/wiki/Reference)
