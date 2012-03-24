@@ -39,7 +39,7 @@ validate（Object）的返回值是Set<ConstraintViolation<?>>，每一个Constr
 ##SpringSide Core BeanValidatorｓ
 BeanValidatorｓ对上面的第２，３种出错信息的输出做了支持，从ConstraintViolation中抽取出相应的信息，然后一般再配合Collections的
 ｃｏｎｖｅｒｔToString(collection,seperator) 或 ConvertToString(collection,prefix,postfix)输出成
-"用户名不能为空,邮箱格式不正确" 或"<li>用户名不能为空</li><li>邮箱格式不正确</li>"
+"用户名不能为空,邮箱格式不正确" 或"< li >用户名不能为空</ li >< li >邮箱格式不正确</ li >"
 
 ##出错信息的全面国际化
 Hibernate默认会载入/org/hibernate/validator/ValidationMesages和/ValidationMesages中的信息，而Locale则是使用系统的默认Locale。  
