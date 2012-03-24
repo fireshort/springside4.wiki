@@ -6,6 +6,6 @@
 说它的书已经太多了，不想再说。它的成功，应该更多在它的插件社区。
 
 ##JQuery Valiate Plugin 
-见[JQuery Vlidate Plugin](https://github.com/springside/springside4/wiki/JQueryValidatePlugin) 章节
+见[JQuery Validate Plugin](https://github.com/springside/springside4/wiki/JQueryValidatePlugin) 章节
 
 [返回参考手册](https://github.com/springside/springside4/wiki/Reference)
