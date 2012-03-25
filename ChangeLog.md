@@ -1,3 +1,22 @@
+##4.0.0.RC2 -- 2012.03.25
+
+### Improvements
+* [Shiro演示](http://github.com/springside/springside4/wiki/ShiroSecurity)补全: mini-web中Controller从URL限制改为用方法级别控制, showcase中密码使用salt+1024迭代hash，与Jersey的集成，disable的用户抛出用户已锁定的异常.
+
+* [Crypto模块](https://github.com/springside/springside4/wiki/Crypto)升级: Sha1支持salt和迭代Hash, AES加密支持IV(初始向量)。
+* [Web Validation](http://github.com/springside/springside4/wiki/Validation)升级，升级Jquery Validate Plugin的用法，并在showcase中演示Spring MVC+Hibernate Validator的使用。
+
+* [Selenium2.0](https://github.com/springside/springside4/wiki/Selenium2)使用升级。使用WebDriverWait与ExpectedConditions实现灵活的等待。 取消对Selenium1.0的依赖，通过加大implicitlyWait解决waitForPageLoad的问题。
+
+* 依赖包版本升级: Hibernate 从3.x 升级到 4.x(仅需修改Cache定义方式), Quartz 从1.x升级到2.x(需修改数据库结构与Bean定义), SiteMesh 从3.0 alpha2 回退到2.4.2。
+
+### Tasks
+* 使用Junit @Category，在jenkins上运行最重要的Function Test。
+* 制定[Sonar规则](http://github.com/springside/springside4/wiki/Sonar)。
+* 编写更多[参考手册](https://github.com/springside/springside4/wiki/Reference)文档。
+* 在github上创建Maven Repository存放不在maven central site上的依赖包，并更新Spymemcached, log4jdbc的版本。
+
+
 ##4.0.0.RC1 -- 2012.03.03
 
 ###New Features
@@ -5,12 +24,12 @@
 * DAO框架增加MyBatis的使用，与Hibernate在不同的场景各展所长
 * MVC框架从Struts2转为Spring MVC3
 * 安全框架从SpringSecurity转为Apache Shiro
-* 使用SiteMesh3实现Layout Decoration
+* 使用SiteMesh实现Layout Decoration
 * CSS框架从YUI转为Blueprint
 * Spring引入Profile概念统一测试、生产環境的配置
 * 演示Hibernate Validator
 * 升级Selenium2.0演示，融合Selenium 1.0与2.0的API
-* Mock框架从EasyMock+JMock换成Mockito + PowerMock
+* Mock框架从EasyMock+JMock 换成 Mockito + PowerMock
 
 ### Improvement
 * 添加各种常用Utility的Demo, 升级Guava和Commons-Lang3.0.
