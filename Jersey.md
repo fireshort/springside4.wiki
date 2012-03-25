@@ -49,13 +49,16 @@ Client client = Client.create(clientConfig);
 
 ###2. Jersey的Client
 Jersey的Client见mini-service的AccountResourceClient和showcase的UserResourceClient，个人觉得是最好用的Rest客户端。
+设置读取各种Restful常用的输入输出参数都比较方便，还能很好的在各种格式的数据与Java类之间转换。
 
 ```java
 client.path("/users/" + id).accept(MediaType.APPLICATION_JSON).get(UserDTO.class);
 
-wr.accept(MediaType.APPLICATION_JSON).get(new GenericType<List<UserDTO>>() {});
+client.path("/users").accept(MediaType.APPLICATION_JSON).get(new GenericType<List<UserDTO>>() {});
 
 client.path("/users/search").queryParam("name", name).get(String.class);
+
+client.path("/users").entity(user, MediaType.APPLICATION_JSON).post(ClientResponse.class)
 ```
 
 ###3. MultiPart
