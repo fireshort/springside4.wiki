@@ -18,6 +18,8 @@
 
 页面内容的控制保证了善良的用户不会点击自己无权限的功能。而对于恶意用户，在URL还是Java层(又分Controller或Service两层)进行校验可按实际需求而定。
 
+在mini-web中，因为所有JSP都已经在WEB-INF/下保护起来，不可能被直接访问，所有的页面访问都要经过Controller，所以使用Annotation达到的效果更好，URL级别只做用户是否登录的限制。
+
 ## Step by Step
 ###Step1. 创建一个login.jsp
 默认的input框名字应该是userName,password和rememberMe。
@@ -50,14 +52,15 @@
 /login = authc
 /logout = logout
 /static/** = anon
-/account/user/** = perms["user:view"]
-/account/group/** = perms["group:view"] 
+/** = user
 ```
   authc filter 监听/login的POST请求(Get的不管)进行登录认证。如果成功就跳回前一个页面 或者上面配的successfulUrl，如果失败就forward到login page，不过这时候就是POST的，那个打酱油的LoginController要注意。
       
   logout filter 负责监听/logout，所以把"退出登录"的链接设为/logout即可
  
   /static/** 这些静态图片都不需要监控，轻轻放过，然后后面几个link就需要permission控制了。
+
+  /** = user 最后保证除上述url外的所有url都必须是已登录的，未登录的用户访问会跳转到登录页面。
 
   另外RememberMe默认由cookie实现，有效时间一年，如果需要改变，配置新的RememberMeManager并注入SecurityManager.
 
@@ -68,12 +71,19 @@
 
     <principal property="firstName"/> 
 
-###Step6. 方法控制
-在applicationContext.xml中加入AOP定义，见mini-web的applicationContext-shiro.xml
+###Step7. 方法级控制
+在applicationContext.xml和spring mvc中加入AOP定义，见mini-web的applicationContext-shiro.xml
 
 在方法上加入
-
+```
     @RequiresPermissions("User:Edit")
+```
+如果要在controller上用annotation控制权限，spring-mvc.xml需要如下配置：
+
+1.因为applicationContext-shiro.xml中的AOP管不到controller，因此需要在spring-mvc.xml中加入相同配置
+
+2.添加统一的异常处理，用SimpleMappingExceptionResolver映射UnauthorizedException到eror/403.jsp， 因为出现此错误的用户基本都是恶意用户，因此403.jsp简单显示错误即可。
+
 
 ## SpringSide Core模块
 ### 1. TestHelper
@@ -89,7 +99,7 @@
    
    这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后调用ShiroDB的清除缓存的API，清除某用户或全部用户的缓存。
 
-   默认的Cache是JVM内的。如果是服务器集群，最好使用shiro-ehcache模块，并配置Ehcache集群。 
+   默认的Cache是JVM内的。如果是集群，最好使用shiro-ehcache模块，并配置Ehcache集群(基于JGroups)。 
    
    另外，如果应用有需要频繁认证的Restful接口(如每次调用都要认证一次，而不是一次登录慢慢使用)，可以把认证信息也缓存起来（以UserNamePasswordToken为key), 打开ShiroRealm中的选项。
 
