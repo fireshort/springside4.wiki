@@ -1,5 +1,5 @@
 ##Ehcache集群
-共有RMI，JGroups，JMS三个方案。JMS太过复杂，直接掠过。JGroups方案配置比较复杂，如果不熟悉JGroups的同学可能用不好，而且是非核心包。所以简简单单就用ehcache-core自带的RMI了。
+共有RMI，JGroups，JMS三个方案。JMS太过复杂，直接掠过。JGroups方案的配置比较复杂，如果不熟悉JGroups的同学可能用不好，而且是非核心包。所以简简单单就用ehcache-core自带的RMI了。
 
 例子见mini-web里的ehcache-hibernate-rmi.xml, 配置很简单，先把Factory配起来，简单的multicast自动发现：
 ```xml
@@ -29,15 +29,15 @@ maxElementsOnDisk -> maxEntriesLocalDisk
 <ehcache updateCheck="false">
 ```
 
-4.其他没用上的功能
+##其他没用上的功能:
+
 * JTA, XA transaction: http://ehcache.org/documentation/apis/jta
+* Blocking and Self-Populating Caches, 如果有多个client同时请求同一个key但是返回Null，保证只有一个会去读数据库填充缓存，其他会block等待: http://ehcache.org/documentation/apis/constructs
 * CacheWriters with write-through and write-behind modes: http://ehcache.org/documentation/apis/write-through-caching
-* Blocking and Self-Populating Caches,如果有多个client同时请求同一个key但是返回Null，保证只有一个会去读数据库填充缓存，其他会block等待。
+* Warming cache, BootstrapCacheLoaderFactory在启动时或启动后，主动查询数据库初始化缓存内容，减少用户第一次访问时的等待时间。
 * Search，支持对内容的属性进行索引然后搜索: http://ehcache.org/documentation/apis/search，没找到下载的地方。
 * BigMemory, JVM外的Memory。(商业版)
 * Ehcache Monitor。(商业版)
-
-
 
 ##Default Value
 参考 http://ehcache.org/ehcache.xml，配置中有一些default值可以直接采用的，就没有在配置文件里重复配置， 减少眼睛疲劳。
@@ -47,5 +47,8 @@ maxElementsOnDisk -> maxEntriesLocalDisk
 * diskExpiryThreadIntervalSeconds, 默认为120秒。
 * diskSpoolBufferSizeMB, 默认为30Mb。
 * statistics,默认为false。
+
+##Spring的EhCacheManagerFactoryBean
+简单的使用以Spring Resource格式定义的配置文件，返回一个EhcacheManager，并在应用关闭时调用CacheMananger的shutdown，在showcase中有使用。
 
 [返回参考手册](Reference)
