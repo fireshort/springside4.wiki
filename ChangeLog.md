@@ -7,7 +7,7 @@
 * [Shiro演示](http://github.com/springside/springside4/wiki/ShiroSecurity)补全: mini-web中Controller从URL限制改为用方法级别控制, showcase中密码使用salt+1024迭代hash，与Jersey的集成，disable的用户抛出用户已锁定的异常.
 
 * [Crypto模块](https://github.com/springside/springside4/wiki/Crypto)升级: Sha1支持salt和迭代Hash, AES加密支持IV(初始向量)。
-* [Web Validation](http://github.com/springside/springside4/wiki/Validation)升级，升级Jquery Validate Plugin的用法，并在showcase中演示Spring MVC+Hibernate Validator的使用。
+* [Web Validation](http://github.com/springside/springside4/wiki/Validation)升级，升级JQuery Validate Plugin的用法，并在showcase中演示Spring MVC+Hibernate Validator的服务端验证方式。
 
 * [Selenium2.0](https://github.com/springside/springside4/wiki/Selenium2)使用升级。使用WebDriverWait与ExpectedConditions实现灵活的等待。 取消对Selenium1.0的依赖，通过加大implicitlyWait解决waitForPageLoad的问题。
 
