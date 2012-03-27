@@ -1,3 +1,6 @@
+##未来功能
+见[RoadMap](RoadMap)。
+
 ##4.0.0.RC2 -- 2012.03.25
 
 ### Improvements
