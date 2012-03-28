@@ -99,16 +99,7 @@
    
    这也给用户管理和角色管理的代码添加了任务，一定要记得在更新数据后调用ShiroDB的清除缓存的API，清除某用户或全部用户的缓存。
 
-   默认的Cache是JVM内的。如果是集群，最好使用shiro-ehcache模块，并配置Ehcache集群，基于RMI集群的配置方案积见[Ehcache](Ehcache)章节。Shiro的配置如下：
-
-```xml
-	<bean id="shiroCacheManager" class="org.apache.shiro.cache.ehcache.EhCacheManager">
-		<property name="cacheManagerConfigFile" value="classpath:/security/ehcache-shiro-rmi.xml"/>
-	</bean>
-```
-
-如果已存在另一个EhcacheManager，将配置文件的相关内容copy到那个EhcacheManager的定义文件里，然后把它注入到shiroCacheManager里。
-
+   默认的Cache是JVM内的。如果是集群，最好使用shiro-ehcache模块，并配置Ehcache集群，基于RMI集群的配置方案积见[Ehcache](Ehcache)章节。Shiro的配置如下,其中Spring的EhCacheManagerFactoryBean创建的EhcacheManager可以与其他需要缓存的地方共用，将配置文件合并到一起就可以了。
 
 ```xml
 	<bean id="shiroCacheManager" class="org.apache.shiro.cache.ehcache.EhCacheManager">
