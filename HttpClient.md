@@ -12,7 +12,10 @@ HttpClient有三种选择：
 当HttpURLConnection不满足需求时，换用Apache HttpClient。
 
 ##Apache Http Client
-  在showcase的RemoteContentServlet, 演示了多线程安全的，使用了ConnectionPool的Apache HttpClient。
+  在showcase的RemoteContentServlet, 演示了多线程安全的，使用了ConnectionPool的Apache HttpClient,并演示了如何设置SocketTimeout。
+
+## JDK HttpConnectionURL
+  同样在showcase的RemoteContentServlet中演示，内部应该也用了连接池，只不过没有最大数量的限制。
 
 ##Jersey Client
   见[Jersey](Jersey)章节。
