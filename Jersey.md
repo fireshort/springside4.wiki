@@ -4,7 +4,7 @@ Jersey与Spring MVC的概念很像，区别只是一个是JAX-RS标准，另一�
 
 而client方面，Jersey做的不错，估计JAX-RS2.0的client标准应该以它为蓝本了。
 
-除了Restful Framework, [Hibernaet Validator(输入参数校验)](https://github.com/springside/springside4/wiki/HibernateValidator) 和 Dozer(定义DTO对象，隔离核心业务对象，在两者间进行复制)对Restful Service也很重要，在后面的章节中说明。
+除了Restful Framework, [Hibernaet Validator(输入参数校验)](HibernateValidator) 和 [Dozer(定义DTO对象，隔离核心业务对象，在两者间进行复制)](Dozer)对Restful Service也很重要，在后面的章节中说明。
 
 ##Quick Start
 在Spring Base的Web应用中使用Jersey的场景如下
@@ -107,4 +107,4 @@ public class ShiroExceptionMapper implements ExceptionMapper<UnauthorizedExcepti
 ##资料
 Jersey的ChangeLog在某核心开发人员的Blog里: https://blogs.oracle.com/japod/
 
-[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
+[返回参考手册](Reference)
