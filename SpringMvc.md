@@ -70,7 +70,7 @@
 ### 5.输出跨域Ajax所需的JsonP
    网上说什么扩展JsonView什么的太复杂了，自己拿Jackson生成一个JsonP的字符串返回就好了。 更多JSONP信息见[Ajax](http://github.com/springside/springside4/wiki/Reference)章节.
 ### 6.Spring MVC与Hibernate Validator的结合
-  见[Validation](https://github.com/springside/springside4/wiki/Validation)章节，一般情况下使用JQuery Validate的客户端认证，为了防止恶意用户的攻击，可以再加上Spring MVC与Hibernate Validator的服务端认证。
+  见[Validation](Validation)章节，一般情况下使用JQuery Validation Plugin的客户端认证。为了防止恶意用户的攻击，可以再加上Spring MVC与Hibernate Validator的服务端认证。
  Springside在showcase中用户修改页面做了演示，共4步：
 
 1. 在spring-mvc.xml中，加入hibernate validator的定义
@@ -78,4 +78,4 @@
 1. 在UserDetailController的save方法，加入@Valid定义和BindingResult参数，并对BindingResult参数进行判断。
 1. 在userForm.jsp的每个可能出错的input框后面补一句 <form:errors path="loginName" cssClass="error"/>
 
-[返回参考手册](http://github.com/springside/springside4/wiki/Reference)
+[返回参考手册](Reference)
