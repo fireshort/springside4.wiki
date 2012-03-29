@@ -1,5 +1,5 @@
 ## Spring Data JPA
-使用[Spring Data JPA](http://www.springsource.org/spring-data/jpa)，只要编写接口就够了，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦都由它包了：
+[Spring Data JPA](http://www.springsource.org/spring-data/jpa)在JPA上又做了一层封装，只要编写接口就够了，不用写一行实现代码，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦都由它包了：
 
 ```java
 	public interface UserDao extends PagingAndSortingRepository<User, Long> {
@@ -69,4 +69,4 @@ log4j.logger.jdbc.sqltiming=INFO
 log4j.logger.jdbc.sqlonly=INFO
 ```
 
-[返回参考手册]（Reference）
+[返回参考手册](Reference)
