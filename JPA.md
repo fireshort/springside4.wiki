@@ -63,9 +63,9 @@ jdbc.url=jdbc:log4jdbc:h2:tcp://localhost/~/mini-web4
 
 然后在log4j.properties里定义log4jdbc的级别是info就行了。这里有两种选择：
 ```
-#既打印sql又打印时间
+#sql and execute time
 log4j.logger.jdbc.sqltiming=INFO
-#只打印sql
+#sql only
 log4j.logger.jdbc.sqlonly=INFO
 ```
 
