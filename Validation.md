@@ -8,7 +8,7 @@
 ##Details
 * Hibernate Bean Validator, 见[Hibernate Bean Validator](https://github.com/springside/springside4/wiki/HibernateValidator)章节.
 
-* JQuery Validate Plugin, 见[JQuery Validate Plugin](https://github.com/springside/springside4/wiki/JQueryValidatePlugin)章节.
+* JQuery Validation Plugin, 见[JQuery Validation Plugin](https://github.com/springside/springside4/wiki/JQueryValidatePlugin)章节.
 
 * SpringMVC + Hibernate Validator，见 [SpringMVC](https://github.com/springside/springside4/wiki/springmvc)章节.
 
