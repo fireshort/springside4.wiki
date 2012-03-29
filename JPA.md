@@ -33,8 +33,17 @@
 	</bean>
 ```
 
-### 2. 测试所有Mapping的Case
+### 2. 测试
+#### 测试所有Mapping的Case
 在mini-web里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
+
+#### flush
+hibernate很智能的，事务未提交前都不会轻易执行sql，为了让它执行，需要在测试用例里注入一个EntityManager
+```java
+	@PersistenceContext
+	private EntityManager em;
+```
+然后在每个save操作后面，跟一句em.flush();
 
 ### 3. SpringSide Modules
 暂时的Jpas里只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
