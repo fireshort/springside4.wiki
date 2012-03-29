@@ -1,5 +1,5 @@
 ## Spring Data JPA
-使用Spring Data JPA，只要编写接口就够了，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦：
+使用[Spring Data JPA](http://www.springsource.org/spring-data/jpa)，只要编写接口就够了，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦都由它包了：
 
 ```java
 	public interface UserDao extends PagingAndSortingRepository<User, Long> {
@@ -9,7 +9,7 @@
 
 使用上很简单，快速浏览一下下面的资料就够了。 
 
-只有一个坑爹的地方，如果要为UserDao扩展方法，会新增一个UserDaoCustom接口，这时候，实现类的名字必须是UserDaoImpl，而不是UserDaoCustomImpl。
+只有一个坑爹的地方，如果要为UserDao扩展方法(而不是接口)，要新增一个UserDaoCustom接口，这时候，实现类的名字必须是UserDaoImpl，而不是UserDaoCustomImpl。
 
 另外，除了智能地翻译连Less,Not,And,Or都支持的方法名，它当然也可以直接用@Query在方法上标注复杂的查询语句。
 
@@ -41,8 +41,7 @@
 
 ##Hibernate
 ###Ehcache配置的更新
-不再需要hibernate-ehcache.jar了, ehcache-core.jar里有更好的。
-原来的Provider
+原来的Provider写法
 ```xml
 <prop key="hibernate.cache.provider_class">org.hibernate.cache.EhCacheProvider</prop>
 <prop key="hibernate.cache.provider_configuration_file_resource_path">ehcache/ehcache-hibernate-local.xml</prop>
@@ -50,9 +49,24 @@
 hibernate3.3后换成
 
 ```xml
-<prop key="hibernate.cache.region.factory_class">org.hibernate.cache.ehcache.SingletonEhCacheRegionFactory</prop>
+<prop key="hibernate.cache.region.factory_class">org.hibernate.cache.ehcache.EhCacheRegionFactory</prop>
 <prop key="net.sf.ehcache.configurationResourceName">ehcache/ehcache-hibernate-local.xml</prop>
 ```
 
 ##Log4jdbc
-  如果要想看到实际执行的sql和实际绑定的参数，可以打开log4jdbc，方法很简单，打开application.properties里jdbc driver和url的定义，换成log4jdbc的定义，并保证log4j.properties里log4jdbc的级别是info就行了。
+  如果要想看到实际执行的sql和实际绑定的参数，可以使用[log4jdbc](http://code.google.com/p/log4jdbc/)，而hibernate自己的showsql看不到绑定的参数。
+  打开application.properties里jdbc driver换成log4jdbc的Driver，并在原来的jdbc url的中间加上log4jdbc
+```
+jdbc.driver=net.sf.log4jdbc.DriverSpy
+jdbc.url=jdbc:log4jdbc:h2:tcp://localhost/~/mini-web4
+```
+
+然后在log4j.properties里定义log4jdbc的级别是info就行了。这里有两种选择：
+```
+#既打印sql又打印时间
+log4j.logger.jdbc.sqltiming=INFO
+#只打印sql
+log4j.logger.jdbc.sqlonly=INFO
+```
+
+[返回参考手册]（Reference）
