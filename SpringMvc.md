@@ -19,6 +19,8 @@
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
 	</context:component-scan>
 ```
+另外，定义在spring-mvc.xml里的东西，在applicationContext*.xml中是不可见的，想共享的东西最好放在applicationContext.xml那边。  
+而applicationContext*.xml里的一些BeanPostProccesor，也不会作用到spring-mvc.xml定义/扫描到的Bean上，如果有必要就在spring-mvc.xml里重新定义一次，像Shiro的AOP校验权限。
 
 ### 2.Struts2式的Preparable接口
 
