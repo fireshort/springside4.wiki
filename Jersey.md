@@ -15,7 +15,6 @@ Step1.下载相关jersey包
 Step2. web.xml里使用servlet 侦听相关相应路径
 
 ```xml
-
 	<servlet>
 		<servlet-name>JerseyServlet</servlet-name>
 		<servlet-class>com.sun.jersey.spi.spring.container.servlet.SpringServlet</servlet-class>
@@ -30,21 +29,14 @@ Step2. web.xml里使用servlet 侦听相关相应路径
 step3. 按照JAX-Rs编写RestfulService的POJO，并用@Component或application-*.xml定义Bean
 
 ##Tips
-###1.使用Jackson做JSON解释包
-Jersey默认是用那个基于Jaxb的JSON解释包的。想使用jackson，在Server端，在web.xml的servlet定义里加入
-```xml
-	<init-param>
-		<param-name>com.sun.jersey.api.json.POJOMappingFeature</param-name>
-		<param-value>true</param-value>
-	</init-param>
+###1.使用Jackson2.0做JSON解释包
+Jersey-JSon默认是用那个基于Jaxb的JSON解释包的。想使用jackson还要进行配置，再加上Jackson升到2.0后，package名都变了，所以就干脆直接使用Jackson提供的jackson-jaxrs-json-provider. 要自己在项目的META-INF/services里，放一个javax.ws.rs.ext.MessageBodyReader文件，一个javax.ws.rs.ext.MessageBodyWriter文件，里面的内容都是
 ```
-
-在Client端，
-
-```java
-ClientConfig clientConfig = new DefaultClientConfig();
-clientConfig.getFeatures().put(JSONConfiguration.FEATURE_POJO_MAPPING, Boolean.TRUE);
-Client client = Client.create(clientConfig);
+com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider
+```
+注意2.0版后，如果用下面的语句获取一个json格式的字符串会报错，因为JacksonJsonProvider不再skip掉String型和byte[]型的返回值请求。
+```
+client.path(url).accept(MediaType.APPLICATION_JSON).get(String.class);
 ```
 
 ###2. Jersey的Client
