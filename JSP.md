@@ -18,20 +18,20 @@ vs
 	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
 	version="2.5">
 ```
-**3. javax.servlet.jstl.jar 与standard.jar**
+**3. http://java.sun.com/jsp/jstl/core 找不到的讨厌错误
+首先，注意是否需要jstl-1.2.jar，如果web容器里没有自带，则需要打包，否则最好把它设为provided级别，避免撞车。
 
-jstl-1.2.jar已包含standard-1.1.2.jar 无需再另外包含。 而且jstl-1.2.jar在maven最好定义成provided级别，因为新的web server都带了相关实现，而且经常会撞车，就报那个 http://java.sun.com/jsp/jstl/core 找不到的讨厌错误。
-
-这个错误真的好讨厌，现在failsave插件必须设置
-```xml
-<useSystemClassLoader>false</useSystemClassLoader>,
-```
-然后在创Jetty的时候加上
+然后，在Eclipse里通过自己写的Start.java运行Jetty时，需要
 
 ```java
 webContext.setClassLoader(Thread.currentThread().getContextClassLoader());
 ```
-才能保证各种情况下运行jetty和测试都不会报这个错误。
+这样，就会用Eclipse那个带着项目classpath的Laucher$ClassLoader代替jetty的WebAppClassLoader运行应用，否则jetty会自己创一个WebAppClassLoader,然后把Eclipse的Loader设为parent。这时候悲剧来了，jetty用的那个Jasper，只会扫描当前classloader里的jar，不会扫描parent的classloader里的，除非你像[Jetty文档]（http://wiki.eclipse.org/Jetty/Howto/Configure_JSP)教的那样设置org.eclipse.jetty.server.webapp.ContainerIncludeJarPattern去扫描某些jar。感觉还是直接设classloader简单点。
+
+在Maven运行的Test里，则需要如下设置，原因懒得深究了。
+```xml
+<useSystemClassLoader>false</useSystemClassLoader>,
+```
 
 **4.JSP2.1新版的TagLib好像容易写了很多.**
 
