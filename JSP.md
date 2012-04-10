@@ -5,6 +5,7 @@
 
 **1. 尽量使用JSP2.0的EL而不是JSTL，使页面看起来更像普通html页面。**
 比如：
+
 ```xml
 <input type="text" id="loginName" name="loginName" size="25" value="${user.loginName}"/>
 vs
@@ -13,6 +14,7 @@ vs
 只有像 form， checkbox, radiobox这些不得不用的地方才会使用。
 
 **2. web.xml里的头换成如下，就不会在Eclipse里一更改web.xml就被卡死一阵了。**
+
 ```xml
 <web-app xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
@@ -29,6 +31,7 @@ webContext.setClassLoader(Thread.currentThread().getContextClassLoader());
 这样，就会用Eclipse那个带着项目classpath的Laucher$ClassLoader代替jetty的WebAppClassLoader运行应用，否则jetty会自己创一个WebAppClassLoader,然后把Eclipse的Loader设为parent。这时候悲剧来了，jetty用的那个Jasper，只会扫描当前classloader里的jar，不会扫描parent的classloader里的，除非你像[Jetty文档]（http://wiki.eclipse.org/Jetty/Howto/Configure_JSP)教的那样设置org.eclipse.jetty.server.webapp.ContainerIncludeJarPattern去扫描某些jar。感觉还是直接设classloader简单点。
 
 在Maven运行的Test里，则需要如下设置，原因懒得深究了。
+
 ```xml
 <useSystemClassLoader>false</useSystemClassLoader>,
 ```
@@ -67,4 +70,4 @@ LastModified和Etag是服务端告诉客户端浏览器的本内容的修改标�
 
 2. CacheControlHeaderFilter为静态内容添加缓存控制 Header.
 
-[返回参考手册](http://github.com/springside/springside4/wiki/Reference)
+[返回参考手册](Reference)
