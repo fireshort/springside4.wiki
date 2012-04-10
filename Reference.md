@@ -3,9 +3,9 @@
 * **WebService**: [JAXRS/Jersey](Jersey), [JAXWS/CXF](CXF), [Http Client](HttpClient)
 * **Data**: [JPA(Spring Data JPA, Hibernate)](JPA), [MyBatis](MyBatis), [Transaction](Transaction), [Caching(Guava,Ehcache,Memcached)](Caching)
 * **Service**: [Shiro Security](ShiroSecurity), [Schedule](Schedule), [JMS/ActiveMQ](ActiveMQ)
-* **Infrastructure**: [Spring](Spring), [Validation(JQuery Validate,Hibernate Validator)](Validation), [JSON/JAXB](Serialize), [Object Mapping](Dozer), [Crypto](Crypto), [Others(Email,Excel)](OtherUtilizes)
+* **Infrastructure**: [Spring](Spring), [Validation(JQuery Validate,Hibernate Validator)](Validation), [JSON/JAXB](Serialize), [Object Mapping](Dozer), [Crypto](Crypto), [Executable War](ExecutableWar), [Others(Email,Excel)](OtherUtilizes)
 * **Test**: [Selenium2](Selenium2)
 * **Develop Environment**: [Maven](Maven), [Sonar](Sonar), [Eclipse](Eclipse)
 
 ##待添加部分
-Jackson, JAXB, General Utils,  Log, Test Overview, Mockito+PowerMock， Per4j
+Jackson, JAXB, H2, Test Overview, General Utils,  Log, Mockito+PowerMock， Per4j
