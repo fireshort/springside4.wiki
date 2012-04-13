@@ -4,6 +4,7 @@ WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用�
 但它其他的API就没有1.0方便。
 
 所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，融合了两者的优点，让API重新变得友好。重新的封装时，参考了它那个向后兼容的WebDriverBackedSelenium的实现。WebDriverBackedSelenium有些地方还是用Javascript来实现的，有些API又没有实现，所以没有直接使用它。
+[ChangeLog](htp://selenium.googlecode.com/svn/trunk/java/CHANGELOG）
 
 ##Selenium2.java
 ###1. waitForPageLoad()
