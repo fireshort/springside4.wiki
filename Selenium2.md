@@ -4,7 +4,6 @@ WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用�
 但它其他的API就没有1.0方便。
 
 所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，融合了两者的优点，让API重新变得友好。重新的封装时，参考了它那个向后兼容的WebDriverBackedSelenium的实现。WebDriverBackedSelenium有些地方还是用Javascript来实现的，有些API又没有实现，所以没有直接使用它。
-[ChangeLog](htp://selenium.googlecode.com/svn/trunk/java/CHANGELOG）
 
 ##Selenium2.java
 ###1. waitForPageLoad()
@@ -52,5 +51,9 @@ getTable(by, rowIndex, colIndex), 取得单元格中的text。
 
   另一个是RemoteDriver，再找一台Windows机器起一个Selenium Server， 下载一个[selenium-server-standalone-2.xx.x.jar](http://code.google.com/p/selenium/downloads/list), 然后用java -jar selenium-server-standalone-2.xxx.x.jar运行起来，可以加-Dport=3333重新设置端口，默认是4444。  
   然后就可以参考WebDriverFactory里的方法，连接到http://hostname:4444/wd/hub，再指定希望的浏览器来执行。
+
+##资料
+* [ChangeLog](selenium.googlecode.com/svn/trunk/java/CHANGELOG)
+
 
 [返回参考手册](Reference)
