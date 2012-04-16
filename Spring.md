@@ -15,7 +15,7 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
 </beans>
 ```
 
-2.在web.xml里，你需要定义使用的profile，最聪明的做法是定义成context-param，注意这里定义的是default值，随时可以用环境变量"spring.profiles.active"进行覆盖。在functional-test就使用了这个方法，不再为了定义不同的profile而需要多一个web.xml
+2.在web.xml里，你需要定义使用的profile，最聪明的做法是定义成context-param，注意这里定义的是default值，随时可以用系统变量"spring.profiles.active"进行覆盖。在functional-test就使用了这个方法，不再为了定义不同的profile而需要多一个web.xml
 
 ```xml
 	<context-param>
@@ -40,4 +40,10 @@ Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合
 
 配置还是建议老规矩，Dao，Manager, Controller, WebService这些类似的，配置要求不高的Bean就用@Component标注并使用@Autowired注入依赖.其他独立性比较强的就用XML配置并在XML里显式的说明注入关系。
 
-[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
+##AOP陷阱
+
+* 一般用基于CGI-Lib的AOP\<tx:annotation-driven proxy-target-class="true" /\>， 那如果用到\<aop:aspectj-autoproxy/\>也应该加上proxy-target-class="true"，另外shiro的方法级AOP用到的DefaultAdvisorAutoProxyCreator也同样需要设置target-class属性为true。
+
+* Aspectj只能用1.6.9版本，不能升级到最新版....
+
+[返回参考手册](Reference)
