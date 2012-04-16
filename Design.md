@@ -3,15 +3,15 @@
 
 **Template**：JSP2.0且尽量使用JSP EL而不是taglib，一向是SpringSide的推荐，Freemarker们始终有点小众。
 
-**Layout Decoration**： 一直想要这种框架，但Tiles的配置都太复杂了，[SiteMesh](https://github.com/sitemesh/sitemesh2)好些。
+**Layout Decoration**： Tiles的配置都太复杂了，[SiteMesh](https://github.com/sitemesh/sitemesh2)好些。
 
 **Javascript Library**： 随大流用了[JQuery](http://www.jquery.com)。其实Dojo的面向对象语法更优美，但用户数和插件社区差了点。
 
-**CSS Framework**： 随便挑的[Blueprint CSS](http://blueprintcss.org/)，提供了简便的布局能力和基本的页面美化。
+**CSS Framework**： 随便挑的[Blueprint CSS](http://blueprintcss.org/)，提供了简便的布局能力和基本的页面美化。下个迭代会换成Twitter Bootstrap。
 
 **JavaScript/CSS Compressor**: 还是随便选的[YUI Compressor](http://developer.yahoo.com/yui/compressor/)。
 
-**Validation**: [JQuery Validation Plugin](http://bassistance.de/jquery-plugins/jquery-plugin-validation/)这种客户端校验的客户体验更好，而Spring MVC集成Hibernate Valiator的服务端校验则可以避免恶意用户跳过页面直接发送请求，校验规则也更多，所以需要混合使用。
+**Validation**: [JQuery Validation Plugin](http://bassistance.de/jquery-plugins/jquery-plugin-validation/)这种客户端校验的客户体验更好，而Spring MVC集成Hibernate Valiator的服务端校验则可以避免恶意用户跳过页面直接发送请求，校验规则也更多， 所以需要混合使用。
 
 ## 2. WebService
 **SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
@@ -29,7 +29,7 @@
 
 追求高性能的应用，如mini-service这种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
 
-**Cache**： 在JVM里的缓存，最老牌最多人用的依然是[Ehcache](http://ehcache.org/)，JBoss的Infinispan喊得再大声也没多少人用。
+**Cache**： 在JVM里的缓存，最老牌最多人用的依然是[Ehcache](http://ehcache.org/)，一些更强大的DataGrid方案如HalzeCast，JBoss的Infinispan反而没什么人用。另外最简单的JVM内缓存是Guava的Cache。
 
 而中央式的缓存，[Memcached](http://memcached.org/)已经成为了事实标准。而且当主创撒手不管后，社区现在反而有着稳定的更新。 Client方面，比较稳健选择的还是[Spymemcached](http://code.google.com/p/spymemcached/)。
 
@@ -45,35 +45,35 @@
 
 **XML**: 用JDK自带的JAXB就算了，不折腾。
 
-**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思，而且比GSon1.X快很多。
+**JSON**: GSon虽然系出名门而且接口优雅，但[Jackson](http://jackson.codehaus.org/)的功能更加丰富到匪夷所思，而且比GSon快很多。
 
 **Email**: Spring自带的Email封装挺好用的。
 
 **Logging**: [Slf4j](http://www.slf4j.org/)作为入口，早就替代了Apache Common Logging了，下面的实现还是选[Log4j](http://logging.apache.org/log4j/1.2/index.html)，虽然明显作者的后作Logback的实现与功能都更好，但架不住实际用户少的问题。
 
-最后，[Freemarker](http://www.freemarker.org/)即使不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这些也没什么好说了。
+最后，[Freemarker](http://www.freemarker.org/)虽然不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。[POI](http://poi.apache.org/)，[Apache HttpClient](http://hc.apache.org/)这些也没什么好说了。
 
 ## 5. Test
 **Unit Test**: [JUnit](http://www.junit.org/)始终是正统，TestNG的功能如测试用例分组它也慢慢支持了。
 
 **Mock**: [Mockito](http://code.google.com/p/mockito/)的API比老牌的EasyMock更为优雅，而[PowerMock](http://code.google.com/p/powermock/)则能配合Mockito完成static方法，函数内部new 出来的对象这些Mockito做不了的mock。
 
-**Integration Test**:[Selenium](http://seleniumhq.org/)与WebDriver的合并后，最大改进是原来基于javascript的方案， 变成了直接调用浏览器的核心API，性能好了不少。
+**Functional Test**:[Selenium](http://seleniumhq.org/)与WebDriver的合并后，最大改进是原来基于javascript的方案， 变成了直接调用浏览器的核心API，性能好了不少。
 
 ## 6. Develop Environment
   JDK6这样没什么兼容性问题又成熟得一塌糊涂的版本建议大家都升级吧。JDK7也不错，有G1垃圾收集器和Try-Catch新语法这种语法糖。 
 
   用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。
 
-  用[H2 Database](http://www.h2database.com/)的Standalone版本来演示，是因为不想使用嵌入式数据库，和实际的开发模式差别太大。另外H2的嵌入式版本在有些必须用到数据库的Unit Test中性能超快。
+  用[H2 Database](http://www.h2database.com/)，既是嵌入式的，又可以持久化。
 
   用[DBUnit](http://www.dbunit.org)，可以像RoR的Yaml那样用XML定义数据库的系统默认数据或测试中的测试数据。
 
   用[Maven](http://maven.apache.org)，在项目构建脚本不复杂的时候的首选，否则就只能ant+ivy了，或者像hibernate和spring一样，用gradle.
 
-  监控方面，可以使用JMX， 也可以像MongoDB那样提供Resful接口+JSON格式的数据。 
+  监控方面，使用JMX，同时通过Jolokia提供像MongoDB那样的Resful接口+JSON格式数据。 
 
-  另外，用[Perf4j](http://perf4j.codehaus.org/)来获取代码的执行效率，[Log4jdbc](http://code.google.com/p/log4jdbc/)查看实际执行SQL，都是纯个人爱好。
+  另外，用[Log4jdbc](http://code.google.com/p/log4jdbc/)在开发时查看实际执行的SQL。
 
   最后，用[Jenkins](http://www.jenkins-ci.org)做持续集成, [Sonar](http://www.sonarsource.org/)做代码质量检查，是大部分好项目的共同爱好。
 
