@@ -47,7 +47,8 @@ public interface UserDao extends PagingAndSortingRepository<User, Long> {
 
 ## 4.Service
 
-   4.1 按业务划分新建或使用已有Service，根据需求添加方法定义。 注意事务定义。
+   4.1 按业务划分新建或使用已有Service(与DAO不应是一一对应关系)，根据需求添加方法定义。 注意事务定义。
+
 ```java
 @Component
 @Transactional(readOnly = true)
@@ -102,6 +103,7 @@ public class UserController {
 ```
 
 4.2 一个DetailController负责Update页面。
+
 ```java
 @Controller
 @RequestMapping(value = "/account/user/")
