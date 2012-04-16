@@ -85,4 +85,16 @@ TestCase中的testSlow()将不会被执行。
 
    另外，exec:java来运行Java命令也不错。
 
+##4. parent的pom.xml
+   如果项目是一个Multi-SubModules结构，将公共的定义放在顶级的pom.xml里就可以了。
+
+   如果要在多个repository(git)，不同的trunk(svn)间共享公共定义，就独立出一个parent的project出来。
+
+##5. Maven与Eclipse
+   SpringSide喜欢用mvn eclipse:eclipse -Declipse.workspace=C:\Users\myname\workspace， 这里用参数指明了eclipse的workspace，这样子如果发现依赖包也在workspace里就会进行项目依赖而不是jar包依赖。
+
+   [Eclipse插件文档](http://maven.apache.org/plugins/maven-eclipse-plugin/eclipse-mojo.html)介绍了很多参数可以让生成的项目文件符合你的特殊需求，如支持SpringIDE。
+    
+   另外sonatype还提供了m2eclipse插件，但不想太依赖插件，而且这插件也不是总是灵光。所以只是用这个插件来看pom.xml文件中的依赖关系。
+
 [返回参考手册](Reference)
