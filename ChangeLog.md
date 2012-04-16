@@ -1,5 +1,7 @@
-##未来功能
-见[RoadMap](RoadMap)。
+##资料
+* 4.0主要改动见[What's New in 4.0](Change4)。
+* 未来功能见[RoadMap](RoadMap)。
+
 
 ##4.0.0.RC3 -- 2012.04.17
 ###New Features
