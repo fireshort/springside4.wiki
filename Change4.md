@@ -1,5 +1,5 @@
 #What's new in 4.0
-##Major Changes:
+
 *  DAO框架转用[Spring Data JPA + Hibernate 4.1](JPA)，同時增加[MyBatis](MyBatis)的演示。
 *  MVC框架转用[Spring MVC 3](SpringMVC)，同时使用[SiteMesh 2.4](SiteMesh)。
 *  CSS框架转用Twitter Bootstrap(未完成)。
