@@ -1,6 +1,21 @@
 ##未来功能
 见[RoadMap](RoadMap)。
 
+##4.0.0.RC3 -- 2012.04.17
+###New Features
+* 基于嵌入式Jetty的[Executable War](Executable War)演示。
+* Jolokia 将JMX数据Restful JSON化的演示。
+* Guava的[JVM内简单缓存](GuavaCache)演示。
+
+###Improvements
+
+* 各种test架構再次大升级, 测试如此如此重要。
+* [Ehcache](Ehcache)增加 RMI集群配置， 演示Shiro-Ehcache模块。
+* log4j动态控制的页面。
+* [Jackson](Jackson)从1.9升级到2.0，并补充更多特性Demo。
+* H2改为嵌入式持久化模式。
+
+
 ##4.0.0.RC2 -- 2012.03.25
 
 ### Improvements
@@ -30,7 +45,7 @@
 * 使用SiteMesh实现Layout Decoration
 * CSS框架从YUI转为Blueprint
 * Spring引入Profile概念统一测试、生产環境的配置
-* 演示Hibernate Validator
+* 演示Hibernate Validator校验WebService输入参数
 * 升级Selenium2.0演示，融合Selenium 1.0与2.0的API
 * Mock框架从EasyMock+JMock 换成 Mockito + PowerMock
 
@@ -48,7 +63,7 @@ Maven 3.0, Hibernate 3.6.9, Jetty 7.6.1, Spring 3.0.4->3.1.1, CXF 2.2.10->2.5.2,
 Junit 4.8.1->4.10, Perf4j 0.9.13->0.9.14, Jmemcached 0.8->1.0, yuicompressor 2.4.2->2.4.7, H2 1.2.142->1.3.164
  	   
 ### Task
- * 使用Maven FailSafe插件分开单元测试和集成测试
+ * 使用Maven FailSafe插件分开单元测试和集成测试(在后续版本中已放弃)
  * 数据库初始化从ant改为用maven,消除quick-start对ant的依赖
  * cxf wsdl2java从ant改为用maven plugin
  * hibernate代码生成从ant改为用Eclipse插件
