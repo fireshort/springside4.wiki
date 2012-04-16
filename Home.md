@@ -6,6 +6,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 ## Document
 * [Quick Start](http://github.com/springside/springside4/wiki/QuickStart) -- 快速开始指南
+* [What's new in 4.0](http://github.com/springside/springside4/wiki/Update4) -- 设计与选型文档
 * [Design](http://github.com/springside/springside4/wiki/Design) -- 设计与选型文档
 * [CRUD Tutorial](http://github.com/springside/springside4/wiki/Tutorial) -- CRUD页面教程
 * [Reference Manual](http://github.com/springside/springside4/wiki/Reference) -- 参考手册 (添加中)
