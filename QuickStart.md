@@ -23,4 +23,4 @@
 
 第一次用Maven，还要在Eclipse里设置Maven本地仓库的路径，在Preference->Java->Build Path->Classpath Variables中，new一个M2_REPO的变量，指向诸如C:\Users\your name\.m2\repository的路径。
 
-要在Eclipse里运行项目的话，推荐的做法是运行src/test/java目录里面那个Start.java
+要在Eclipse里运行项目的话，推荐的做法是运行src/test/functional目录里面那个XXXServer.java
