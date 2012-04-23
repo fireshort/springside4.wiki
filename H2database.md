@@ -1,0 +1,39 @@
+#H2 Database
+##Overview
+H2作为嵌入式数据库里性能最佳的选择，是开发期的最爱。
+
+##嵌入式在内存中运行
+在单元测试的嵌入式内存中运行，为求极致的速度，而且测试完后数据不会保留。  
+
+```
+jdbc:h2:mem:DBName;DB_CLOSE_DELAY=-1
+```
+参数DB_CLOSE_DELAY是要求最后一个正在连接的连接断开后，不要关闭DB，因为下一个case可能还会有新连接进来。
+
+注意在Springside里用了Spring的连消带打的写法,三行写完了datasource定义和初始化脚本。 可以定义多个嵌入式数据库，Spring会用定义中的id来做DBName。
+
+```xml
+<jdbc:embedded-database id="dataSource" type="H2">
+	<jdbc:script location="classpath:sql/h2/schema.sql" />
+</jdbc:embedded-database>
+```
+
+##嵌入式但持久化到文件
+但在Functional Test 和 日常开发环境中，如果Debug看不到数据，会很不方便。所以依然使用嵌入式，不需要手工启动Server，但数据会持久化到文件，这是最好用的模式。   
+
+```
+jdbc:h2:file:~/DBName;AUTO_SERVER=TRUE
+```
+
+AUTO_SERVER=TRUE参数表明，如果数据库还不存在，会自动创建。 ~/databaseName会在用户的Home目录下创建database文件，也可以使用绝对路径。
+
+此时，就可以打开H2那个超好用的WebConsole来查阅数据. SpringSide的support/H2目录有其启动脚本，基本上是java -jar h2database.jar的样子，但用了maven来运行。
+
+##使用限制
+因为H2如此好用，一般用作开发环境/功能测试环境的标配。
+
+此时就需要同步生产环境的Oracle/Mysql脚本 与 H2的脚本，表较少时可以全手工维护，否则可以写些Ant/Python脚本来维护，比如用正则表达式来replace掉一些mysql的多余定义。
+
+如果不是使用Hibernate/JPA，而是使用Spring JDBC/MyBatis，而且使用了一些数据库特定语句时，H2就不那么适用了，可能还是直接连MySQL/Oracle，否则需要额外代码根据数据库类型不同执行不同sql。
+
+[返回参考手册](Reference)
