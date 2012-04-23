@@ -43,6 +43,8 @@ client.path(url).accept(MediaType.APPLICATION_JSON).get(String.class);
 Jersey的Client见mini-service的AccountResourceClient和showcase的UserResourceClient，个人觉得是最好用的Rest客户端。
 设置读取各种Restful常用的输入输出参数都比较方便，还能很好的在各种格式的数据与Java类之间转换。
 
+按文档所说，Client类的创建是昂贵的，最好重用。而Client类和WebResource类都是ThreadSafe的，可以在多个线程间Share。
+
 ```java
 client.path("/users/" + id).accept(MediaType.APPLICATION_JSON).get(UserDTO.class);
 
