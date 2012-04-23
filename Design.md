@@ -16,9 +16,9 @@
 ## 2. WebService
 **SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
 
-**Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)，标准，单纯。CXF也提供Restful的能力，但总有些小问题。如果同时有Web页面又不想用两个框架，Spring MVC也完全可以的。 如果追求极致的性能标，直接写Servlet也没啥。 
+**Restful Service**： JAX-RS1.0的注解 + [Jersey](http://jersey.java.net/)，标准，单纯。CXF也提供Restful的能力，但总体不如Jersey贴心。如果同时有Web页面又不想用两个框架，Spring MVC也完全可以的。 如果追求极致的性能标，直接写Servlet也没啥。 
 
-在Restful Client方面，暂时还没有JAX-RS标准，Jersey的Client是最好用的，比Apache HttpClient和Spring的RestTemplate好用。
+在Restful Client方面，暂时还没有JAX-RS标准，Jersey的Client是最好用的，比直接用Apache HttpClient或CXF的Client还有Spring的RestTemplate好用。
 
 为了隔绝变化影响，隐藏细节，对外暴露的DTO和应用内部的领域对象是不同的类型，用[Dozer](http://dozer.sourceforge.net/)进行复制。
 
@@ -39,6 +39,8 @@
 **JMS**： [ActiveMQ](http://activemq.apache.org/)是最成熟JMS实现，JBoss的HornetQ同样只是喊得大声。但还有更复杂的AMQP协议的RabbmitMQ，或者ActiveMQ自己新出的Applo可以选择。 Spring自带的JMS封装很好用。
 
 **Schedule**： 对于固定时间间隔的任务，JDK自带的Executor已足够好，简单的Cron式定时执行，Spring自带的Executor也能满足。[Quartz](http://quartz-scheduler.org/)更大的优势体现在保证集群中有且仅有一台服务器执行了任务。
+
+**JMX**: [Jolokia](http://www.jolokia.org/)能将JMX中的MBean以Restful+JSON的方式暴露出来，使JMX这个古老的，在平台互通中显得有点封闭的协议重新焕发了青春。而Spring-JMX将普通POJO注释一下就变成MBean也非常方便。
 
 ## 4. Utilizes
 **General**： [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，3.0版连package名也改了，全面支持泛型。 [Guava](http://code.google.com/p/guava-libraries/) Google新鲜推出的优雅产品。但说它会一桶天下又不定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache Commons IO](http://commons.apache.org/io/)的好使。
@@ -65,7 +67,7 @@
 
   用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。
 
-  用[H2 Database](http://www.h2database.com/)，既是嵌入式的，又可以持久化。
+  用[H2 Database](http://www.h2database.com/)，既是嵌入式的，又可以持久化文件，性能还是嵌入式中最好的。
 
   用[DBUnit](http://www.dbunit.org)，可以像RoR的Yaml那样用XML定义数据库的系统默认数据或测试中的测试数据。
 
