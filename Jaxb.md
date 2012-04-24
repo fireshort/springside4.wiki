@@ -1,7 +1,7 @@
 ##Overview
   参见[Serialize总述](Serialize)
 
-  JAXB的文档: http://jaxb.java.net/nonav/2.2.5/docs/ user guide和change log都在里面了，注意文档的版本。
+  JAXB的非官方文档: http://jaxb.java.net/guide/
 
 ##SpringSide-Core中的JaxbMapper
   Jaxb中最讨厌的地方，是需要在构造JAXBContext时，预先设定可能会处理的Root Element Types。 因此JaxbMapper也不是一个只提供static方法的工具类，必须在构造函数传入Element Types进行构造。 
@@ -12,7 +12,7 @@
 String toXml(Collection<?> root, String rootName)
 ```
   
-  另外JAXBContext是线程安全的可任意重用。Marshaller和createUnmarshaller则最好每次创建。
+  另外JAXBContext是线程安全的可任意重用。Marshaller和Unmarshaller则是线程不安全的，需要每次创建，如果性能很苛刻，可以对Unmarshaller对象进行Pooling。
 
 ##SpringSide showcase中的JaxbDemo
   
@@ -20,7 +20,7 @@ String toXml(Collection<?> root, String rootName)
   还有另一个常用的配置是将Collection属性输出成大家一般期望的样子。 比如：
 
 ```java
-	@XmlElementWrapper(name = "roles")
+	@XmlElementWrapper
 	@XmlElement(name = "role")
 	public List<Role> getRoles() {
 		return roles;
@@ -41,5 +41,24 @@ String toXml(Collection<?> root, String rootName)
 	<hosue key="gz">house2</item>
 </houses>
 ```
+默认输出是这样子的:
+
+```
+<map>
+    <entry>
+      <key>a</key>
+      <value>1</value>
+    </entry>
+    <entry>
+      <key>b</key>
+      <value>2</value>
+    </entry>
+  </map>
+```
+##文档里的有用Tips
+
+* Mapping interfaces: http://jaxb.java.net/guide/Mapping_interfaces.html
+* Mappting 循环依赖: http://jaxb.java.net/guide/Mapping_cyclic_references_to_XML.html
+* 处理大文件: http://jaxb.java.net/guide/Dealing_with_large_documents.html
 
 [返回参考手册](Reference)
