@@ -14,6 +14,7 @@
 * 获取ApplicationStatistics MBean下的所有属性： /jolokia/read/showcase:name=ApplicationStatistics
 * 只获取MBean下的ListUserTimes属性：  /jolokia/read/showcase:name=ApplicationStatistics/ListUserTimes
 * 执行执行获取特定Logger的Level的命令:/jolokia/exec/log4j:name=Log4j/getLoggerLevel/org.springside.showcase
+* 列出showcase域下的所有MBean及其描述： /jolokia/list/showcase
 
 返回值看起来是这个样子的，前面部分是关于请求的复述,value部分是返回值:
 
@@ -21,6 +22,7 @@
 {"timestamp":1335280389,"status":200,"request":{"mbean":"showcase:name=ApplicationStatistics","type":"read"},
 "value":{"UpdateUserTimes":0,"ListUserTimes":0}}
 ```
+最后，提醒一下注意安全，最好用Shiro的URL Filter之类的机制将/jolokia/* 保护起来.
 
 ## Spring JMX
    为了将一个POJO变为MBean，一个做法是定义一个XXXXMBean为名的接口，然后实现它。  
