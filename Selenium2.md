@@ -5,7 +5,12 @@ WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用�
 
 所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，融合了两者的优点，让API重新变得友好。重新的封装时，参考了它那个向后兼容的WebDriverBackedSelenium的实现。WebDriverBackedSelenium有些地方还是用Javascript来实现的，有些API又没有实现，所以没有直接使用它。
 
+
 ##Selenium2.java
+###0.setStopAtShutdown()
+在JVM退出时关闭Selenium。因为每次创建Selenium实体都需要相当的消耗，因此希望在整个测试过程中只启动一次Selenium。  
+但Junit没有所有测试完毕后执行某函数的概念，因此注册了一个JVM的shutdown hook，在JVM退出时调用selenium的quit()方法。
+
 ###1. waitForPageLoad()
 selenium1.0的waitForPageLoad(timeout)函数没有了，而那些承诺会block住直到页面完全打开的get(url),click(by)函数，在firefox下一点效果没有。
 
@@ -51,6 +56,9 @@ getTable(by, rowIndex, colIndex), 取得单元格中的text。
 
   另一个是RemoteDriver，再找一台Windows机器起一个Selenium Server， 下载一个[selenium-server-standalone-2.xx.x.jar](http://code.google.com/p/selenium/downloads/list), 然后用java -jar selenium-server-standalone-2.xxx.x.jar运行起来，可以加-Dport=3333重新设置端口，默认是4444。  
   然后就可以参考WebDriverFactory里的方法，连接到http://hostname:4444/wd/hub，再指定希望的浏览器来执行。
+
+##WebDriverFactory.java
+  基于driverName字符串创建WebDriver的类，既支持firefox,ie,chrome和htmlunit，也支持Remotedriver的定义。
 
 ##资料
 * [ChangeLog](selenium.googlecode.com/svn/trunk/java/CHANGELOG)
