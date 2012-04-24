@@ -58,7 +58,8 @@ getTable(by, rowIndex, colIndex), 取得单元格中的text。
   然后就可以参考WebDriverFactory里的方法，连接到http://hostname:4444/wd/hub，再指定希望的浏览器来执行。
 
 ##WebDriverFactory.java
-  基于driverName字符串创建WebDriver的类，既支持firefox,ie,chrome和htmlunit，也支持Remotedriver的定义。
+  基于driverName字符串创建WebDriver的类，方便在配置文件和-D系统变量里随时切换测试浏览器。
+  既支持firefox,ie,chrome和htmlunit，也支持Remotedriver的定义。
 
 ##资料
 * [ChangeLog](selenium.googlecode.com/svn/trunk/java/CHANGELOG)
