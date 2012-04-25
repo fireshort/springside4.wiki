@@ -2,8 +2,8 @@
 Slf4j已经成为Logger的事实标准API， 它只是一个外壳，而与Commons-Logging比，最突出的一点是大部分情况下它不需要写类似下面的代码。
 
 ```
-   if(logger.isWarningEnabled()){
-       logger.warn("hello " + name);
+   if(logger.isInfoEnabled()){
+       logger.info("hello " + name);
    }
 ```
 
@@ -19,7 +19,7 @@ slf4j只是一个日志外壳，需要你加入slf4j-jdk14.jar, slf4j-log4j12.ja
 slf4j的api不需要写isWarnEnable(),是因为原来的API，早早就进行了一次字符串拼接，如果不需要打印就白白浪费了时间。而slf4j的代码如下，只在真正需要打印的时候才进行拼接。注意如果参数本身的获取就需要消耗大量的时间，就依然需要用isWarnEnable()把代码段圈起来。
 
 ```
-logger.warn("Hello {}", name);
+logger.info("Hello {}", name);
 ```
 
 ##Log4j##
