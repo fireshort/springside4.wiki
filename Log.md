@@ -18,6 +18,10 @@ slf4j只是一个日志外壳，需要你加入slf4j-jdk14.jar, slf4j-log4j12.ja
 
 slf4j的api不需要写isWarnEnable(),是因为原来的API，早早就进行了一次字符串拼接，如果不需要打印就白白浪费了时间。而slf4j的代码如下，只在真正需要打印的时候才进行拼接。注意如果参数本身的获取就需要消耗大量的时间，就依然需要用isWarnEnable()把代码段圈起来。
 
+```
+logger.warn("Hello {}", name);
+```
+
 ##Log4j##
 ###Log4jMockAppender###
 对日志输出的测试一向是头痛的事情，在log4j下，可以扩展一个Appender出来，使用一个List将所有log记录下来，并提供相应的获取，校验API。
@@ -29,7 +33,7 @@ springside core中封装了一个Log4jMockAppender，同样原理也可以为log
 Log4jMockAppender appender = new Log4jMockAppender();
 appender.addToLogger(AdvancedNotifyMessageListener.class);
 .....invoke some business code 
-assertEquals("hello", appender.getFirstLog().getMessage());
+assertEquals("hello", appender.getFirstMessage());
 ```
 
 ###Log4jManager###
