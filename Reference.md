@@ -5,7 +5,4 @@
 * **Service**: [Shiro Security](ShiroSecurity), [Schedule](Schedule), [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
 * **Infrastructure**: [Spring](Spring), [Validation(JQuery Validate,Hibernate Validator)](Validation), [JSON/JAXB](Serialize), [Object Mapping](Dozer), [Logging](Log), [Crypto](Crypto), [Executable War](ExecutableWar), [Others(Email,Excel)](OtherUtilizes)
 * **Test**: [Test Overview](TestOverview), [Unit Test](UnitTest), [Selenium2](Selenium2)
-* **Develop Environment**: [Maven](Maven), [Sonar](Sonar), [Eclipse](Eclipse)
-
-##待添加部分
-Jackson, JAXB, H2, Test Overview, General Utils,  Log, Mockito+PowerMock， Per4j
+* **Develop Environment**: [Maven](Maven), [Sonar](Sonar), [Eclipse](Eclipse)，[Jetty](Jetty)
