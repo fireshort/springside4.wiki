@@ -1,4 +1,3 @@
-##初步完成部分
 * **Web**: [Spring MVC](SpringMVC), [SiteMesh](SiteMesh), [JSP/JSTL/Servlet](JSP), [JQuery and plugins](JQuery), [Ajax](Ajax), [BluePrint CSS](BluePrintCSS), [YUICompressor](YUICompressor)
 * **WebService**: [JAXRS/Jersey](Jersey), [JAXWS/CXF](CXF), [Http Client](HttpClient)
 * **Data**: [JPA(Spring Data JPA, Hibernate)](JPA), [MyBatis](MyBatis), [Transaction](Transaction), [Caching(Guava,Ehcache,Memcached)](Caching), [H2 Database](H2Database)
