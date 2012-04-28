@@ -3,20 +3,22 @@
 * 未来功能见[RoadMap](RoadMap)。
 
 
-##4.0.0.RC3 -- 2012.04.17
+##4.0.0.RC3 -- 2012.04.28
+晚了两周的发布，因为中间的清明长假，以及不想写文档的惰性等等原因，当然还包括了很多不在ChangeLog里一一列明的细微改进。  
+为什么SpringSide不能做一个更大更完整的示例，因为只是现在的几千行代码规模，每次自己Review都已经能找到很多可以改进的地方。
+
 ###New Features
 * 基于嵌入式Jetty的[Executable War](Executable War)演示。
-* Jolokia 将JMX数据Restful JSON化的演示。
+* [Jolokia](JMX) 将JMX数据Restful JSON化的演示。
 * Guava的[JVM内简单缓存](GuavaCache)演示。
 
 ###Improvements
 
-* 各种test架構再次大升级, 测试如此如此重要。
+* [各种test架構再次大升级](TestOverview), 测试如此如此重要。
 * [Ehcache](Ehcache)增加 RMI集群配置， 演示Shiro-Ehcache模块。
-* log4j动态控制的页面。
+* log4j增加[动态控制的页面](log)。
 * [Jackson](Jackson)从1.9升级到2.0，并补充更多特性Demo。
-* H2改为嵌入式持久化模式。
-
+* [H2](H2Database)改为嵌入式持久化模式。
 
 ##4.0.0.RC2 -- 2012.03.25
 
