@@ -1,5 +1,5 @@
 ## Introduction
-SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考架构，是JavaEE世界中主流的技术选型，以及最佳实践的总结与演示。
+SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考示例，是JavaEE世界中的主流技术选型，最佳实践的总结与演示。
 
 ## Download
  [4.0.0 RC3](https://github.com/downloads/springside/springside4/springside-4.0.0.RC3.zip) 种种原因延迟了两周的版本发布, see the [ChangeLog](https://github.com/springside/springside4/wiki/ChangeLog)。
