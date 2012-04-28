@@ -16,3 +16,5 @@
 *  在Jenkinshosting.com上运行持续集成，并重新制定[Sonar](Sonar)的规则。
 *  其他3PP重要升级：[Maven 3.x](Maven) ， [Quartz 2.x](Schedule)，Jetty　７.x。
 *  删除已过期演示: CXF的ws-security和ws附件协议,Flash Chart, 驗證碼, JMX客户端。
+
+[完整ChangeLog](ChangeLog)
