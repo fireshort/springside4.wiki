@@ -5,7 +5,7 @@ Maven已经进入成熟期，没什么大的变化了。风头会慢慢被Gradle
   用http://search.maven.org 就可以方便的找到jar。另外和Sun，Hibernate几家Repository的关系也好了，所有的jar都可以在中央库找到，不需要再同时指向多个Repository。
 
 ## 2.测试
-**2.1 区分单元测试与集成测试**
+###2.1 区分单元测试与集成测试###
    
    原本Maven一直没有很好的区分单元测试和集成测试的用例。因为集成用例依赖可能很多，执行又慢，很多时候我们都要Skip掉它们只运行单元测试。
 
@@ -17,12 +17,12 @@ Maven已经进入成熟期，没什么大的变化了。风头会慢慢被Gradle
 
   在三个Examples项目的pom.xml中都有完整的示例，采用codehaus那个build-helper-maven-plugin新开目录的原因，是它可以让eclipse:eclipse生成的项目文件里，也包含新开的源码目录。
 
-**2.2 Skip Test**
+###2.2 Skip Test###
 
 mvn install -Dmaven.test.skip=true 最狠的，连测试用例的编译都省掉了。
 
   
-**2.3 分组执行**
+###2.3 分组执行###
 
 TestNG的皇牌功能，可以将用例分成几组，比如超慢的Nightly组放到半夜才运行。 Junit4后来的新版也支持一个@Category的定义，但是，必须在一个TestSuite维护所有Case，或者使用一个叫[ClassPathSuite](http://johanneslink.net/projects/cpsuite.jsp)的项目。
 
