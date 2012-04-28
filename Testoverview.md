@@ -5,7 +5,7 @@
  功能测试可以粗分为三种：
 
 * 单元测试， 针对内部实现类的白盒测试。 
-* 功能测试， 针对需求的黑盒测试，通常集中在某一个子系统。
+* 功能测试， 针对需求的黑盒测试，通常集中在某一个子系统，可在本机运行，速度要求较高。
 * 集成测试， 将所有子系统与外部资源集成在一起的测试。
 
 在SpringSide中演示了前两种测试。
@@ -19,8 +19,12 @@
 有些依赖外部资源，如JPAMappingTest，或者需要大量的预设数据，或者所需对象由Spring通过FactoryBean创建等等，你直觉如果使用了Mock，测试的性价比就相当低时，就使用基于Spring Runner的测试。详见[Unit Test](Unit Test)章节。
 
 ##2.功能测试
-推荐使用嵌入式jetty，实现容器外的测试，省去打包，部署的时间。Jetty只在整个测试过程中启动一次，详见[Jetty](Jetty)章节。
-对于GUI界面的测试，暂时最好的依然是Selenium2。同样的使用JVM退出的钩子，Selenium只在整个过程中启动一次。
+推荐使用嵌入式jetty，实现容器外的测试，省去打包，部署的时间。Jetty只在整个测试过程中启动一次，详见[Jetty](Jetty)章节。  
+
+为了实现功能测试可在本地运行以及执行速度更高的目标，除了Jetty外，各种数据库，缓存，JMS等外部资源，都尽量使用嵌入式版本或用模拟器代替。
+像Memcached的JMemcached的替代，JMS中ActiveMQ的嵌入式地址等。
+
+对于GUI界面的测试，暂时最好的依然是Selenium2。同样的使用JVM退出的钩子，Selenium也只在整个过程中启动一次。
 详见[Selenium2](Selenium2)章节。
 
 ##3.数据
@@ -28,14 +32,20 @@
 在单元测试中，推荐使用In-Memory的嵌入式H2，在功能测试中，可使用持久化到文件的嵌入式H2，也可以使用实际的生产数据库类型。
 
 ###3.2 DBUnit
-对于测试与开发的默认数据，使用DBUnit的XML格式进行管理，用DBUnit而不是直接用sql文件的好处是既支持各种数据库，也容易阅读。
-sql
-DBUnit
-RandomData
+对于测试与开发的默认数据，使用DBUnit的XML格式进行管理，用DBUnit而不是直接用sql文件的好处是既支持各种数据库，也容易阅读。详见[DBUnit](DBUnit)章节。
 
-如上需要使用数据库时，最好使用H2的纯内存嵌入式版本，
+DBUnit既可以在测试里启动，也可以用ant/maven插件运行，手工刷新开发数据库到默认数据状态，见每个项目中的refresh-db.bat。
 
+###3.3 数据刷新策略
+在Unit Test中， 因为Spring会自动rollback所有事务，因此只需要执行初始化sql一次，初始化默认数据一次。  
+在Functional Test中，事务会真实发生，所以设置总共执行sql一次，而在每个Test Class开始前刷新一次数据，也可根据情况在某些test method前刷新特殊数据，详见每个项目的BaseFunctionalTestCase。
+
+详见每个项目的applicationContext.xml。
 
 ## Spring Profile
+开发，单元测试和集成测试，以及实际生产环境，会用到不同的数据库和模拟器，和数据刷新策略，Spring3.1提供了很好的profile管理， 详见[Spring](Spring)章节。
 
-## Maven运行
+## Maven的目录结构及运行
+详见[Maven](Maven)章节。
+
+[返回参考手册](Reference)
