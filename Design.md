@@ -1,7 +1,7 @@
 ## 1. Web
 **MVC Framwork**： SpringMVC3.0 Restful的风格终于回归了MVC框架的简单本质，对比之下Struts2概念太复杂更新又太懒了。
 
-**Template**：JSP2.0且尽量使用JSP EL而不是taglib，一向是SpringSide的推荐，Freemarker们始终有点小众。
+**Template**：JSP2.0且尽量使用JSP EL而不是taglib，一向是SpringSide的推荐，Freemarker们始终有点小众, 而Thymeleaf与美工配合度非常高，可惜也是太少用户了。
 
 **Layout Decoration**： Tiles的配置都太复杂了，[SiteMesh](https://github.com/sitemesh/sitemesh2)好些。
 
