@@ -9,7 +9,7 @@
 为什么SpringSide不能做一个更大更完整的示例，因为只是现在的几千行代码规模，每次自己Review都已经能找到很多可以改进的地方，再大规模的就更管不过来了。
 
 ###New Features
-* 基于嵌入式Jetty的[Executable War](Executable War)演示。
+* 基于嵌入式Jetty的[Executable War](ExecutableWar)演示。
 * [Jolokia](JMX) 将JMX数据Restful JSON化的演示。
 * Guava的[JVM内简单缓存](GuavaCache)演示。
 
