@@ -16,9 +16,9 @@
 
 单元测试又有完全使用Mock隔离的，和部分使用外部资源如数据库两类。
 
-建议所有不直接依赖于外部资源(数据库，JMS等)都使用Mock的方式进行屏蔽隔离。 Mock的方案推荐Mokito+PowerMock，详见[Unit Test](Unit Test)章节。
+建议所有不直接依赖于外部资源(数据库，JMS等)都使用Mock的方式进行屏蔽隔离。 Mock的方案推荐Mokito+PowerMock，详见[Unit Test](UnitTest)章节。
 
-有些依赖外部资源，如JPAMappingTest，或者需要大量的预设数据，或者所需对象由Spring通过FactoryBean创建等等，你直觉如果使用了Mock，测试的性价比就相当低时，就使用基于Spring Runner的测试。详见[Unit Test](Unit Test)章节。
+有些依赖外部资源，如JPAMappingTest，或者需要大量的预设数据，或者所需对象由Spring通过FactoryBean创建等等，你直觉如果使用了Mock，测试的性价比就相当低时，就使用基于Spring Runner的测试。详见[Unit Test](UnitTest)章节。
 
 ##2.功能测试
 推荐使用嵌入式jetty，实现容器外的测试，省去打包，部署的时间。Jetty只在整个测试过程中启动一次，详见[Jetty](Jetty)章节。  
