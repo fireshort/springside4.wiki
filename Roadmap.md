@@ -6,5 +6,6 @@
 * DTO和Entity类不再使用getter/setter(目前卡在dozer没有简便的方法设置copy public field)
 * Mongodb演示
 * Redis演示
+* 更好的消息中间件演示
 * CoffeScript演示
 * LessCSS演示
