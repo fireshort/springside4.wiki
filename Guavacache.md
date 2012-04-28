@@ -1,3 +1,5 @@
+#Guava Cache
+
 简单缓存用ConcurrentHashMap本来就是传统，而Guava在Map的基础上，又玩出很多花样来，包括
 
 * 原子的内容加载，当Key在Cache中不存在时，会回调Loader函数，如果有其他并发的对该Key的请求会等待Loader函数而不是重复加载。
