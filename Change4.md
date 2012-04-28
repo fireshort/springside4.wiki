@@ -17,4 +17,5 @@
 *  其他3PP重要升级：[Maven 3.x](Maven) ， [Quartz 2.x](Schedule)，[Jetty　７.x](Jetty)。
 *  删除已过期演示: CXF的ws-security和ws附件协议,Flash Chart, 驗證碼, JMX客户端。
 
-[完整ChangeLog](ChangeLog)
+## 完整ChangeLog
+* [完整ChangeLog](ChangeLog)
