@@ -54,7 +54,6 @@ SpringSide core中封装了一个RandomData工具类，产生各种随机数据�
 开发，单元测试和集成测试，以及实际生产环境，会用到不同的数据库和模拟器，和数据刷新策略，Spring3.1提供了很好的profile管理， 详见[Spring](Spring)章节。
 
 ## Maven的目录结构及运行
-关于Test代码的目录结构， 分组测试等，几经周折后的方案是将所有功能测试用例放在test/functional，以*IT命名，依然用surefire插件执行，
-详见[Maven](Maven)章节。
+关于Test代码的目录结构， 分组测试等，几经周折后的方案是将所有功能测试用例放在test/functional，以*IT命名，依然用surefire插件在test阶段执行，详见[Maven](Maven)章节。
 
 [返回参考手册](Reference)
