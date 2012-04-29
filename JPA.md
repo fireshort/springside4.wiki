@@ -1,4 +1,4 @@
-## Spring Data JPA
+## 1.Spring Data JPA
 [Spring Data JPA](http://www.springsource.org/spring-data/jpa)在JPA上又做了一层封装，只要编写接口就够了，不用写一行实现代码，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦都由它包了：
 
 ```java
@@ -17,8 +17,8 @@
 * [官方文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)
 * [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) IBM DW上的中文版教程.
 
-## JPA
-### 1. NamingStrategy ###
+## 2.JPA
+### 2.1 NamingStrategy ###
 数据库的表名，列名与Entity对应的规则，最常见的一个需求是把LOGIN_NAME翻译成loginName，Hibernate提供了ImprovedNamingStrategy，
 在JPA中可以这样设置：
 
@@ -33,7 +33,7 @@
 	</bean>
 ```
 
-### 2. 测试
+### 2.2 测试
 #### 测试所有Mapping的Case
 在mini-web里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
 
@@ -45,10 +45,16 @@ hibernate很智能的，事务未提交前都不会轻易执行sql，为了让�
 ```
 然后在每个save操作后面，跟一句em.flush();
 
-### 3. SpringSide Modules
+### 2.3  SpringSide Modules
 暂时的Jpas里只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
 
-##Hibernate
+### 2.4 Tips
+#### @NamedQuery？
+  在Entity的开头以@NamedQuery标注用到的sql，好处是JPA的实现会缓存这些JQL的编译结果，坏处就是在本来干净的Entity写满了JQL，而且那个name是一个字符串，不容易在IDE里快速定位到具体的语句。
+  
+  所以还是用静态变量在DAO里定义JQL算了。
+
+##3. Hibernate
 ###Ehcache配置的更新
 原来的Provider写法
 ```xml
@@ -62,7 +68,7 @@ hibernate3.3后换成
 <prop key="net.sf.ehcache.configurationResourceName">ehcache/ehcache-hibernate-local.xml</prop>
 ```
 
-##Log4jdbc
+##4. Log4jdbc
   如果要想看到实际执行的sql和实际绑定的参数，可以使用[log4jdbc](http://code.google.com/p/log4jdbc/)，而hibernate自己的showsql看不到绑定的参数。
   打开application.properties里jdbc driver换成log4jdbc的Driver，并在原来的jdbc url的中间加上log4jdbc
 ```
