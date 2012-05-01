@@ -7,7 +7,7 @@
 ## Contents
 解压下载包后，会看到三个目录：
 
-* Modules  -- SpringSide封装的代码。core是一些使用率最高的核心代码，extension是不一定会用上的扩展。
+* Modules  -- SpringSide封装的代码。core module是一些使用率最高的核心代码，extension module是不一定会用上的扩展如Memcached Client，test module是测试用的封装。
 * Examples -- 三个主要的示例项目，见[Wiki主页](wiki)上的描述。
 * Support  -- 其他杂项内容，如ActiveMQ服务器的推荐配置文件，Eclipse的推荐Formatter， Sonar的规则等等。
 
