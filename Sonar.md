@@ -27,5 +27,8 @@
 * Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"(Optional)
 * Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"(Optional)
 
+###Sonar Rules changes
+* Enable "Avoid commented-out lines of code"
+
 [返回参考手册](http://github.com/springside/springside4/wiki/Reference)
 
