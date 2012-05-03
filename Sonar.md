@@ -6,11 +6,11 @@
 ## SpringSide Profile
    SpringSide的Profile在Soanr 2.13.1的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
 
-   为了方便Dashboard显示，所有Blocker的规则都合并到Critical级别。标注Optional的条目是可改可不改的部分。
-
 ###Checkstyle changes
-* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600
-* Enable "Nested For Depth", max from 1 to 3 
+* Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600-- 排除注释后的每个方法/类的最大代码行数。methodMaximum保持50的默认值。
+* Enable "Nested For Depth", max from 1 to 3 -- if/else/for/while等嵌入代码的层数。
+* Enable "Avoid Inline Conditionals" (Optional)
+* Enable "Array Type Style"(Optional)
 * Enable "Declaration Order", from Info to Minor (Optional)
 * Change "Redundant Throws" allow uncheked=true (Optional)
 * Change "Visibility Modifier" protectedAllowed=true , from Major to Info
