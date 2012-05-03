@@ -15,7 +15,7 @@
 * Change "Redundant Throws" allow uncheked=true
 * Disable "Final Class"
 
-***
+
 可选修改：
 * Enable "Declaration Order", from Info to Minor (Optional)
 * Enalbe "One Statement Per Line" (Optional)
@@ -25,7 +25,7 @@
 * Disable "Avoid Throwing Raw Exception Types"
 * Disable "Signature Declare Throws Exception"
 
-***
+
 可选修改：
 * Enable "Add Empty String" (Optional)
 * Enalbe "Assignment In Operand"(Optional)
@@ -39,7 +39,6 @@
 * Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block"
 * Disable "Correctness - Field not initialized in constructor"
 
-***
 可选修改：
 * Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"(Optional)
 * Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"(Optional)
