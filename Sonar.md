@@ -9,15 +9,24 @@
 ###Checkstyle changes
 * Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600-- 排除注释后的每个方法/类的最大代码行数。methodMaximum保持50的默认值。
 * Enable "Nested For Depth", max from 1 to 3 -- if/else/for/while等嵌入代码的层数。
-* Enable "Avoid Inline Conditionals" (Optional)
-* Enable "Array Type Style"(Optional)
+* Enalbe "Parameter Number", max from 7 to 5
+* Enable "Avoid Inline Conditionals"
 * Enable "Declaration Order", from Info to Minor (Optional)
-* Change "Redundant Throws" allow uncheked=true (Optional)
+* Enalbe "One Statement Per Line" (Optional)
 * Change "Visibility Modifier" protectedAllowed=true , from Major to Info
 * Change "Magic Number" from Minor to Info
+* Change "Redundant Throws" allow uncheked=true
 * Disable "Final Class"
 
 ###PMD changes
+* Enable "Add Empty String" (Optional)
+* Enalbe "Assignment In Operand"(Optional)
+* Enable "Avoid Multiple Unary Operators" (Optional)
+* Enable "Boolean Get Method Name"(Optional)
+* Enable "Java5 migration - Long instantiation"(Optional)
+* Enable "Misplaced Null Check"(Optional)
+* Enalbe "Package case"(Optional)
+* Enable "Use Proper Class Loader" (Optional)
 * Disable "Avoid Throwing Raw Exception Types"
 * Disable "Signature Declare Throws Exception"
 
