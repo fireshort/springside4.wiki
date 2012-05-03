@@ -40,8 +40,7 @@
 * Disable "Correctness - Field not initialized in constructor"
 
 ***
-可选修改
-
+可选修改：
 * Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"(Optional)
 * Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"(Optional)
 
