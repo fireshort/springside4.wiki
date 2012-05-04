@@ -6,7 +6,7 @@
 
   一种是提供一个Zip包，里面有一个bin目录放着jsw(Java Service Wrapper),一个lib目录放着Jetty的jar，一个webapp目录放着真正的应用，一个conf目录放着jetty和jsw的配置文件。用户解开zip包后进入bin目录就可以简单的start/stop应用。像ActiveMQ, Solr, Nexus, Sonar等都是这个风格。
 
-  另一种更简洁，把jetty的jar包解开后放入war包里，再放一个Main class进去，用户用java -jar xxxx.war 就可以启动应用，像Jenkins,Selenium的Server等都是这种风格。 
+  另一种更简洁，把jetty的jar包解开成class放入war包里，再放一个Main class进去，用户用java -jar xxxx.war 就可以启动应用，像Jenkins,Selenium的Server等都是这种风格。 
    
   在SpringSide的showcae项目里，演示了后一种风格，同样原理也可以自行制作第一种风格的包。
 
@@ -52,7 +52,7 @@ context.setTempDirectory(workDir);
 start.sh:
 
 ```
-JAVA_OPT=.....
+JAVA_OPT=-Xms2048m -Xmx2048m -XX:MaxPermSize=128m
 java $JAVA_OPT -jar xxx.war -Dport=8082
 echo $! > PID
 echo $! > PID
