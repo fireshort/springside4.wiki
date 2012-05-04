@@ -55,7 +55,6 @@ start.sh:
 JAVA_OPT=-Xms2048m -Xmx2048m -XX:MaxPermSize=128m
 java $JAVA_OPT -jar xxx.war -Dport=8082
 echo $! > PID
-echo $! > PID
 ```
 
 stop.sh:
