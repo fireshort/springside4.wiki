@@ -50,11 +50,11 @@ Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合
 配置还是建议老规矩，Dao，Manager, Controller, WebService这些类似的，配置要求不高的Bean就用@Component标注并使用@Autowired注入依赖.其他独立性比较强的就用XML配置并在XML里显式的说明注入关系。
 
 ##3.注入配置？
-###用@AutoWired还是@Resource?
-@Autowired是Spring自己定义的，按属性的Class注入， @Resoruce是JSR规范，按属性的名称注入，个人更喜欢用前者。
+###用@Autowired还是@Resource?
+@Autowired是Spring自己定义的，按属性的Class注入， @Resource是JSR规范，按属性的名称注入，个人更喜欢用前者，因为@Autowired的耦合度更低，而且还有一个required=true/false的有用属性。
 
 ###在setter方法上注释还是直接在属性上注释?
-有些情况还是需要提供setter方法，比如要在XML里显式的配置注入，比如要在单元测试用例里，向待测试Bean注入Mock对象。除此之外，都可以省略掉setter方法。 所以在SpringSide中，Web层的POJO一般没有setter对象，Business层的一般就会有。
+有些情况还是需要提供setter方法，比如要在XML里显式的配置注入，比如要在单元测试用例里，向待测试Bean注入Mock对象。除此之外，都可以省略掉setter方法。 所以在SpringSide中，Web层的POJO一般没有setter对象，Business层的就会有。
 
 ##4.AOP陷阱
 
