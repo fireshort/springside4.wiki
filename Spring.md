@@ -15,19 +15,18 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
 </beans>
 ```
 
-2.在web.xml里，你需要定义使用的profile，最聪明的做法是定义成context-param，注意这里定义的是**default值**，随时可以用系统变量"spring.profiles.active"进行覆盖。  
-在functional test时就使用了这个方法，不再为了定义不同的profile而需要多一个web.xml
+2.在web.xml里，你需要定义使用的profile，最聪明的做法是定义成context-param，注意这里定义的是**default值**，在非生产环境，可以用系统变量"spring.profiles.active"进行覆盖。  
 
 ```xml
 	<context-param>
     	    <param-name>spring.profiles.default</param-name>
-    	    <param-value>test</param-value>
+    	    <param-value>production</param-value>
 	</context-param>
 ```
 
 3.在其他地方进行覆盖
 
-3.1 在development和functional test启动Jetty前系统变量
+3.1 在development和functional test启动Jetty前设置系统变量
 
 ```java
 	System.setProperty("spring.profiles.active", "development");
@@ -43,7 +42,7 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
     }
 ```
 
-在springside里有演示了production,test,functional三个环境， 大家可以根据实际情况组合自己的环境管理。另外可以与Spring的properties文件加载时可顺位覆盖的特性(放一些不在版本管理中的xx.local.properties文件)，支持本地开发环境，Jenkins上的functional test等其他环境。
+在springside里有演示了production,development，test,functional三个环境， 大家可以根据实际情况组合自己的环境管理。另外可以与Spring的properties文件加载时可顺位覆盖的特性(放一些不在版本管理中的xx.local.properties文件)，更好的支持本地开发环境，Jenkins上的functional test等其他环境。
 
 ##2.配置方式
 Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合使用的场景。
