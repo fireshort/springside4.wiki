@@ -4,7 +4,7 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
 1. 首先，将applicationContext.xml中的namespace从3.0升级到3.1.xsd， 然后就可以在文件末尾加入不同环境的定义，比如不同的dataSource
 
 ```xml
-<beans profile="dev">
+<beans profile="test">
 	<jdbc:embedded-database id="dataSource">
 		<jdbc:script location="classpath:com/bank/config/sql/schema.sql"/>
 	</jdbc:embedded-database>
@@ -15,7 +15,8 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
 </beans>
 ```
 
-2.在web.xml里，你需要定义使用的profile，最聪明的做法是定义成context-param，注意这里定义的是default值，随时可以用系统变量"spring.profiles.active"进行覆盖。在functional-test就使用了这个方法，不再为了定义不同的profile而需要多一个web.xml
+2.在web.xml里，你需要定义使用的profile，最聪明的做法是定义成context-param，注意这里定义的是**default值**，随时可以用系统变量"spring.profiles.active"进行覆盖。  
+在functional test时就使用了这个方法，不再为了定义不同的profile而需要多一个web.xml
 
 ```xml
 	<context-param>
@@ -24,7 +25,16 @@ Spring 3.1的功能，以后就不用为了区分Test, Dev, Production环境，�
 	</context-param>
 ```
 
-3.在用到ApplicationContext的测试用例中，也需要定义
+3.在其他地方进行覆盖
+
+3.1 在development和functional test启动Jetty前系统变量
+
+```java
+	System.setProperty("spring.profiles.active", "development");
+	server.start()
+```
+
+3.2 在用到ApplicationContext的单元测试用例中，用 @ActiveProfiles定义
 
 ```java
     @ContextConfiguration(locations = { "/applicationContext.xml" })
