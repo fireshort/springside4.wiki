@@ -62,7 +62,6 @@ stop.sh:
 ```
 if [ -f PID ]
 then
-  echo "Stopping wiki server."
   kill `cat PID`
   rm PID
 else
