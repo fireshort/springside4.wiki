@@ -59,7 +59,6 @@
 
 * Rules compliance ： 95% warning， 90% error
 * Coverage ： 70% warning， 50% error
-* Blocker violations/Critical violations ：  1 warning, 2 error
 
 [返回参考手册](Reference)
 
