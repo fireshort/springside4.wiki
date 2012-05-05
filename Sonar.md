@@ -3,6 +3,13 @@
 
   什么maven site， 什么Jenkins插件，和它比都弱爆了。
 
+## Configuration
+  每次升级Sonar版本，总要做的几样配置，如果可以export就好了。
+
+* DashBoard: 在首页点击edit filter， 删除Versions，Links，BuildDates，加入Major violations，Minor violations，Coverage，Skip UnitTest。还有如JavaDoc，Duplication可以根据需要添加。  
+  另外，对于Multi-Module的项目，可以选显示subproject，而不是project。
+* Widgets: 在任一项目页点击Configure widgets， 删除LCOM4，Complexity和Descritpion。再把Events移到右边。
+
 ## SpringSide Profile
    SpringSide的Profile在Soanr 3.0 的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
 
