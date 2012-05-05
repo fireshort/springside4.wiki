@@ -21,6 +21,7 @@
 * Change "Magic Number" from Minor to Info
 * Change "Redundant Throws" allow uncheked=true
 * Disable "Final Class"
+* Disable "Hide Utility Class Constructor"
 * Disable "Visibility Modifier"
 
 
