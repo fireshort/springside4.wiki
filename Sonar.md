@@ -9,7 +9,7 @@
 * DashBoard: 在首页点击edit filter， 删除Versions，Links，BuildDates，加入Major violations，Minor violations，Coverage，Skip UnitTest。还有如JavaDoc，Duplication可以根据需要添加。  
   另外，对于Multi-Module的项目，可以选显示subproject，而不是project。
 * Widgets: 在任一项目页点击Configure widgets， 删除LCOM4，Complexity和Descritpion。再把Events移到右边。
-* 调整分值： 直接加大四倍：在General Settings->General中，INFO=0;MINOR=4;MAJOR=12;CRITICAL=20;BLOCKER=40
+* 调整分值： 直接加大2倍：在General Settings->General中，INFO=0;MINOR=3;MAJOR=9;CRITICAL=15;BLOCKER=30
 
 ## SpringSide Profile
    SpringSide的Profile在Soanr 3.0 的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
