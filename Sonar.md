@@ -4,11 +4,12 @@
   什么maven site， 什么Jenkins插件，和它比都弱爆了。
 
 ## Configuration
-  每次升级Sonar版本，总要做的几样配置，如果可以export就好了。
+  每次升级Sonar版本，总要做的几样配置，不总是能export出来。
 
 * DashBoard: 在首页点击edit filter， 删除Versions，Links，BuildDates，加入Major violations，Minor violations，Coverage，Skip UnitTest。还有如JavaDoc，Duplication可以根据需要添加。  
   另外，对于Multi-Module的项目，可以选显示subproject，而不是project。
 * Widgets: 在任一项目页点击Configure widgets， 删除LCOM4，Complexity和Descritpion。再把Events移到右边。
+* 调整分值： 直接加大四倍：在General Settings->General中，INFO=0;MINOR=4;MAJOR=12;CRITICAL=20;BLOCKER=40
 
 ## SpringSide Profile
    SpringSide的Profile在Soanr 3.0 的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
@@ -17,10 +18,10 @@
 * Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600-- 排除注释后的每个方法/类的最大代码行数。methodMaximum保持50的默认值。
 * Enable "Nested For Depth", max from 1 to 3 -- if/else/for/while等嵌入代码的层数。
 * Enalbe "Parameter Number", max from 7 to 5
-* Change "Visibility Modifier" protectedAllowed=true , from Major to Info
 * Change "Magic Number" from Minor to Info
 * Change "Redundant Throws" allow uncheked=true
 * Disable "Final Class"
+* Disable "Visibility Modifier"
 
 
 可选修改：
