@@ -4,7 +4,7 @@
   什么maven site， 什么Jenkins插件，和它比都弱爆了。
 
 ## Configuration
-  每次升级Sonar版本，总要做的几样配置，不总是能export出来。
+  每次升级Sonar版本，总要做的几样配置，Sonar backup只能备份所有profile的rule和alert，以及Global Settings。
 
 * DashBoard: 在首页点击edit filter， 删除Versions，Links，BuildDates，加入Major violations，Minor violations，Coverage，Skip UnitTest。还有如JavaDoc，Duplication可以根据需要添加。  
   另外，对于Multi-Module的项目，可以选显示subproject，而不是project。
@@ -53,6 +53,12 @@
 
 ###Sonar Rules changes
 * Enable "Avoid commented-out lines of code"
+
+###告警阀值
+
+Rules compliance ： 95% warning， 90% error
+Coverage ： 70% warning， 50% error
+Blocker violations/Critical violations ：  1 warning, 2 error
 
 [返回参考手册](Reference)
 
