@@ -6,9 +6,9 @@
 ## Configuration
   每次升级Sonar版本，总要做的几样配置，Sonar backup只能备份所有profile的rule和alert，以及Global Settings。
 
-* DashBoard: 在首页点击edit filter， 删除Versions，Links，BuildDates，加入Major violations，Minor violations，Coverage，Skip UnitTest。还有如JavaDoc，Duplication可以根据需要添加。  
-  另外，对于Multi-Module的项目，可以选显示subproject，而不是project。
-* Widgets: 在任一项目页点击Configure widgets， 删除LCOM4，Complexity和Descritpion。再把Events移到右边。
+* DashBoard: 在首页点击edit filter， 删除Versions，Links，BuildDates，加入Major violations，Minor violations，Coverage，。其他如Skip UnitTest，Duplication可以根据需要添加。  
+  另外，对于Multi-Module的项目，可以新建一个Share的Filter， 选择显示subproject。
+* Widgets: 在任一项目页点击Configure widgets， 删除LCOM4， Complexity和Descritpion。再把Events移到右边。再添加TimeLine(加入如Coverage，Rules compliance的Metrics） 
 * 调整分值： 直接加大2倍：在General Settings->General中，INFO=0;MINOR=3;MAJOR=9;CRITICAL=15;BLOCKER=30
 
 ## SpringSide Profile
@@ -21,13 +21,13 @@
 * Change "Magic Number" from Minor to Info
 * Change "Redundant Throws" allow uncheked=true
 * Disable "Final Class"
+
+
+**可选修改：**
+* Enable "Declaration Order", from Info to Minor
+* Enalbe "One Statement Per Line"
 * Disable "Hide Utility Class Constructor"
 * Disable "Visibility Modifier"
-
-
-可选修改：
-* Enable "Declaration Order", from Info to Minor (Optional)
-* Enalbe "One Statement Per Line" (Optional)
 
 
 ###PMD changes
@@ -35,22 +35,22 @@
 * Disable "Signature Declare Throws Exception"
 
 
-可选修改：
-* Enable "Add Empty String" (Optional)
-* Enalbe "Assignment In Operand"(Optional)
-* Enable "Avoid Multiple Unary Operators" (Optional)
-* Enable "Boolean Get Method Name"(Optional)
-* Enable "Misplaced Null Check"(Optional)
-* Enalbe "Package case"(Optional)
-* Enable "Use Proper Class Loader" (Optional)
+**可选修改：**
+* Enable "Add Empty String"
+* Enalbe "Assignment In Operand"
+* Enable "Avoid Multiple Unary Operators" 
+* Enable "Boolean Get Method Name"
+* Enable "Misplaced Null Check"
+* Enalbe "Package case"
+* Enable "Use Proper Class Loader"
 
 ###FindBugs changes
 * Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block"
 * Disable "Correctness - Field not initialized in constructor"
 
-可选修改：
-* Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"(Optional)
-* Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"(Optional)
+**可选修改：**
+* Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object"
+* Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"
 
 ###Sonar Rules changes
 * Enable "Avoid commented-out lines of code"
