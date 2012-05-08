@@ -86,13 +86,13 @@
 
 
 ## SpringSide Core模块
-### 1. TestHelper
+### 1. ShiroTestUtils
 有時候单元测试中会使用到Shiro Context中的用户，ShiroTestHelper提供了方法绑定和清除当前线程的Subject.  
-但Subject本身也是不好创建的, Shiro的文档里推荐大家用MockObject，TestHelper也提供了实现.
+但Subject本身也是不好创建的, Shiro的文档里推荐大家用MockObject，ShiroTestUtils提供了实现.
 
 ##Tips 
 ### 1. 与Spring Data JPA集成的问题
-   与Spring Data JPA同时使用时，ShiroFilterFacotryBean的BeanPostProcessor报找不到XXDao类，可能是Spring Data JPA的BeanPostProcessor还没完成自己的任务吧。一个workaround方法是在securitymanager的定义里加上depends-on="缺失Dao"的定义，强制Dao被初始化。
+   与Spring Data JPA同时使用时，ShiroFilterFacotryBean的BeanPostProcessor报找不到XXDao类，可能是Spring Data JPA的BeanPostProcessor还没完成自己的任务吧。一个workaround方法是在shiroDbRealm的定义里加上depends-on="缺失Dao"的定义，强制Dao被初始化。
 
 ### 2. Cache
    如前所述，Shiro会在每次鉴权时重新获取用户的授权信息，一般需要用Cache缓存起来。  
