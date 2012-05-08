@@ -2,6 +2,6 @@
 * **WebService**: [JAXRS/Jersey](Jersey), [JAXWS/CXF](CXF), [Http Client](HttpClient)
 * **Data**: [JPA(Spring Data JPA, Hibernate)](JPA), [MyBatis](MyBatis), [Transaction](Transaction), [Caching(Guava,Ehcache,Memcached)](Caching)
 * **Service**: [Shiro Security](ShiroSecurity), [Schedule](Schedule), [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
-* **Infrastructure**: [Spring](Spring), [Validation(JQuery Validate,Hibernate Validator)](Validation), [JSON/JAXB](Serialize),[Utilizes](Utilizes), [Object Mapping](Dozer), [Logging](Log), [Crypto](Crypto), [Executable War](ExecutableWar), [Others(Email,Excel)](OtherUtilizes)
+* **Infrastructure**: [Spring](Spring), [Validation(JQuery Validate,Hibernate Validator)](Validation), [JSON/JAXB](Serialize),[Utilizes(Apache Commons,Guava)](GeneralUtilizes), [Object Mapping](Dozer), [Logging](Log), [Crypto](Crypto), [Executable War](ExecutableWar), [Others(Email,Excel)](OtherUtilizes)
 * **Test**: [Test Overview](TestOverview), [Unit Test](UnitTest), [Selenium2](Selenium2)
 * **Develop Environment**: [Maven](Maven), [Sonar](Sonar), [Eclipse](Eclipse)，[Jetty](Jetty), [H2 Database](H2Database)
