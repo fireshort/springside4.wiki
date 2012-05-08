@@ -1,0 +1,60 @@
+#General Utilizes
+##1. Overview
+  Apache Commons， Google Guava，Spring， 各家工具类各有所长，没有一种可以一统天下。尽量从三家中选择一个最好的，如果没有，就参考三家的代码自己编写。
+
+###1.1 String
+   Apache Commons的StringUtils有三家最全面的NullSafe的String工具函数，另外Guava提供少量更高级的函数。
+
+###1.2 Collection
+   Guava的Collections2及其他扩展类型最新潮，Apache Commons Collections有点老，但仍然有可圈可点的地方，JDK也自带一个Collections，SpringSide core中也封装了一个不在上述各家函数中的Collections3.
+
+###1.3 Reflection
+   三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问，各自的功能也不够全还分散在很多类中。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
+  
+###1.4 Assert防御式 编程
+   三家都有提供校验参数的防御式编程API，选用Apache Commons Lange的Valiate，因为Spring的校验函数没有另外两家同时返回输入参数的能力，而Guava的类名太怪。
+
+###1.5 IO
+   选用Apache Commons IO 因为它提供了Stream/Reader/Writer/String间操作的函数 和 文件目录操作的函数。 不用Guava是因为它脱离Java IO之外的抽象有不少的学习成本，而且功能并不完整。
+
+   另外Spring提供了一个Resource的抽象，可以方便加载文件路径，Classpath路径和Web App内路径的内容。
+
+###1.6 Cocurrency
+   待整理。
+
+###1.7 Exceptions
+   待整理。
+
+###1.8 Eocode
+   Apache Commons Encode提供正宗的Base64/Hex编码，Apache Commons Lang提供XML/HTML的编码，JDK提供URL的编码，在SpringSide Core中提供一个Encodes封装，以一个入口调用上述的能力。
+
+###1.9 Time
+    Joda-Time，无异意。
+
+##2. Apache Commons 
+###2.1 Lang3 StringUtils
+  选型见1.1， 示例见showcase中的StringDemo
+
+###2.2 Validate
+
+###2.3 Other
+
+##3. Google Guava
+###3.1 Collections
+
+###3.2 String相关
+   选型见1.1， 示例见showcase中的StringDemo，提供高级的Splitter和Joiner，以及在表名，类名，变量名见转换的函数(eg. ORDER_ITME, OrderItem, orderItem.)
+
+##4. Spring
+###4.1 Resource
+
+##4. SpringSide
+### 4.1 Reflections
+
+### 4.1 Exceptions
+
+### 4.2 Threads
+
+##5. Apache Commons IO
+
+##6. Joda Time
