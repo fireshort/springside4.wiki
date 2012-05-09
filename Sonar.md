@@ -19,15 +19,16 @@
 ###Checkstyle changes
 * Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600-- 排除注释后的每个方法/类的最大代码行数。methodMaximum保持50的默认值。
 * Enable "Nested For Depth", max from 1 to 3 -- if/else/for/while等嵌套代码的层数。
-* Enalbe "Parameter Number", max from 7 to 5 -- 长长的函数参数列表从来都最让人烦，从默认的7个进一步降到5个。
-* Change "Magic Number" from Minor to Info --本意很好，但无奈太多各种可允许的例外情况，降到Info，有空可以看看。
+* Enalbe "Parameter Number", max from 7 to 5 -- 长长的函数参数列表从来都最让人烦，从默认的最多7个进一步降到5个。
+* Change "Magic Number" from Minor to Info --本意很好，但无奈太多各种可允许的例外情况，降到Info级别，有空的时候可以看一眼。
 * Disable "Hide Utility Class Constructor" -- 本意很好，只提供静态方法的工具类不应该能实例化。但无论是把类设为abstract还是添加private的构造函数都不够优雅，都是静态函数的也不一定是工具类。还是相信现在的程序员不会new一个变量来调用static方法算了。
 
 **可选修改：**
 * Enable "Declaration Order", from Info to Minor -- 按Java编程规范，变量定义先public再protected再private变量再构造函数再普通函数是个挺好的实践，所以提升到Minor级别。
 * Enalbe "One Statement Per Line" -- 只有恐怖的C++才允许一行里面写两句话，如 x = 1; y = 2;
+Multiple Variable Declarations
 * Change "Redundant Throws" allow uncheked=true -- 在throws里把可能抛出来的unchecked exception也列出来绝对是个很Nice的行为，不应该被惩罚。
-* Disable "Visibility Modifier"  -- 成员变量只能是private/protected，这条规则的唯一作用是提醒那些忘记写private，变成了package share level的变量，但其实也无关痛痒。但个人更喜欢在POJO里直接public field，取消掉getter/setter。
+* Disable "Visibility Modifier"  -- 成员变量只能是private/protected，这条规则的唯一作用是提醒那些忘记写private，变成了package share level的变量，但其实也无关痛痒。而且个人更喜欢在POJO里直接public field，取消掉getter/setter。
 * Disable "Final Class" -- "class which has only private constructors is declared as final", 作用不大干脆不要了。
 
 ###PMD changes
@@ -36,12 +37,13 @@
 
 
 **可选修改：**
-* Enable "Add Empty String" -- 禁止通过""+i，将i转为String的不高效的做法。
+* Enable "Add Empty String" -- 禁止通过""+i，将i转为String这种不高效的做法。
 * Enalbe "Assignment In Operand" -- 最怕C++那种一行代码又比较又赋值的神级代码。
 * Enable "Avoid Multiple Unary Operators" --同上，不要有超过一个的符号，还是那种C++气息的 int i = ~-2;
 * Enable "Misplaced Null Check" -- 智能判断if (object1!=null && object2.equals(object1)) 这种错误的null check代码。
 * Enalbe "Package case" -- package名应该全小写。
 * Enable "Use Proper Class Loader" --在JavaEE环境，应该用Thread.currentThread().getContextClassLoader() 来取得classloader
+* Enable "Unnecessary Return" -- 不必要的return函数。
 
 ###FindBugs changes
 * Disable "Bad practice - Method invoked that should be only be invoked inside a doPrivileged block" -- 反射的时候很少会这么特殊处理，除非你是在一个SecurityManager严格的环境。
@@ -60,6 +62,9 @@
 
 * Rules compliance ： 95% warning， 90% error
 * Coverage ： 75% warning， 50% error
+
+##Tips
+现在30天/15天/最近新增的violations是最有用的功能。 特别是对付有海量遗留问题的时候，可以只关注最近新增的violations, 保证不会引入新的violations。
 
 [返回参考手册](Reference)
 
