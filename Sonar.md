@@ -55,7 +55,7 @@
 * Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"
 
 ###Sonar Rules changes
-* Enable "Avoid commented-out lines of code"
+* Enable "Avoid commented-out lines of code", change from Major to Minor
 
 ###告警阀值
 
