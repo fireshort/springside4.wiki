@@ -56,6 +56,7 @@
 
 ###Sonar Rules changes
 * Enable "Avoid commented-out lines of code", change from Major to Minor
+* Enable "Avoid use of deprecated method"
 
 ###告警阀值
 
