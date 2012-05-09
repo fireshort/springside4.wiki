@@ -11,10 +11,10 @@
 * Widgets: 在任一项目页点击Configure widgets， 删除LCOM4， Complexity和Descritpion。再把Events移到右边。再添加TimeLine(加入如Coverage，Rules compliance的Metrics） 
 * 调整分值： 直接加大2倍：在General Settings->General中，INFO=0;MINOR=3;MAJOR=9;CRITICAL=15;BLOCKER=30
 * 在UpdateCenter安装[SCM插件](docs.codehaus.org/display/SONAR/SCM+Activity+Plugin)， 并依照Guides设置，能方便看出是谁造成的violations。
-* 在UpdateCenter安装[TagList插件](http://docs.codehaus.org/display/SONAR/Taglist+Plugin), 统计代码中遗留的//TODO等标签。
+* 在UpdateCenter安装[TagList插件](http://docs.codehaus.org/display/SONAR/Taglist+Plugin), 统计代码中遗留的//TODO等标签。按照Guide设置，需要把checkstyle里的默认值"TODO:"改为"TODO"，否则会有Null Point Exception。最后在DashBoard里增加Tag的值，在Configure widgets中增加taglist的wigget。
 
 ## SpringSide Profile
-   SpringSide的Profile在Soanr 3.0 的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
+   SpringSide的Profile在Soanr 3.0 的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里，既有可用来整体导入的springside-way.xml，也有可用于其他checkstyle/pmd/findbugs工具的独立配置文件。
 
 ###Checkstyle changes
 * Enable "JavaNCSS", classMaximum from 1500 to 500, fileMaximum from 2000 to 600-- 排除注释后的每个方法/类的最大代码行数。methodMaximum保持50的默认值。
@@ -67,4 +67,3 @@ Multiple Variable Declarations
 现在30天/15天/最近新增的violations是最有用的功能。 特别是对付有海量遗留问题的时候，可以只关注最近新增的violations, 保证不会引入新的violations。
 
 [返回参考手册](Reference)
-
