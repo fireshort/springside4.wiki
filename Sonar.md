@@ -10,6 +10,8 @@
   另外，对于Multi-Module的项目，可以新建一个Share的Filter， 选择显示subproject。
 * Widgets: 在任一项目页点击Configure widgets， 删除LCOM4， Complexity和Descritpion。再把Events移到右边。再添加TimeLine(加入如Coverage，Rules compliance的Metrics） 
 * 调整分值： 直接加大2倍：在General Settings->General中，INFO=0;MINOR=3;MAJOR=9;CRITICAL=15;BLOCKER=30
+* 在UpdateCenter安装[SCM插件](docs.codehaus.org/display/SONAR/SCM+Activity+Plugin)， 能方便看出谁造成的violation
+* 在UpdateCenter安装[TagList插件](http://docs.codehaus.org/display/SONAR/Taglist+Plugin), 统计代码中遗留的//TODO等标签。
 
 ## SpringSide Profile
    SpringSide的Profile在Soanr 3.0 的Sonar way with Findbugs规则上进行修改。 规则已导出到[support/sonar](https://github.com/springside/springside4/tree/master/support/sonar)目录里。
