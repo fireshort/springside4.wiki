@@ -6,13 +6,13 @@
    Apache Commons的StringUtils有三家最全面的NullSafe的String工具函数，另外Guava提供少量更高级的函数。
 
 ###1.2 Collection
-   Guava的提供了collection初始化的简写法和一些扩展类型，Apache Commons Collections有点老，但仍然有可圈可点的地方，JDK也自带一个Collections，SpringSide Core中也封装了一个不在上述各家函数中的Collections3.
+   Guava的提供了collection初始化的简写法和一些扩展类型. Apache Commons Collections有点老了，尽量不再使用。SpringSide Core中也封装了一个Collections3.
 
 ###1.3 Reflection
    三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
   
 ###1.4 Assert防御式 编程
-   三家都有提供校验参数的防御式编程API，选用Apache Commons Lang的Valiate，因为Spring的校验函数没有另外两家同时返回输入参数的能力，而Guava的类名太怪。
+   三家都有提供校验参数的防御式编程API，选用Apache Commons Lang的Valiate，因为Spring的名字叫Assert很容易和junit的弄乱而且校验函数没有另外两家同时返回输入参数的能力，而Guava的类名叫Preconditions太长太怪。
 
 ###1.5 IO
    选用Apache Commons IO 因为它提供了Stream/Reader/Writer/String间操作的函数 和 文件目录操作的函数。 不用Guava是因为它脱离Java IO之外的抽象有不少的学习成本，而且功能并不完整。
@@ -41,6 +41,8 @@
 
 ##3. Google Guava
 ###3.1 Collections
+    Guava提供一个比JDK7更舒服的Collection初始化函数，见showcase中的CollectionsDemo的init()函数。
+    另外Guava提供了BiMap， MultiValueMap与Table三种高级的Map，见showcase中的AdvancedMapDemo。
 
 ###3.2 String相关
    选型见1.1， 示例见showcase中的StringDemo，提供高级的Splitter和Joiner，以及在表名，类名，变量名见转换的函数(eg. ORDER_ITME, OrderItem, orderItem.)
@@ -55,9 +57,16 @@
 
     提供反射获取Class声明中的泛型参数，例子是public UserDao extends HibernateDao<User>，获得User.class.注意这个User是定义在父类旁边的，这也是Java泛型中唯一能反射获得Class的地方。
 
-### 4.1 Exceptions
+### 4.2 Collections3
+    因为JDK有Collections, Guava有Collections2，所以只好叫Collections3。  
+    主要提供两类函数:  
+    一种是从Collection中通过反射，取得元素的某个属性值，组成新的Map,List或者String。或者将Collection转为String，每个元素执行toString()，元素间用分割符或者用prefix,postfix.  
+    一种是Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数.
+     
+    
+### 4.3 Exceptions
 
-### 4.2 Threads
+### 4.4 Threads
 
 ##5. Apache Commons IO
 
