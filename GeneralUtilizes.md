@@ -36,10 +36,11 @@
 ###2.1 Lang3 StringUtils
   选型见1.1， 示例见showcase中的StringDemo
 
-###2.2 Validate
+###2.2 Lang3 Validate
   选型见1.4， 示例见showcase中的ValiateDemo
 
-###2.3 Other
+###2.3 IOUtils
+   选型见1.5， 示例见showcase中的IOUtilsDemo, 含File与stream,string,byte[]的各种操作，  String,Stream,Reader/Writer之间的个总转换.
 
 ##3. Google Guava
 ###3.1 Collections
@@ -51,6 +52,7 @@
 
 ##4. Spring
 ###4.1 Resource
+   见选型1.5
 
 ##4. SpringSide
 ### 4.1 Reflections
@@ -72,6 +74,4 @@
 ### 4.5 Encodes
    选型见上， 见SpringSide Core中Encodes的测试用例。
 
-##5. Apache Commons IO
-
-##6. Joda Time
+##5. Joda Time
