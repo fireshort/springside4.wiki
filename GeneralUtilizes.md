@@ -9,10 +9,10 @@
    Guava的Collections2及其他扩展类型最新潮，Apache Commons Collections有点老，但仍然有可圈可点的地方，JDK也自带一个Collections，SpringSide core中也封装了一个不在上述各家函数中的Collections3.
 
 ###1.3 Reflection
-   三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问，各自的功能也不够全还分散在很多类中。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
+   三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
   
 ###1.4 Assert防御式 编程
-   三家都有提供校验参数的防御式编程API，选用Apache Commons Lange的Valiate，因为Spring的校验函数没有另外两家同时返回输入参数的能力，而Guava的类名太怪。
+   三家都有提供校验参数的防御式编程API，选用Apache Commons Lang的Valiate，因为Spring的校验函数没有另外两家同时返回输入参数的能力，而Guava的类名太怪。
 
 ###1.5 IO
    选用Apache Commons IO 因为它提供了Stream/Reader/Writer/String间操作的函数 和 文件目录操作的函数。 不用Guava是因为它脱离Java IO之外的抽象有不少的学习成本，而且功能并不完整。
@@ -25,8 +25,8 @@
 ###1.7 Exceptions
    待整理。
 
-###1.8 Eocode
-   Apache Commons Encode提供正宗的Base64/Hex编码，Apache Commons Lang提供XML/HTML的编码，JDK提供URL的编码，在SpringSide Core中提供一个Encodes封装，以一个入口调用上述的能力。
+###1.8 Encode
+   Apache Commons Encode提供正宗的Base64/Hex编码， Apache Commons Lang提供XML/HTML的编码，JDK提供URL的编码，在SpringSide Core中提供一个Encodes封装，以一个统一入口调用上述各家的能力。
 
 ###1.9 Time
     Joda-Time，无异意。
@@ -50,6 +50,10 @@
 
 ##4. SpringSide
 ### 4.1 Reflections
+    提供反射调用函数和getter/setter函数以及直接绕过getter/setter直接访问属性的能力。
+    无视private/protected/public修饰符的关键是Class.getDeclaredMethods()函数，它与Class.getMethods()比，能返回private的函数，但只能返回当前类的(不会继承于父类的函数一起返回)，然后可以method.setAccessible(true)来强制转换，当然，这并不总是成功，因为SecurityManager有时候会干预。
+
+    提供反射获取Class声明中的泛型参数，例子是public UserDao extends HibernateDao<User>，获得User.class.注意这个User是定义在父类旁边的，这也是Java泛型中唯一能反射获得Class的地方。
 
 ### 4.1 Exceptions
 
