@@ -6,7 +6,7 @@
    Apache Commons的StringUtils有三家最全面的NullSafe的String工具函数，另外Guava提供少量更高级的函数。
 
 ###1.2 Collection
-   Guava的提供了collection初始化的简写法和一些扩展类型. Apache Commons Collections有点老了，尽量不再使用。SpringSide Core中也封装了一个Collections3.
+   Guava的提供了collection初始化的简写法和一些扩展类型. Apache Commons Collections有点老了，尽量不再使用。SpringSide Core中封装了一个Collections3.
 
 ###1.3 Reflection
    三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
@@ -19,7 +19,7 @@
 
    另外Spring提供了一个Resource的抽象，可以方便加载文件路径，Classpath路径和Web App内路径的内容。
 
-###1.6 Cocurrency
+###1.6 Concurrency
    待整理。
 
 ###1.7 Exceptions
@@ -29,7 +29,7 @@
    Apache Commons Encode提供正宗的Base64/Hex编码， Apache Commons Lang提供XML/HTML的编码，JDK提供URL的编码，在SpringSide Core中提供一个Encodes封装，以一个统一入口调用上述各家的能力。
 
 ###1.9 Time
-    Joda-Time，无异意。
+ Joda-Time，无异意。
 
 ##2. Apache Commons 
 ###2.1 Lang3 StringUtils
@@ -41,7 +41,7 @@
 
 ##3. Google Guava
 ###3.1 Collections
-    Guava提供一个比JDK7更舒服的Collection初始化函数，见showcase中的CollectionsDemo的init()函数。
+    Guava提供一个比JDK7更舒服的Collection初始化函数，见showcase中的CollectionsDemo。
     另外Guava提供了BiMap， MultiValueMap与Table三种高级的Map，见showcase中的AdvancedMapDemo。
 
 ###3.2 String相关
@@ -52,21 +52,23 @@
 
 ##4. SpringSide
 ### 4.1 Reflections
-    提供反射调用函数和getter/setter函数以及直接绕过getter/setter直接访问属性的能力。
-    无视private/protected/public修饰符的关键是Class.getDeclaredMethods()函数，它与Class.getMethods()比，能返回private的函数，但只能返回当前类的(不会继承于父类的函数一起返回)，然后可以method.setAccessible(true)来强制转换，当然，这并不总是成功，因为SecurityManager有时候会干预。
+  提供反射调用函数和getter/setter函数以及直接绕过getter/setter直接访问属性的能力。
+  无视private/protected/public修饰符的关键是Class.getDeclaredMethods()函数，它与Class.getMethods()比，能返回private的函数，但只能返回当前类的(不会继承于父类的函数一起返回)，然后可以method.setAccessible(true)来强制转换，当然，这并不总是成功，因为SecurityManager有时候会干预。
 
-    提供反射获取Class声明中的泛型参数，例子是public UserDao extends HibernateDao<User>，获得User.class.注意这个User是定义在父类旁边的，这也是Java泛型中唯一能反射获得Class的地方。
+  提供反射获取Class声明中的泛型参数，例子是public UserDao extends HibernateDao<User>，获得User.class.注意这个User是定义在父类旁边的，这也是Java泛型中唯一能反射获得Class的地方。
 
 ### 4.2 Collections3
-    因为JDK有Collections, Guava有Collections2，所以只好叫Collections3。  
-    主要提供两类函数:  
-    一种是从Collection中通过反射，取得元素的某个属性值，组成新的Map,List或者String。或者将Collection转为String，每个元素执行toString()，元素间用分割符或者用prefix,postfix.  
-    一种是Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数.
-     
-    
+  因为JDK有Collections, Guava有Collections2，所以只好叫Collections3。  
+  主要提供两类函数:  
+  一是从Collection中通过反射，取得元素的某个属性值，组成新的Map,List或者String。或者将Collection转为String，每个元素执行toString()，元素间用分割符或者用prefix,postfix.  
+  一是Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数, 见Showcase中的CollectionsDemo
+
 ### 4.3 Exceptions
 
 ### 4.4 Threads
+
+### 4.5 Encodes
+   选型见上， 见SpringSide Core中Encodes的测试用例。
 
 ##5. Apache Commons IO
 
