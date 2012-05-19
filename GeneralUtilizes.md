@@ -12,7 +12,8 @@
    三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
   
 ###1.4 Assert防御式 编程
-   三家都有提供校验参数的防御式编程API，选用Apache Commons Lang的Valiate，因为Spring的名字叫Assert很容易和junit的弄乱而且校验函数没有另外两家同时返回输入参数的能力，而Guava的类名叫Preconditions太长太怪。
+   三家都有提供校验参数的防御式编程API，选用Apache Commons Lang的Valiate。  
+   一开始用的是Spring的Assert，但Assert很容易和junit的弄乱，而且校验函数没有返回输入参数的能力，而且出错信息也没有格式化字符串+自定义参数的能力， 而Guava的类名叫Preconditions太长太怪，所以最后选了apache的。
 
 ###1.5 IO
    选用Apache Commons IO 因为它提供了Stream/Reader/Writer/String间操作的函数 和 文件目录操作的函数。 不用Guava是因为它脱离Java IO之外的抽象有不少的学习成本，而且功能并不完整。
@@ -36,13 +37,14 @@
   选型见1.1， 示例见showcase中的StringDemo
 
 ###2.2 Validate
+  选型见1.4， 示例见showcase中的ValiateDemo
 
 ###2.3 Other
 
 ##3. Google Guava
 ###3.1 Collections
-    Guava提供一个比JDK7更舒服的Collection初始化函数，见showcase中的CollectionsDemo。
-    另外Guava提供了BiMap， MultiValueMap与Table三种高级的Map，见showcase中的AdvancedMapDemo。
+  Guava提供一个比JDK7更舒服的Collection初始化函数，见showcase中的CollectionsDemo。
+  另外Guava提供了BiMap， MultiValueMap与Table三种高级的Map，见showcase中的AdvancedMapDemo。
 
 ###3.2 String相关
    选型见1.1， 示例见showcase中的StringDemo，提供高级的Splitter和Joiner，以及在表名，类名，变量名见转换的函数(eg. ORDER_ITME, OrderItem, orderItem.)
