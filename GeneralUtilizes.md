@@ -6,7 +6,7 @@
    Apache Commons的StringUtils有三家最全面的NullSafe的String工具函数，另外Guava提供少量更高级的函数。
 
 ###1.2 Collection
-   Guava的Collections2及其他扩展类型最新潮，Apache Commons Collections有点老，但仍然有可圈可点的地方，JDK也自带一个Collections，SpringSide core中也封装了一个不在上述各家函数中的Collections3.
+   Guava的提供了collection初始化的简写法和一些扩展类型，Apache Commons Collections有点老，但仍然有可圈可点的地方，JDK也自带一个Collections，SpringSide Core中也封装了一个不在上述各家函数中的Collections3.
 
 ###1.3 Reflection
    三家的Reflections类都不够粗暴，不能完全无视private/protected修饰符强制访问。因此SpringSide Core自行编写了一个粗暴型的，聚合各家函数的Relections。
