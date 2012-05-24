@@ -1,19 +1,21 @@
 ##设置
-1.从[support/eclipse](https://github.com/springside/springside4/tree/master/support/eclipse)中 导入CodeFormatter和Cleanup Profile
-  
-  相对于Eclipse默认配置，Code Formatter只是把代码行的宽度调整到120， Cleanup只是加了自动改变for循环和Format Source，Importing。  
-  本来，Eclipse的Warnning/Error功能也挺实用，值得去设置一下的，但这些设置居然不能导出，也就作罢。
+1.调整宽度到120
+  Java->Code Style->Formatter, 基于Eclipse-Buildin new 一个出来，设置Line Wrapping
+  XML->XML Files Editor
 
-2.import static org.junit.Assert.* 不会被解开成import static org.junit.Assert.Equal
-    
-修改Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.  
-单元测试中不愿意写Assert.equals()/Assert.isTrue(), 又不想一个个的import所有可能用到的assert函数时有用.
+2.Enable Save Action 自动格式化代码和整理Import
+  Java -> Editor -> Save Actions
 
 3.设置智能内容辅助的热键
 
 因为默认的热键与输入法切换的热键冲突，所以需要修改General->Keys, 找到Content Assist，个人喜欢改为Shift + Space。
 
-4.XML，XML->XML Files->Validation取消掉必须有DTD的检查,XML->XML Files Editor将代码行宽度增加到120
+4.import static org.junit.Assert.* 不会被解开成import static org.junit.Assert.Equal
+    
+修改Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.  
+单元测试中不愿意写Assert.equals()/Assert.isTrue(), 又不想一个个的import所有可能用到的assert函数时有用.
+
+5.XML，XML->XML Files->Validation取消掉必须有DTD的检查,
 
 ##插件
 
