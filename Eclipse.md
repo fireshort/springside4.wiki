@@ -15,7 +15,13 @@
 修改Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.  
 单元测试中不愿意写Assert.equals()/Assert.isTrue(), 又不想一个个的import所有可能用到的assert函数时有用.
 
-5.XML，XML->XML Files->Validation取消掉必须有DTD的检查,
+5.XML，XML->XML Files->Validation取消掉必须有DTD的检查.
+
+6.设置使用JDK 而不是 JRE， Java->Install JREs.
+
+7.设置Package Explorer展现，Link with Editor，View Menu->Package presentation->Hierarchical.
+
+ 
 
 ##插件
 
