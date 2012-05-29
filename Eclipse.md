@@ -1,4 +1,6 @@
 ##设置
+每次新装Eclipse，都要设半天......
+
 1.调整宽度到120
   Java->Code Style->Formatter, 基于Eclipse-Buildin new 一个出来，设置Line Wrapping
   XML->XML Files Editor
@@ -21,7 +23,7 @@
 
 7.设置Package Explorer展现，Link with Editor，View Menu->Package presentation->Hierarchical.
 
- 
+8.设置Console， 取消Limit Console Output.
 
 ##插件
 
