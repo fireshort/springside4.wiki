@@ -50,4 +50,8 @@
 
 2. 参考SpringSide showcase中的applicationContext-jmx.xml, 定义RmiRegistry和ConnectorServer
 
+## JConsole
+如果JConsole与应用在同一台机器，直接选择该进程  
+远程进程URL可以简单的写host:port 如 localhost:2099 ，练打字的话写完整版的service:jmx:rmi:///jndi/rmi://localhost:2099/jmxrmi
+
 [返回参考手册](Reference)
