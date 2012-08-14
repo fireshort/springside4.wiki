@@ -4,7 +4,7 @@ Official Site : http://bassistance.de/jquery-plugins/jquery-plugin-validation
 
 Document: http://docs.jquery.com/Plugins/Validation
 
-mini-web中的userForm.jsp是最完整的演示。
+showcase中的userForm.jsp是最完整的演示。
 
 ##基本用法
 
