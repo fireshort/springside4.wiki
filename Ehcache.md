@@ -17,16 +17,23 @@
 </cache>
 ```
 ##Ehcache 2.x的变化
-1. 按实际Size而不是按Element数量进行限制，showcase中的ehcache.xml做了演示。
+1.按实际Size而不是按Element数量进行限制，showcase中的ehcache.xml做了演示。
    见http://ehcache.org/documentation/configuration/cache-size
 
 2.为了配合BigMemory和Size Limit，原来的属性最好改名
-maxElementsInMemory -> maxEntriesLocalHeap
-maxElementsOnDisk -> maxEntriesLocalDisk
+* maxElementsInMemory -> maxEntriesLocalHeap
+* maxElementsOnDisk -> maxEntriesLocalDisk
 
-3. 最好在ehcache.xml里声明不去check update.
+3.最好在ehcache.xml里声明不去check update.
 ```xml
 <ehcache updateCheck="false">
+```
+
+##其他注意事项
+
+* 如果有多个配置文件产生多个CacheManager，需要在配置文件里加上名字
+```xml
+<ehcache name="hibernateCache">
 ```
 
 ##其他没用上的功能:
@@ -40,7 +47,7 @@ maxElementsOnDisk -> maxEntriesLocalDisk
 * Ehcache Monitor。(商业版)
 
 ##Default Value
-参考 http://ehcache.org/ehcache.xml，配置中有一些default值可以直接采用的，就没有在配置文件里重复配置， 减少眼睛疲劳。
+参考 http://ehcache.org/ehcache.xml ,配置中有一些default值可以直接采用的，就没有在配置文件里重复配置， 减少眼睛疲劳。
 
 * memoryStoreEvictionPolicy，默认为LRU。
 * diskPersistent, 默认为false。
