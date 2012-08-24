@@ -2,6 +2,8 @@
 * 4.0主要改动见[What's New in 4.0](Change4)。
 * 未来功能见[RoadMap](RoadMap)。
 
+##4.0.0.RC4 -- 2012.08.26
+一杆子就来到了4个月后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新在quickstart项目。css框架也变为潮的Twitter Bootstrap.
 
 ##4.0.0.RC3 -- 2012.04.28
 原本固定三周一个迭代的发布时间， 整整晚了两周，因为中间的清明长假，以及不想写文档的惰性等等原因， 当然还包括了很多没有在ChangeLog里一一列明的细微改进。  
