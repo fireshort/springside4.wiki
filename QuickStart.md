@@ -28,5 +28,5 @@
 ## Create new project base on SpringSide
 因为Maven的Archetype要到正式版才会提供，暂时需要大家自己Copy&Paste Quickstart的项目，再手工改八改八。
 
-## And Then
+## And then?
 然后，可以先看一下[设计与选型文档](Design), 然后参考[CRUD页面教程](Tutorial)开始编写自己的管理界面。
