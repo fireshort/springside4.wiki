@@ -18,7 +18,7 @@
 
 然后进入examples目录，对你感兴趣的项目执行，先执行 mvn antrun:run -Prefresh-db 初始化数据, 再运行 mvn jetty:run 启动jetty。如果想同时运行多个项目，需要加上不同的端口定义，如 jetty:run -Djetty.port=8082。运行showcase时注意在MAVEN_OPTS中加大JVM PermGen的最大值，加上 -XX:MaxPermSize=128m，参照项目里的jetty.bat。
 
-## View codes
+## View code
 依然是标准的Maven命令，在感兴趣的项目执行 mvn eclipse:eclipse 生成Eclipse项目文件，然后在Eclipse中import项目。
 
 第一次用Maven，还要在Eclipse里设置Maven本地仓库的路径，在Preference->Java->Build Path->Classpath Variables中，new一个M2_REPO的变量，指向诸如C:\Users\your name\\.m2\repository的路径。
@@ -28,4 +28,5 @@
 ## Create new project base on SpringSide
 因为Maven的Archetype要到正式版才会提供，暂时需要大家自己Copy&Paste Quickstart的项目，再手工改八改八。
 
-然后，可以参考[CRUD页面教程](Tutorial)编写管理界面。
+## And Then
+然后，可以先看一下[设计与选型文档](Design), 然后参考[CRUD页面教程](Tutorial)开始编写自己的管理界面。
