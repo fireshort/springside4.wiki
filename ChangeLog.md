@@ -3,7 +3,30 @@
 * 未来功能见[RoadMap](RoadMap)。
 
 ##4.0.0.RC4 -- 2012.08.26
-一杆子就来到了4个月后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新在quickstart项目。css框架也变为潮的Twitter Bootstrap.
+一杆子就到了4个月以后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新的Quickstart-Todolist项目，而且Jetty Server
+在开发时可以在Eclipse里按个回车就快速重载应用。
+
+###New Features
+* CSS框架从Blueprint改为Twitter Bootstrap
+* 使用Spring MVC与Spring RestTemplate替代Jersey。
+
+###Improvements
+* 整理springside-core中的基础类库。
+* Shiro更合理的使用授权缓存，在annotation和jsp tag中支持hasAnyPermissions的逻辑。
+* JettyServer支持在开发时按回车快速重载应用，并解决Windows下锁住静态文件的问题。
+* MyBatis使用方式大更新，更加简洁。
+* Scheduler演示更新，同时應用Spring的Task NameSpace快速配置普通任务。
+* 使用GreenMail作为Mock Smtp Server
+* Hibernate 自动根据jdbc medadata得出Hibernate Dialect，不再需要手工配置Dialect, 2nd缓存不再必须，演示移入showcase
+* 3PP update: 
+Spring 3.1.1->3.1.2, Spring Data JPA 1.0.3->1.1.0, Hibernate 4.1.2->4.1.6, Hibernate Validator 4.2->4.3, Shiro 1.2.0->1.2.1, Quartz 2.1.4->2.1.5, Ehcache 2.5.2->2.6.0, Jolokia 1.0.3->1.0.6, Jackson 2.0.1->2.0.5, Slf4j 1.6.4->1.6.6, Log4j 1.2.16->1.2.17, Guava 11.0.2->13.0, Aspectj 1.6.9->1.7.0, Commons-IO 2.3->2.4,
+Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0, Jetty 7.6.3->7.6.5, H2 1.3.166->1.3.168
+
+###Task
+* mini-web与mini-service项目合并为更简单的QuickStart-TodoList项目，SOAP，Mybatis，Shiro的基于角色的授权演示移到showcase项目
+* 从sprignside-core中分拆出专门的springside-test模块
+* 取消DBUnit的使用，POI的演示
+* Sonar3.0 规则清理
 
 ##4.0.0.RC3 -- 2012.04.28
 原本固定三周一个迭代的发布时间， 整整晚了两周，因为中间的清明长假，以及不想写文档的惰性等等原因， 当然还包括了很多没有在ChangeLog里一一列明的细微改进。  
