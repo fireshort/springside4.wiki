@@ -2,7 +2,7 @@
 SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考示例，是JavaEE世界中的主流技术选型，最佳实践的总结与演示。
 
 ## Download
- [4.0.0 RC3](https://github.com/downloads/springside/springside4/springside-4.0.0.RC3.zip) 种种原因延迟了两周的版本发布, see the [ChangeLog](https://github.com/springside/springside4/wiki/ChangeLog)。
+ [4.0.0 RC4](https://github.com/downloads/springside/springside4/springside-4.0.0.RC4.zip) (700k, 2012.8.25)四个月后的新版本呢, see the [ChangeLog](https://github.com/springside/springside4/wiki/ChangeLog)。
 
 ## Document
 * [Quick Start](https://github.com/springside/springside4/wiki/QuickStart) -- 快速开始指南
