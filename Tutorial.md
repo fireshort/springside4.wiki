@@ -1,6 +1,6 @@
 # CRUD页面教程
 ## 1. 数据库设计
-   在src/resouce/sql/schema 中手工编写创建表的sql
+   在src/resouces/sql/h2/schema.sql 中手工编写创建表的sql。 
 
 ```sql
  create table acct_user (
@@ -12,6 +12,12 @@
         primary key (id)
     ) ;
 ```
+
+Tips:    
+1.建议不要再显式的建立外键.    
+2.为h2和生产数据库各自建立sql.    
+3.为表名添加域前缀以便日后管理.
+
 
 ## 2. Entity
    2.1 手工编写Entity，利用默认大于配置原理，写尽量少的注释, 一般只有带前缀的表名，Cache和关联属性需要注释。
