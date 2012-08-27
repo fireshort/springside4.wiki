@@ -14,7 +14,7 @@
 ```
 
 Tips:    
-1.建议不要再显式的建立外键.    
+1.不要再显式的建立外键.    
 2.为h2和生产数据库各自建立sql.    
 3.为表名添加域前缀以便日后管理.
 
@@ -25,7 +25,6 @@ Tips:
 ```java
 @Entity
 @Table(name = "acct_user")
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class User extends IdEntity {
 	private String loginName;
 	private String password;
