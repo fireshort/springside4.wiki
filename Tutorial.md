@@ -120,3 +120,7 @@ public class UserController {
    5.1 写一个List页面，一个Form页面， 参见quickstart。
 
    5.2 对关键页面流程应该编写Selenium功能测试用例。
+  
+   5.3 使用sitemesh，将通用的header，footer抽取出来。
+
+   5.4 注意添加JQuery-validate的客户端验证代码。
