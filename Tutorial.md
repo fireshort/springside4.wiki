@@ -30,6 +30,9 @@ public class User extends IdEntity {
 	private String password;
 	private String name;
 	private String email;
+        @ManyToOne
+	@JoinColumn(name = "TEAM_ID")
+        private Team team;
         //... getter and setter
 }
 ```
@@ -71,11 +74,11 @@ public class AccountManager {
 ```
    4.2 Spring能自动扫描@Service或@Component, 无需配置。
 
-   4.3 对有业务逻辑的应该编写单元测试，并用Mock框架模拟dao层。
+   4.3 对有业务逻辑的方法要编写单元测试，并用Mock框架模拟dao层。
 
 ## Web Controller
    
-  4.1  写一个Controller负责List, Create, Delete。
+  4.1  写一个Controller负责CRUD。
 
 ```java
 @Controller
@@ -104,42 +107,16 @@ public class UserController {
                 + " success");
 		return "redirect:/account/user/";
 	}
-}
-```
-
-4.2 一个DetailController负责Update页面。
-
-```java
-@Controller
-@RequestMapping(value = "/account/user/")
-public class UserDetailController {
-
-	private AccountManager accountManager;
-
-	@RequestMapping(value = "update/{id}")
-	public String updateForm(Model model) {
-		return "account/userForm";
-	}
-
-	@RequestMapping(value = "save/{id}")
-	public String save(@ModelAttribute("user") User user, RedirectAttributes redirectAttributes) {
-		accountManager.saveUser(user);
-		redirectAttributes.addFlashAttribute("message", "Modify user "  + user.getLoginName() 
-                + " success");
-		return "redirect:/account/user/";
-	}
-
-	@ModelAttribute("user")
-	public User getAccount(@PathVariable("id") Long id) {
-		return accountManager.getUser(id);
-	}
+        ...............
 }
 ```
 
   4.3 Spring能自动扫描@Controller， 无需配置。
 
+  4.4 如果有participation update的情况，即Form表单中的变量没有包含Entity中的所有属性，一个方法是另外编写一个DTO，一个方法是参照quickstart中基于@ModelAttribute的二次绑定的做法。
+
 ##5. JSP
 
-   5.1 写一个List页面，一个Form页面， 参见mini-web。
+   5.1 写一个List页面，一个Form页面， 参见quickstart。
 
    5.2 对关键页面流程应该编写Selenium功能测试用例。
