@@ -3,21 +3,20 @@
 * 未来功能见[RoadMap](RoadMap)。
 
 ##4.0.0.RC4 -- 2012.08.26
-一杆子就到了4个月以后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新的Quickstart-Todolist项目，而且Jetty Server
-在开发时可以在Eclipse里按个回车就快速重载应用。
+一杆子就到了4个月以后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新的Quickstart-Todolist项目，而且[Jetty Server](Jetty) 在开发时可以在Eclipse里按个回车就快速重载应用。
 
 ###New Features
-* CSS框架从Blueprint改为Twitter Bootstrap
-* 使用Spring MVC与Spring RestTemplate替代Jersey。
+* CSS框架从Blueprint改为[Twitter Bootstrap](Twitterbootstrap)
+* Restful框架使用Spring MVC与Spring RestTemplate替代Jersey。
 
 ###Improvements
 * 整理springside-core中的基础类库。
-* Shiro更合理的使用授权缓存，在annotation和jsp tag中支持hasAnyPermissions的逻辑。
-* JettyServer支持在开发时按回车快速重载应用，并解决Windows下锁住静态文件的问题。
-* MyBatis使用方式大更新，更加简洁。
-* Scheduler演示更新，同时應用Spring的Task NameSpace快速配置普通任务。
-* 使用GreenMail作为Mock Smtp Server
-* Hibernate 自动根据jdbc medadata得出Hibernate Dialect，不再需要手工配置Dialect, 2nd缓存不再必须，演示移入showcase
+* [Shiro](ShiroSecurity)更合理的使用授权缓存，在annotation和jsp tag中支持hasAnyPermissions的逻辑。
+* [JettyServer](Jetty)支持在开发时按回车快速重载应用，并解决Windows下锁住静态文件的问题。
+* [MyBatis](MyBatis)使用方式大更新，更加简洁。
+* [Scheduler](Schedule)演示更新，同时應用Spring的Task NameSpace快速配置普通任务。
+* 使用[GreenMail](OtherUtilizes)作为Mock Smtp Server
+* [Hibernate](Hibernate)自动根据jdbc medadata得出Hibernate Dialect，不再需要手工配置Dialect, 2nd缓存不再必须，演示移入showcase.
 * 3PP update: 
 Spring 3.1.1->3.1.2, Spring Data JPA 1.0.3->1.1.0, Hibernate 4.1.2->4.1.6, Hibernate Validator 4.2->4.3, Shiro 1.2.0->1.2.1, Quartz 2.1.4->2.1.5, Ehcache 2.5.2->2.6.0, Jolokia 1.0.3->1.0.6, Jackson 2.0.1->2.0.5, Slf4j 1.6.4->1.6.6, Log4j 1.2.16->1.2.17, Guava 11.0.2->13.0, Aspectj 1.6.9->1.7.0, Commons-IO 2.3->2.4,
 Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0, Jetty 7.6.3->7.6.5, H2 1.3.166->1.3.168
