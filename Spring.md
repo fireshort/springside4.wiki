@@ -60,6 +60,6 @@ Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合
 
 * 一般用基于CGI-Lib的AOP\<tx:annotation-driven proxy-target-class="true" /\>， 那如果用到\<aop:aspectj-autoproxy/\>也应该加上proxy-target-class="true"，另外shiro的方法级AOP用到的DefaultAdvisorAutoProxyCreator也同样需要设置target-class属性为true。
 
-* Aspectj只能用1.6.9版本，不能升级到最新版....
+* Aspectj要么用1.6.9版本，，要么用1.7.0版，在springside里用1.6.12好像有无厘头问题......
 
 [返回参考手册](Reference)
