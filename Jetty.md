@@ -37,6 +37,12 @@ JettyFactory 提供createServerInSource(int port, String contextPath)的函数�
 三同样是Windows下的问题，像javascript，css文件，会被Jetty锁住，不能修改保存，需要将webdefault.xml里的useFileMappedBuffer改为false
 
 ## jsp taglib的tld文件不能找到的问题
+这是Jetty一个很麻烦的设计，如果tld文件在当前的classloader里面就可以顺利载入，如果在parent的class loader里就会有问题，除非你做了特别的设置。 
+
+在eclipse里运行jetty时，jar包们都在eclipse的classloader而不是jetty web app的classloader里，因此就需要特别的设置。JettyFactory封装了一个setTldJarNames()的方法，详见QuickStartServer.java中的使用。
+
+在maven运行时，则需要设置surefire插件的属性<useSystemClassLoader>false</useSystemClassLoader>
+
 
 [返回参考手册](Reference)
 
