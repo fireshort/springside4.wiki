@@ -11,7 +11,7 @@
 vs
 <s:input path="loginName" id="loginName" size="25"/>
 ```
-只有像 form， checkbox, radiobox这些不得不用的地方才会使用。
+只有像 checkboxes, radiobuttons这些贪图它自动列出所有checkbox，而且将以选值打勾，这种taglib超方便的的地方才会使用。
 
 **1.2 web.xml里的头换成如下，就不会在Eclipse里一更改web.xml就被卡死一阵了。**
 
@@ -20,26 +20,31 @@ vs
 	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
 	version="2.5">
 ```
-**1.3 http://java.sun.com/jsp/jstl/core 找不到的讨厌错误。**  
+**1.3 tld文件 http://java.sun.com/jsp/jstl/core 找不到的讨厌错误。**  
 首先，注意是否需要jstl-1.2.jar，如果web容器里没有自带，则需要打包，否则最好把它设为provided级别，避免撞车。
 
-然后，在Eclipse里通过自己写的XXXServer.java运行Jetty时，需要
-
-```java
-webContext.setClassLoader(Thread.currentThread().getContextClassLoader());
-```
-这样，就会用Eclipse那个带着项目classpath的Laucher$ClassLoader代替jetty的WebAppClassLoader运行应用，否则jetty会自己创一个WebAppClassLoader,然后把Eclipse的Loader设为parent。   
-这时候悲剧来了，jetty用的那个Jasper，只会扫描当前classloader里的jar，不会扫描parent的classloader里的，除非你像[Jetty文档]（http://wiki.eclipse.org/Jetty/Howto/Configure_JSP)教的那样设置org.eclipse.jetty.server.webapp.ContainerIncludeJarPattern去扫描某些jar。感觉还是直接设classloader简单点。
-
-在Maven运行的Test里，则需要如下设置，原因懒得深究了。
-
-```xml
-<useSystemClassLoader>false</useSystemClassLoader>,
-```
+然后，主要就是Jetty自己的特殊规则了，见[Jetty](Jetty)章节.
 
 **1.4 JSP2.1新版的TagLib好像容易写了很多.**
 
-只要写一些JSP片段之类的东西，然后放到特定目录下就可以了。不像以前写一个Taglib要学一天还不一定学会某些高深的用法。
+只要写一些JSP片段之类的东西，不像以前写Java版的一个Taglib要学一天还不一定学会某些高深的用法。
+
+在quickstart中，封装了分页和排序两个tag。
+
+首先在WEB-INF/tags目录下放一个hello.tag文件，内容如下，先声明了编码，和传入的变量，剩下就是普通的JSP内容了：
+
+```
+<%@tag pageEncoding="UTF-8"%>
+<%@ attribute name="user" type="java.lang.String" required="true"%>
+Hello, <%==user%>
+```
+
+然后在jsp中指向之前的目录，以tag文件名作为tag名称进行调用：
+```
+<%@ taglib prefix="tags" tagdir="/WEB-INF/tags" %>
+<tags:hello user="foo"/>
+```
+
 
 ##2.SpringSide Core的Servlets
 SpringSide Core的[Servlets](https://github.com/springside/springside4/blob/master/modules/core/src/main/java/org/springside/modules/web/Servlets.java)工具类，封装了Http与Servlet中的很多常用函数。
