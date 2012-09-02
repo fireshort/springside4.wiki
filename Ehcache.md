@@ -1,7 +1,7 @@
 ##Ehcache集群
 共有RMI，JGroups，JMS三个方案。JMS太过复杂，直接掠过。JGroups方案的配置比较复杂，如果不熟悉JGroups的同学可能用不好，而且是非核心包。所以简简单单就用ehcache-core自带的RMI了。
 
-例子见mini-web里的ehcache-hibernate-rmi.xml, 配置很简单，先把Factory配起来，简单的multicast自动发现：
+例子见showcase里的ehcache-hibernate-rmi.xml, 配置很简单，先把Factory配起来，简单的multicast自动发现：
 ```xml
 <cacheManagerPeerProviderFactory class="net.sf.ehcache.distribution.RMICacheManagerPeerProviderFactory"
 	properties="peerDiscovery=automatic,multicastGroupAddress=230.0.0.1, multicastGroupPort=4446" />

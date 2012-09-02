@@ -27,7 +27,7 @@
 ## 3. Database
 **ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
 
-追求高性能的应用，如mini-service这种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
+追求高性能的应用，如各种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
 
 **Cache**： 在JVM里的缓存，最老牌最多人用的依然是[Ehcache](http://ehcache.org/)，一些更强大的DataGrid方案如HazelCast，JBoss的Infinispan反而没什么人用。另外最简单的JVM内缓存是[Guava](http://code.google.com/p/guava-libraries/)的Cache。
 

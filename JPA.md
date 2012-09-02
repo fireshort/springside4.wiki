@@ -35,7 +35,7 @@
 
 ### 2.2 测试
 #### 测试所有Mapping的Case
-在mini-web里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
+在quickstart里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
 
 #### flush
 hibernate很智能的，事务未提交前都不会轻易执行sql，为了让它执行，需要在测试用例里注入一个EntityManager
@@ -73,7 +73,7 @@ hibernate3.3后换成
   打开application.properties里jdbc driver换成log4jdbc的Driver，并在原来的jdbc url的中间加上log4jdbc
 ```
 jdbc.driver=net.sf.log4jdbc.DriverSpy
-jdbc.url=jdbc:log4jdbc:h2:tcp://localhost/~/mini-web4
+jdbc.url=jdbc:log4jdbc:h2:file:~/.h2/quickstart;AUTO_SERVER=TRUE
 ```
 
 然后在log4j.properties里定义log4jdbc的级别是info就行了。这里有两种选择：

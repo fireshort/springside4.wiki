@@ -15,7 +15,7 @@
 
 **applicationContext.xml:**
 ```xml
-	<context:component-scan base-package="org.springside.examples.miniweb">
+	<context:component-scan base-package="org.springside.examples.quickstart">
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
 	</context:component-scan>
 ```
