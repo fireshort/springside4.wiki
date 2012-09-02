@@ -64,6 +64,21 @@ Multiple Variable Declarations
 * Coverage ： 75% warning， 50% error
 
 ##Tips
-现在30天/15天/最近新增的violations是最有用的功能。 特别是对付有海量遗留问题的时候，可以只关注最近新增的violations, 保证不会引入新的violations。
+1. 现在30天/15天/最近新增的violations是最有用的功能。 特别是对付有海量遗留问题的时候，可以只关注最近新增的violations, 保证不会引入新的violations。
 
+2. 对于不想计入覆盖率统计的，可以修改项目pom.xml中的cobertura插件的配置，比如我个人就不喜欢计算Entity与Controller。
+```xml
+<plugin>
+	<groupId>org.codehaus.mojo</groupId>
+	<artifactId>cobertura-maven-plugin</artifactId>
+	<configuration>
+		<instrumentation>
+			<excludes>
+				<exclude>**/entity/*.class</exclude>
+				<exclude>**/*Controller.class</exclude>
+			</excludes>
+		</instrumentation>
+	</configuration>
+</plugin>
+```
 [返回参考手册](Reference)
