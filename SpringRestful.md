@@ -1,0 +1,53 @@
+#Spring Restful Service
+##Overview
+  JAX-RS协议的参考实现[Jersey](Jersey)无论服务端还是客户端都是不错的，SpringSide直接也一直用它。 从RC4版后为了减少技术的使用，才用SpringMVC + RestTemplate进行替代。
+
+##ServerSide： Spring MVC
+   Spring MVC虽然没有实现JAX-RS协议，但整体风格与annotation和JAX-RS都已经非常接近了。
+
+   在Quickstart中演示了一个典型的CRUD的Restful Service，演示了各种返回各种状态码(404), 返回新创建对象的URL的方式。
+
+``` java
+	@RequestMapping(value = "/{id}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity<?> get(@PathVariable("id") Long id) {
+		Task task = taskService.getTask(id);
+		if (task == null) {
+			return new ResponseEntity(HttpStatus.NOT_FOUND);
+		}
+		return new ResponseEntity(task, HttpStatus.OK);
+	}
+```
+
+而showcase中则演示了返回JSON与XML两种风格, 只需要声明produces格式，然后加上@ResponseBody，Spring则会自动调用相应的Converter转换对象。:
+
+``` java
+	@RequestMapping(value = "/{id}.json", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public UserlistasJson(@PathVariable("id") Long id) {
+		return accountService.getUser(id);
+	}
+```
+
+##ClientSide： Spring RestTemplate
+RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/remoting.html#rest-client-access)，通过getForObject()/getForEntity(), postForLocation()/postForObject()等方法快速实现访问URL并将结果转换为Object。 在quickstart的functional test 中TaskRestFT.java中，完整演示了其使用。
+
+如果服务端返回的是一个JSON格式编码的集合时，最快的转换方法是定义一个List的子类，然后作为Class参数.
+
+##XML与JSON格式的转换
+无论Server还是client，Spring自带了一堆Converter：
+
+* MappingJackson2HttpMessageConverter，负责用Jackson2.0转换JSON格式数据
+* Jaxb2RootElementHttpMessageConverter, 负责用Jaxb2RootElementHttpMessageConverter转换XML格式数据，注意DTO必须用@XmlRootElement标注才会被转换，另外如果DTO之间循环依赖，会抛出Spring MVC会抛出406的返回码，需要在它的writeToResult()方法上设置断点来调试，才能看到真正原因。
+
+##过往技术
+* [Jersey](Jersey)，之前的使用心得.
+
+```
+	private static class TaskList extends ArrayList<Task> {
+	};
+
+        TaskList tasks = restTemplate.getForObject(resoureUrl, TaskList.class);
+```
+如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange方法， 将在下个版本中演示。
+
