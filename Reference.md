@@ -3,7 +3,7 @@
 * [JQuery and plugins](JQuery), [Ajax](Ajax), [Twitter Bootstrap CSS](TwitterBootstrap), [YUICompressor](YUICompressor)
 
 ##WebService
-* [Restful Service](SpringRestful), [JAXWS/CXF](CXF), [Http Client](HttpClient)
+* [Restful Service](SpringRestful), [JAX-WS/CXF](CXF), [Http Client](HttpClient)
 
 ##Data
 
