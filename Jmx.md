@@ -1,7 +1,7 @@
 ##Overview
    JMX曾经是一个很吃香的监控/管理协议，那些非Java的应用都要羡慕JavaEE有这样的标准协议。
 
-   但随着时间推移，JMX也显示出一定的局限性，首先它的协议只有Java一族的应用自己能懂，不符合现在平台大混合的潮流。 另外它的使用也依赖于有XWindows的机器启动的JConsole或者某些应用服务器提供的，功能有限的Web界面。这时，像MongoDB提供的JSON格式的Restful监控管理接口，给人感觉更加好用。
+   但随着时间推移，JMX也显示出一定的局限性，首先它的协议只有Java一族的应用自己能懂，不符合现在平台大混合的潮流。 另外它的使用也依赖于有XWindows的机器启动的JConsole， 或者某些应用服务器提供的，功能有限的Web界面。 这时，像MongoDB提供的JSON格式的Restful监控管理接口，给人感觉更加好用。
 
    幸好，这时候出来一个[Jolokia](http://www.jolokia.org/)，可以把JMX的MBean Restful JSON 化。
 
@@ -40,17 +40,13 @@
 ```
 
 ## 支持JMX远程连接
-   如果是用Jolokia将JMX Restful JSON的话，远程连接就不是必须的。如果仍然要远程连接，有两个选择：
-
-1. 在启动JVM时加上系统参数
+   如果是用Jolokia将JMX Restful JSON的话，远程连接就不是必须的。如果仍然要远程连接，可以在启动JVM时加上系统参数
 
 ```
 -Dcom.sun.management.jmxremote.authenticate=false
 -Dcom.sun.management.jmxremote.ssl=false
 -Dcom.sun.management.jmxremote.port=3099
 ```
-
-2. 参考SpringSide showcase中的applicationContext-jmx.xml, 定义RmiRegistry和ConnectorServer
 
 ## JConsole
 如果JConsole与应用在同一台机器，直接选择该进程  
