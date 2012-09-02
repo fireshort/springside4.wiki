@@ -38,11 +38,11 @@ JettyFactory 提供createServerInSource(int port, String contextPath)的函数�
 三同样是Windows下的问题，像javascript，css文件，会被Jetty锁住，不能修改保存，需要将webdefault.xml里的useFileMappedBuffer改为false
 
 ## jsp taglib的tld文件不能找到的问题
-这是Jetty一个很麻烦的设计，如果tld文件在当前的classloader里面就可以顺利载入，如果在parent的class loader里就会有因为安全原因而拒绝扫描，除非你像[Jetty文档]（http://wiki.eclipse.org/Jetty/Howto/Configure_JSP)教的那样做了特别的设置。 
+这是Jetty一个很麻烦的设计，如果tld文件在当前的classloader里面就可以顺利载入，如果在parent的class loader里就会有因为安全原因而拒绝扫描，除非你像[Jetty文档](http://wiki.eclipse.org/Jetty/Howto/Configure_JSP)教的那样做了特别的设置。 
 
-在Eclipse中运行Jetty时， jetty会创建WebAppClassLoader， 然后把Eclipse那个带着项目Build path中所有Class的ClassLoader 设为parent。  
+在Eclipse中运行Jetty时， jetty会创建WebAppClassLoader， 然后把Eclipse那个带着项目Build path中所有Class的ClassLoader 设为parent....问题就来了.....
 
-因此JettyFactory封装了一个setTldJarNames()的方法，供你设定项目中用到的tld文件的jar包，详见QuickStartServer.java中的使用。
+因此JettyFactory封装了一个setTldJarNames(String...)的方法，供你设定项目中用到的tld文件的jar包，详见QuickStartServer.java中的使用。
 
 但是还是有最悲剧的时候，比如showcase项目用了springside-core中的tld文件，而且Eclipse里sprignside-core是以项目依赖而不是jar包依赖方式存在的，这时候就完全没办法了，只好把springside-core中的tld文件copy一份到showcase的WEB-INF目录。
 
