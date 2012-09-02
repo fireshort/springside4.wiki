@@ -1,5 +1,5 @@
 ##Spring Transactions
-Spring最可爱的地方之一就是AOP事务控制了，不多说。在SpringSide里，事务坐在Service层，而且因为Service层的方法里，只读的事务居多，因此在Class Level上默认设置@Transactional(readOnly = true)，具体的save，delete方法再注释@Transactional(readOnly = false)。
+Spring最可爱的地方之一就是AOP事务控制了，不多说。在SpringSide里，事务坐在Service层，而且因为Service层的方法里，只读的事务居多，因此在Class Level上默认设置@Transactional(readOnly = true)，而在save，delete方法再注释@Transactional(readOnly = false)。
 
 Spring有很多TransactionManager实现，通常能管住Hibernate/JPA的高级TransactionManager，也能在JDBC场景里使用，反之则不行。
 
