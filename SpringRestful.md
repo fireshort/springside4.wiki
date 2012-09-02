@@ -1,6 +1,6 @@
 #Spring Restful Service
 ##Overview
-  JAX-RS协议的参考实现[Jersey](Jersey)无论服务端还是客户端都是不错的，SpringSide直接也一直用它。 从RC4版后为了减少技术的使用，才用SpringMVC + RestTemplate进行替代。
+  JAX-RS协议的参考实现[Jersey](Jersey)无论服务端还是客户端都是不错的，SpringSide之前也一直用它。 从RC4版后为了减少技术的使用，才用SpringMVC + RestTemplate进行替代。
 
 ##ServerSide： Spring MVC
    Spring MVC虽然没有实现JAX-RS协议，但整体风格与annotation和JAX-RS都已经非常接近了。
@@ -66,3 +66,4 @@ restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageCo
 ##过往技术
 * [Jersey](Jersey)，之前的使用心得.
 
+[返回参考手册](Reference)
