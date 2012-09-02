@@ -1,4 +1,4 @@
-##Ajax
+##Pure Ajax
 
 每一个Javascript框架都有对Ajax请求的简化， JQuery的API如下：
 
@@ -16,9 +16,9 @@ $.ajax({
 ```
 值得注意的几个参数是：
 * dataType： 可选html,xml,text,json,jsonp
-* cache,为false时会自动在url后加上一个timestamp, datetype是jsonp或script时默认为false，平时默认为true
+* cache,为false时会自动在url后加上一个timestamp, datatype是jsonp或script时默认为false，平时默认为true。
 
-JQuery针对JSON格式的返回值的ajax请求还专门提供了一种$.getJson(url)函数，但统一起见还是建议用$.ajax().
+JQuery针对JSON格式的返回值的ajax请求还专门提供了一种简化版的$.getJson(url)函数，但统一起见还是建议用$.ajax().
 
 ##Cross Domain JSONP
 这是个折腾人的事情，比如你现在的域名是abc.com，在上面的网页，浏览器是不允许你发ajax访问def.com的内容的。  
@@ -51,6 +51,6 @@ function fetchMashupContent() {
 }
 ```
 
-[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
+[返回参考手册](Reference)
 
 
