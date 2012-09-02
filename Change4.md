@@ -7,6 +7,7 @@
 *  安全框架转用[Apache Shiro](Shiro), 同时加强[安全与加密方面](Crypto)的演示。
 *  演示[Hibernate Validator](HibernateValidator)验证WebService， 同时加强[JQuery Validation Plugin](JQueryValidationPlugin)的演示。
 *  演示[Ehcache 2.5](Ehcache)的RMI集群， 升级[Spymemcached2.8](Memcached)的演示 及 [Google Guava](GuavaCache)的JVM内简单Cache。
+*  演示JSP2.0的直接用JSP编写的taglib。
 *  演示[Jolokia](JMX) 将JMX Restful JSON化。
 *  演示Log4j的[动态配置页面](Log)。
 *  演示[Jackson 2.0](Jasckson) 各种特性。
