@@ -5,6 +5,7 @@
 * Ehcache这种JVM内的正式缓存实现，有更丰富的功能，而且支持集群服务器间同步。
 * Memcached这种中央式缓存，优点是无限的扩展能力，本身性能良好，缺点是有远程调用。
 * 还有一种是Memcached，NOSQL兴起前，Java世界的Data Grid曾经也很吃香(见后)
+
 ##Details
 * Guava CacheBuilder, 见[Guava Cache](GuavaCache).
 * Ehcache, 见[Ehcache](Ehcache).
