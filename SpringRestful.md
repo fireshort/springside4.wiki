@@ -43,10 +43,25 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法， 将在下个版本中演示。
 
 ##XML与JSON格式的转换
-无论Server还是client，Spring自带了一堆Converter：
+无论Server还是client，Spring已自带了一堆Converter：
 
 * MappingJackson2HttpMessageConverter，负责用Jackson2.0转换JSON格式数据
 * Jaxb2RootElementHttpMessageConverter, 负责用Jaxb2RootElementHttpMessageConverter转换XML格式数据，注意DTO必须用@XmlRootElement标注才会被转换，另外如果DTO之间循环依赖，会抛出Spring MVC会抛出406的返回码，需要在它的writeToResult()方法上设置断点来调试，才能看到真正原因。
+
+如果自定义Converters，在server-side：
+
+```xml
+<mvc:annotation-driven>
+    <mvc:message-converters>
+        <bean class="com.google.protobuf.spring.http.ProtobufHttpMessageConverter"/>
+    </mvc:message-converters>
+</mvc:annotation-driven>
+```
+在client-side，调用restTemplate的setMessageConverters()函数：
+```java
+restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter())
+```
+
 
 ##过往技术
 * [Jersey](Jersey)，之前的使用心得.
