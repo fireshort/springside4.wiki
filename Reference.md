@@ -3,7 +3,7 @@
 * [JQuery and plugins](JQuery), [Ajax](Ajax), [Twitter Bootstrap CSS](TwitterBootstrap), [YUICompressor](YUICompressor)
 
 ##WebService
-* [Restful](SpringRestful), [JAXWS/CXF](CXF), [Http Client](HttpClient)
+* [Restful Service](SpringRestful), [JAXWS/CXF](CXF), [Http Client](HttpClient)
 
 ##Data
 
@@ -13,11 +13,11 @@
 ##Service
 
 * [Shiro Security](ShiroSecurity), [Schedule](Schedule)
-* [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
+* [JMS/ActiveMQ](ActiveMQ), [JMX](JMX), [Email](OtherUtilizes)
 
 ##Infrastructure
 * [Spring](Spring)
-* [JQuery Validate/Hibernate Validator](Validation), [Email](OtherUtilizes), [Crypto](Crypto)
+* [JQuery Validate/Hibernate Validator](Validation), [Crypto](Crypto)
 * [JSON/JAXB](Serialize), [Logging](Log), [General Utilizes](GeneralUtilizes), [Object Mapping](Dozer)
 * [Executable War](ExecutableWar)
 
