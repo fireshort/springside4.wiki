@@ -34,7 +34,7 @@
 ###Step3. web.xml里ShiroFilter统统管起来
  用Shiro filter管住/*，注意这里spring的DelegatingFilterProxy，需要在applcationContext-*.xml里定义一个与filter-name 同名的bean
 
-###Step5. applicationContext-*.xml中的配置
+###Step4. applicationContext-*.xml中的配置
   最重要是ShiroFilter中filterChainDefinitions的配置，配置从上到下，以最上面的为准
  详细的解释在这里： http://shiro.apache.org/web.html#Web-defaultfilters， quickstart中applicationContext-shiro.xml的配置如下：
 
@@ -53,17 +53,25 @@
   /** = user 最后保证除上述url外的所有url都必须是已登录的，未登录的用户访问会跳转到登录页面。
 
   另外RememberMe默认由cookie实现，有效时间一年，如果需要改变，配置新的RememberMeManager并注入SecurityManager.
+  
+  **注意URL Pattern里用到的是两颗星,才能实现任意层次的全匹配**
 
-###Step6. JSP内容控制
+其他可选的设置
+```
+/admin/** = roles[admin]
+/rest/users = authcBasic
+```
+
+###Step5. JSP内容控制
  http://shiro.apache.org/web.html#Web-taglibrary， 提供了那些必然有的标签，如<guest>表示只有未登录才显示(显示请登录)，<user>表示只有登录了才显示(显示请退出)，<hasPermission>检查权限等等.
 
  比较有趣是显示当前用户的标签，你可以在reaml登录时自定义一个用户对象(见step2)，然后用显示下面的标签想显示的属性。
 
     <principal property="firstName"/> 
 
-Shiro默认没有提供hasAnyPermissions的tag，因此Springside另外提供了一个增强的版本，jsp中定义taglib时，url改为http://www.springside.org.cn/tags/shiro 即可
+Shiro默认没有提供hasAnyPermissions的tag，因此Springside-core中另外提供了一个增强的版本，jsp中定义taglib时，url改为http://www.springside.org.cn/tags/shiro 即可
 
-###Step7. 方法级控制
+###Step6. 方法级控制
 在applicationContext.xml(Service层）或spring-mvc.xml中加入AOP定义，见quickstart的spring-mvc.xml
 
 在方法上加入
@@ -109,4 +117,4 @@ Shiro默认没有提供hasAnyPermissions的tag，因此Springside另外提供了
 	</bean>
 ```
 
-[返回参考手册](https://github.com/springside/springside4/wiki/Reference)
+[返回参考手册](Reference)
