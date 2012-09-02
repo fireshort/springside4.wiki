@@ -1,6 +1,7 @@
 ##资料
 * 4.0主要改动见[What's New in 4.0](Change4)。
 * 未来功能见[RoadMap](RoadMap)。
+
 ##4.0.0.RC5 -- 2012.09.02
 4.0.0.RC5版，一周前发布的RC4版略显匆忙，此版本进行了大量的细致皱纹修复，另外完成了长期欠账之一的"分页与排序“。
 
@@ -9,7 +10,6 @@
 * Twitter BootStrap升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
 * QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能。
 * 大量细微修改。
-
 
 ##4.0.0.RC4 -- 2012.08.26
 一杆子就到了4个月以后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新的Quickstart-Todolist项目，而且[Jetty Server](Jetty) 在开发时可以在Eclipse里按个回车就快速重载应用。
