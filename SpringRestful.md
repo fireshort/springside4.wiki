@@ -34,6 +34,14 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 
 如果服务端返回的是一个JSON格式编码的集合时，最快的转换方法是定义一个List的子类，然后作为Class参数.
 
+```
+	private static class TaskList extends ArrayList<Task> {
+	};
+
+        TaskList tasks = restTemplate.getForObject(resoureUrl, TaskList.class);
+```
+如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法， 将在下个版本中演示。
+
 ##XML与JSON格式的转换
 无论Server还是client，Spring自带了一堆Converter：
 
@@ -42,12 +50,4 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 
 ##过往技术
 * [Jersey](Jersey)，之前的使用心得.
-
-```
-	private static class TaskList extends ArrayList<Task> {
-	};
-
-        TaskList tasks = restTemplate.getForObject(resoureUrl, TaskList.class);
-```
-如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange方法， 将在下个版本中演示。
 
