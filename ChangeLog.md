@@ -8,7 +8,7 @@
 * Spring Data JPA显示分页与排序
 * JSP2.0的直接用JSP编写的taglib 封装页面中的排序与分页显示
 * Twitter BootStrap升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
-* QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能。
+* QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能
 * 大量细微修改。
 
 ##4.0.0.RC4 -- 2012.08.26
