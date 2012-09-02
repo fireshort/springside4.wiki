@@ -15,13 +15,14 @@
 
  理论上SiteMesh只会搞那些MIME type为html的页面，但在配置里先exclude掉一些静态内容和Restful API的路径会更省心
  
-  SpringSide中的配置:
+  SpringSide中decorators.xml的配置:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <decorators defaultdir="/WEB-INF/layouts/">
 	<excludes>
 		<pattern>/static/*</pattern>
+                <pattern>/api/*</pattern>
 	</excludes>
 	
 	<decorator name="default" page="default.jsp">
