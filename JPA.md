@@ -9,9 +9,39 @@
 
 使用上很简单，快速浏览一下下面的资料就够了。 
 
-只有一个坑爹的地方，如果要为UserDao扩展方法(而不是接口)，要新增一个UserDaoCustom接口，这时候，实现类的名字必须是UserDaoImpl，而不是UserDaoCustomImpl。
+智能地翻译连Less,Not,And,Or都支持的方法名变成相应的JQL是它的一大卖点，比如下面的接口函数
 
-另外，除了智能地翻译连Less,Not,And,Or都支持的方法名，它当然也可以直接用@Query在方法上标注复杂的查询语句。
+```java
+   User findByLoginNameOrEmail(String loginName, String email);
+```
+
+```sql
+    select user from User user where user.loginName=? or email =?
+```
+
+更厉害的是嵌套的属性也能翻译
+
+```java
+   Task findByUserId(Long id)
+```
+
+```sql
+   select task from Task task where task.user.id=?
+```
+
+
+它当然也可以直接用@Query在方法上标注复杂的查询语句。
+
+
+预先封装好的分页与排序功能也是一大卖点，只要在接口定义时多丢一个Pageable或Sort参数就可以了，在Quickstart中有分页与排序的详细演示
+
+```java
+Page<Task> findByUserId(Long id, Pageable pageRequest);
+```
+
+
+
+只有一个坑爹的地方，如果要为UserDao扩展方法(而不是接口)，要新增一个UserDaoCustom接口，这时候，实现类的名字必须是UserDaoImpl，而不是UserDaoCustomImpl。
 
 ###资料
 * [官方文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)
@@ -54,6 +84,15 @@ hibernate很智能的，事务未提交前都不会轻易执行sql，为了让�
   
   所以还是用静态变量在DAO里定义JQL算了。
 
+### Weblogic/Jboss的多管闲事
+Weblogic和JBoss因为号称支持JPA，所以也会去扫描META-INF/persistence.xml文件，造成这样那样的问题。一个简单的解决方法是把persistence.xml文件改名，比如jpa_persistence.xml，然后在entityManager定义的地方指定它。
+
+```xml
+<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"> 
+	<property name="persistenceXmlLocation" value="classpath*:META-INF/jpa_persistence.xml" />
+</bean>
+```
+
 ##3. Hibernate
 ###Ehcache配置的更新
 原来的Provider写法
@@ -83,5 +122,6 @@ log4j.logger.jdbc.sqltiming=INFO
 #sql only
 log4j.logger.jdbc.sqlonly=INFO
 ```
+另外, 因为log4jdbc不在Maven中央库中，所以使用了一个替代品log4jdbc-remix.
 
 [返回参考手册](Reference)
