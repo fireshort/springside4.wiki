@@ -35,5 +35,7 @@ checkbox, radiobox的写法更特别，需要<label>元素将<checkbox>元素包
 		});
 ```
 
-## Reference
-在转用Bootstrap之前，曾用[BluePrint CSS](BluePrintCSS)
+## 过往技术
+曾用[BluePrint CSS](BluePrintCSS),之前的技术心得。
+
+[返回参考手册](Reference)
