@@ -6,7 +6,7 @@
 4.0.0.RC5版，一周前发布的RC4版略显匆忙，此版本进行了大量的细致皱纹修复，另外完成了长期欠账之一的"分页与排序“。
 
 * Spring Data JPA显示分页与排序
-* JSP2.0的JSP式简易taglib 封装页面中的排序与分页显示
+* JSP2.0的直接用JSP编写的taglib 封装页面中的排序与分页显示
 * Twitter BootStrap升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
 * QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能。
 * 大量细微修改。
