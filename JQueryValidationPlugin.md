@@ -6,6 +6,13 @@ Document: http://docs.jquery.com/Plugins/Validation
 
 showcase中的userForm.jsp是最完整的演示。
 
+##良好的客户体验
+为什么说客户端验证的体验更好，除了不用真正提交form外就知道错误，它还能：
+
+* 对于remote的验证，是会在input框失去焦点之后立刻就去做，而其他验证则只在第一次submit之后才会去做。
+* 但一旦发现错误，就会在用户再输入后积极的重新校验，及时消去错误提示信息。
+* 如果出错，光标会智能的focous在出错的input框上.
+
 ##基本用法
 
 在input框中的加上标签即可。
@@ -47,7 +54,7 @@ showcase中的userForm.jsp是最完整的演示。
 			errorPlacement: function(error, element) {
 				if ( element.is(":checkbox") )
 					error.appendTo ( element.parent().next() );
-					else
+				else
 					error.insertAfter( element );
 				}
 			});
@@ -67,14 +74,20 @@ showcase中的userForm.jsp是最完整的演示。
 ##CSS控制
 出错时，默认会把input框的class设为error，然后插入一个class为error的<label>，可根据需要进行样式控制。比如springside中就添加了一个红色交叉的图片。
 
-与Twitter bootstrap集成时, errror的<label>会被挤到下一行去，解决方法见[BootStrap](TwitterBootstrap)章节。
+与Twitter bootstrap集成时, errror的<label>会被挤到下一行去，解决方法是换成error element换成<span>元素。
+```js
+$(document).ready(function() {
+		$("#loginForm").validate({
+			errorElement: "span"
+		});
+	});
+为了不需要每次都声明一次errorElement, 可以找个地方统一扩展。SpringSide修改了原来的messages_cn.js，添加了下面这句
 
+```js
+jQuery.extend(jQuery.validator.defaults, {
+    errorElement: "span"
+}); 
+```
 
-##良好的客户体验
-为什么说客户端验证的体验更好，除了不用真正提交form外，它还能：
-
-* 对于remote的验证，是会在input框失去焦点之后立刻就做的。而其他验证则只在第一次submit之后才会去做。
-* 但一旦发现错误，就会在用户再输入后积极的重新校验，及时消去错误提示信息。
-* 如果出错，光标会智能的focous在出错的input框上.
-
-[返回参考手册](Reference)
+* [返回Validation](Validation)
+* [返回参考手册](Reference)
