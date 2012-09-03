@@ -25,7 +25,7 @@ showcase中的userForm.jsp是最完整的演示。
 ##高级配置
 在validate()函数中写Options：
 
-```javascript
+```js
 <script>
 	$(document).ready(function() {
 		$("#inputForm").validate({
