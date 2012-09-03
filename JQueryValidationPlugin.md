@@ -88,6 +88,17 @@ jQuery.extend(jQuery.validator.defaults, {
     errorElement: "span"
 }); 
 ```
+另外，Bootstrap自带error/warning样式的感觉并不漂亮，因此没有使用，如果要使用的话，可以使用如下语句：
+```js
+$('#contact-form').validate({
+	    highlight: function(label) {
+	    	$(label).closest('.control-group').addClass('error');
+	    },
+	    unhighlight: function(label) {
+	    	$(label).closest('.control-group').removeClass('error');
+	    }
+	  });
+```
 
 * [返回Validation](Validation)
 * [返回参考手册](Reference)
