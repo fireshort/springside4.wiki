@@ -94,8 +94,13 @@ Weblogic和JBoss因为号称支持JPA，所以也会去扫描META-INF/persistenc
 ```
 
 ##3. Hibernate
-###Ehcache配置的更新
-原来的Provider写法
+##3.1 Hibernate二级缓存
+1. Hibernate二级缓存非必需
+
+  二级缓存主要用于按主键缓存对象及其关联的Collections。而对sql查询结果的缓存默认是不打开的，除非是非常静态，不怎么变化的数据集。
+  因为很多普通的CRUD管理系统并不需要非常高的性能还存在集群同步的风险，非常高的性能的系统可能会用memcached并自行精确控制，因此Hibernate自带的2nd系统并不是标配，仅放在showcase里进行演示。
+
+2. 新版的配置更新，原来的Provider写法
 ```xml
 <prop key="hibernate.cache.provider_class">org.hibernate.cache.EhCacheProvider</prop>
 <prop key="hibernate.cache.provider_configuration_file_resource_path">ehcache/ehcache-hibernate-local.xml</prop>
