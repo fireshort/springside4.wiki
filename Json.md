@@ -32,4 +32,7 @@ JsonMapper是对Jackson的Object Mapper的简单封装，提供如下函数：
 * customConverter(), 测试自定义转换器，整体感觉稍显复杂。这里是将Money和Long互转.
 * customPropertyNaming(), 测试修改属性名策略, 这里简单的演示把属性名全小写。
 
+##Jackson 2.0
+   Jackson 2.0, 连Package名都从org.codehaus改到com.fasterxml了, 所有代码都要相应修改。
+
 [返回参考手册](Reference)
