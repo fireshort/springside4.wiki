@@ -90,12 +90,15 @@ TestCase中的testSlow()将不会被执行。
 
    另外，exec:java来运行Java命令也不错。
 
-##5. parent的pom.xml
+##5. Enforcer插件
+   maven的魅力与麻烦之一就是依赖和依赖的依赖，有时候一不小心就会因为隐性依赖一些不想依赖的库，比如common-loggings， 比如旧版的spring，比如aspectj已经搬了路径， enforcer插件可以提醒你这些隐性依赖，在quickstart的pom.xml里做了定义。
+
+##6. parent的pom.xml
    如果项目是一个Multi-SubModules结构，将公共的定义放在顶级的pom.xml里就可以了。
 
    如果要在多个repository(git)，不同的trunk(svn)间共享公共定义，就独立出一个parent的project出来。
 
-##6. Maven与Eclipse
+##7. Maven与Eclipse
    SpringSide喜欢用mvn eclipse:eclipse -Declipse.workspace=C:\Users\myname\workspace， 这里用参数指明了eclipse的workspace，这样子如果发现依赖包也在workspace里就会进行项目依赖而不是jar包依赖。
 
    [Eclipse插件文档](http://maven.apache.org/plugins/maven-eclipse-plugin/eclipse-mojo.html)介绍了很多参数可以让生成的项目文件符合你的特殊需求，如支持SpringIDE。
