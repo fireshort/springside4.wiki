@@ -23,7 +23,7 @@ checkbox, radiobox的写法更特别，需要<label>元素将<checkbox>元素包
 <%@ taglib prefix="form" uri="http://www.springside.org.cn/tags/form" %>
 ```
 
-(注：因为Jetty在Eclipse中运行时扫描tld文件的方式比较特殊，Eclipse中的依赖项目里的tld要拷贝一份到WEB-INF下, 因此showcae里拷了一份form.tld，但只是特例)
+(注：因为Jetty在Eclipse中运行时扫描tld文件的方式比较特殊， 因此showcae的WEB-INF里拷了一份form.tld，但只是特例，详见[Jetty](jetty)章节)
 
 ###JQuery-Validation
 与JQuery-Validation集成时，原来以<label>方式显示出错信息也被换行了，需要将它换成span, 详见[Jquery Validation](JQueryValidationPlugin)章节。
