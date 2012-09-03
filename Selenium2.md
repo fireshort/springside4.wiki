@@ -1,7 +1,7 @@
 ##Overview
 WebDriver摇身一变成了Selenium2.0，对比与Selenium1.0，它直接调用浏览器核心API的方式，比1.0的JavaScript方式快了很多，而且HtmlUnit Driver不需要打开浏览器埋头狂跑的速度就更快了。另外，它的By的locator也比1.0时的String清晰，Wait某个事件的API也进步了。
 
-但它其他的API就没有1.0方便。
+但它其他的API就没有1.0方便，但也就这水平，居然搞成了[W3C规范的草稿](http://www.w3.org/TR/2012/WD-webdriver-20120710/)
 
 所以， SpringSide在Core Module里提供了一个Selenium2.java的封装，融合了两者的优点，让API重新变得友好。重新的封装时，参考了它那个向后兼容的WebDriverBackedSelenium的实现。WebDriverBackedSelenium有些地方还是用Javascript来实现的，有些API又没有实现，所以没有直接使用它。
 
