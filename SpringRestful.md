@@ -1,8 +1,8 @@
 #Spring Restful Service
-##Overview
+##1. Overview
   JAX-RS协议的参考实现[Jersey](Jersey)无论服务端还是客户端都是不错的，SpringSide之前也一直用它。 从RC4版后为了减少技术的使用，才用SpringMVC + RestTemplate进行替代。
 
-##ServerSide： Spring MVC
+##2. ServerSide： Spring MVC
    Spring MVC虽然没有实现JAX-RS协议，但整体风格与annotation和JAX-RS都已经非常接近了。
 
    在Quickstart中演示了一个典型的CRUD的Restful Service，演示了各种返回各种状态码(404), 返回新创建对象的URL的方式。
@@ -29,7 +29,7 @@
 	}
 ```
 
-##ClientSide： Spring RestTemplate
+##3. ClientSide： Spring RestTemplate
 RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/remoting.html#rest-client-access)，通过getForObject()/getForEntity(), postForLocation()/postForObject()等方法快速实现访问URL并将结果转换为Object。 在quickstart的functional test 中TaskRestFT.java中，完整演示了其使用。
 
 如果服务端返回的是一个JSON格式编码的集合时，最快的转换方法是定义一个List的子类，然后作为Class参数.
@@ -40,9 +40,16 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 
         TaskList tasks = restTemplate.getForObject(resoureUrl, TaskList.class);
 ```
-如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法， 将在下个版本中演示。
+如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法。
 
-##XML与JSON格式的转换
+```java
+	HttpHeaders requestHeaders = new HttpHeaders();
+	requestHeaders.set(com.google.common.net.HttpHeaders.AUTHORIZATION, Servlets.encodeHttpBasic("admin", "admin"));
+	HttpEntity<?> requestEntity = new HttpEntity(requestHeaders);
+	HttpEntity<UserDTO> response = restTemplate.exchange(resoureUrl + "/{id}.xml", HttpMethod.GET, requestEntity,UserDTO.class, 1L);
+```
+
+##4. XML与JSON格式的转换
 无论Server还是client，Spring已自带了一堆Converter：
 
 * MappingJackson2HttpMessageConverter，负责用Jackson2.0转换JSON格式数据
@@ -62,6 +69,9 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter())
 ```
 
+##5. 安全认证
+  Restful API一般不搞Login/Logout+SessionId的认证方式，而是无状态的每次附带认证信息。 Showcase中演示了Http Basic在Http Header中明文传密码，然后利用Shiro的http basic集成。
+  当然，也可以自己简单的写个Filter来做这个事情。
 
 ##过往技术
 * [Jersey](Jersey)，之前的使用心得.
