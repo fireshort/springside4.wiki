@@ -4,7 +4,7 @@
   JAXB的非官方文档: http://jaxb.java.net/guide/
 
 ##SpringSide-Core中的JaxbMapper
-  Jaxb中最讨厌的地方，是需要在构造JAXBContext时，预先设定可能会处理的Root Element Types。 因此JaxbMapper也不是一个只提供static方法的工具类，必须在构造函数传入Element Types进行构造。 
+  Jaxb中最讨厌的地方，是需要在构造JAXBContext时，预先设定可能会处理的Root Element Types。 Springside参考Spring里的做法，封装类一个静态的Map，为每一个Class维护了一个JaxbContext，这样子就仍然可以以静态函数的方式调用Mapper了。
 
   第二麻烦就是处理顶级对象是个Collection，而不是POJO的场景。 JAXBMapper专门提供了如下的toXML函数，使用了一个注释了@XmlAnyElement的Wrapper来实现。
 
@@ -12,7 +12,7 @@
 String toXml(Collection<?> root, String rootName)
 ```
   
-  另外JAXBContext是线程安全的可任意重用。Marshaller和Unmarshaller则是线程不安全的，需要每次创建，如果性能很苛刻，可以对Unmarshaller对象进行Pooling。
+  另外JAXBContext是线程安全的可任意重用。Marshaller和Unmarshaller则是线程不安全的，需要每次创建。如果性能很苛刻，可以对Unmarshaller对象进行Pooling，保证每次只被一条线程调用，但使用后不会销毁而是放回池里。
 
 ##SpringSide showcase中的JaxbDemo
   
