@@ -44,12 +44,11 @@ SpringSide core中封装了一个RandomData工具类，产生各种随机数据�
 ###3.3 数据刷新策略
 ###3.2 数据刷新
 
-之前使用DBUnit， 但后来觉得它在各种命令行执行的OAM中执行并不方便， 后来为了减少项目的使用技术，使用会普通的sql放置测试数据。
+之前使用DBUnit， 但后来觉得它在服务器上用命令行来执行时并不方便(需要dbunit/jdbc的jar包等)， 后来为了减少项目的使用技术，使用会普通的sql放置测试数据。
 
 在Unit Test中， 因为Spring会自动rollback所有事务，因此在全部测试周期内，只需要执行初始化sql一次，初始化默认数据一次, 在applicationContext的H2定义中定义SQL即可。
 
-在Functional Test中，事务会真实发生，所以设置总共执行sql一次，而在每个Test Class开始前刷新一次数据，也可根据情况在某些test method前刷新特殊数据，在springside-core中封装了DataFixtures类， 可以通过jdbc-url的定义，去刷新测试数据库。详见每个项目的BaseFunctionalTestCase对DataFixtures的使用。 
-详见每个项目的applicationContext.xml。
+在Functional Test中，事务会真实发生，所以设置总共执行sql一次，而在每个Test Class开始前刷新一次数据，也可根据情况在某些test method前刷新特殊数据，在springside-core中封装了DataFixtures类， 可以读取配置文件中的连接参数获得远程数据库的连接然后刷新测试数据库。详见每个项目的BaseFunctionalTestCase对DataFixtures的使用。 
 
 在bin/refresh-db.bat中，通过maven执行sql刷新开发数据库。
 
@@ -57,6 +56,6 @@ SpringSide core中封装了一个RandomData工具类，产生各种随机数据�
 开发，单元测试和集成测试，以及实际生产环境，会用到不同的数据库和模拟器，和数据刷新策略，Spring3.1提供了很好的profile管理， 详见[Spring](Spring)章节。
 
 ## Maven的目录结构及运行
-关于Test代码的目录结构， 分组测试等，几经周折后的方案是将所有功能测试用例放在test/functional，以*IT命名，依然用surefire插件在test阶段执行，详见[Maven](Maven)章节。
+关于Test代码的目录结构， 分组测试等，几经周折后的方案是将所有功能测试用例放在test/functional，以*FT命名，依然用surefire插件在test阶段执行，详见[Maven](Maven)章节。
 
 [返回参考手册](Reference)
