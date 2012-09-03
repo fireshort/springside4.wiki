@@ -78,14 +78,20 @@ hibernate很智能的，事务未提交前都不会轻易执行sql，为了让�
 ### 2.3  SpringSide Modules
 暂时的Jpas里只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
 
-### 2.4 Tips
+### 2.4 Mapping演示
+1. 所有Entity都继承于同一个定义了主键的IdEntity
+1. Showcase中Team与User的One to Many关系 及反向的User 与 Team的Many to One关系
+1. Showcase中User与Role的Many to Many关系
+1. Showcase中Team与Manager的One to One关系
+
+### 2.5 Tips
 #### @NamedQuery？
   在Entity的开头以@NamedQuery标注用到的sql，好处是JPA的实现会缓存这些JQL的编译结果，坏处就是在本来干净的Entity写满了JQL，而且那个name是一个字符串，不容易在IDE里快速定位到具体的语句。
   
   所以还是用静态变量在DAO里定义JQL算了。
 
-### Weblogic/Jboss的多管闲事
-Weblogic和JBoss因为号称支持JPA，所以也会去扫描META-INF/persistence.xml文件，造成这样那样的问题。一个简单的解决方法是把persistence.xml文件改名，比如jpa_persistence.xml，然后在entityManager定义的地方指定它。
+### Weblogic的多管闲事
+Weblogic因为号称支持JPA，所以也会去扫描META-INF/persistence.xml文件，造成这样那样的问题。一个简单的解决方法是把persistence.xml文件改名，比如jpa_persistence.xml，然后在entityManager定义的地方指定它。
 
 ```xml
 <bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"> 
