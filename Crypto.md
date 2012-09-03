@@ -18,7 +18,7 @@ public static byte[] generateSalt(int numBytes);
 
 ##Crypto加密
 ###Hmac密钥签名
-sha1，md5只是用来摘要，但因为是公开算法，人人都可以做摘要。而hmac是使用密钥的摘要，等同于 Des(sha1(input))，可以达到签名的效果,保证是你自己签的。
+sha1，md5只是用来摘要，但因为是公开算法，人人都可以对公开内容做出相同的摘要。而hmac是使用密钥的摘要，等同于 Des(sha1(input))，可以达到签名的效果,保证是你自己签的。
 HmacSha1Key的默认长度是160字节。
 
 ```java
