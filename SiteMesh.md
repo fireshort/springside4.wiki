@@ -30,4 +30,15 @@
 	</decorator>
 </decorators>
 ```
+
+##Menu的高亮
+因为Menu现在是在外部渲染了，不容易传参数给它表明哪个tab是当前tab应该被高亮。springside里的做法是在页面里，通过javascript去设置class，见showcase里的页面。
+
+```html
+		$(document).ready(function() {
+			$("#account-tab").addClass("active");
+		});
+```
+
+
 [返回参考手册](https://github.com/springside/springside4/wiki/Reference)
