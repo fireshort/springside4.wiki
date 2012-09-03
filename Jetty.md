@@ -8,7 +8,8 @@
 ##改动代码后，按个回车快速重载应用
    这都是被PlayFramework刺激的。 之前在Eclipse里用Main函数启动Jetty Server， 改动了代码后需要停止再启动Jetty，虽然已经免去了Tomcat插件那种重新打包几十兆的消耗，但比起php这种完全不用重启的来说还是慢，特别是关闭，启动一个新的JVM，消耗不小。
 
-   因此改动了Main函数，捕捉到回车后，重新reload context，并重新载入Class文件。感觉速度快了很多，而且不会像以前一样搞到很多个窗口。
+   因此改动了Main函数，捕捉到回车后，重新reload context，并重新载入Class文件。感觉速度快了很多，而且不会像以前一样搞到很多个窗口。  
+   但如果看到有class cast的错误，就还是重启一下数据库了。
 
 ```
 while (true) {
