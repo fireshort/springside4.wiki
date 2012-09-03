@@ -1,10 +1,30 @@
 #Unit Test
 单元测试是针对某个类的测试，又分为将依赖类完全以Mock形式隔离的纯单元测试，以及使用真实的依赖类的非纯粹单元测试两类。
 
-##Mock##
-TBD.
+##1. Mock##
+[Mockito](http://code.google.com/p/mockito/) 有着比EasyMock更优雅的API。
 
-##SpringContext Testcase
+[官方最完整的文档](http://docs.mockito.googlecode.com/hg/latest/org/mockito/Mockito.html)。
+
+与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句。
+
+###stub函数
+void返回值的函数无需显式定义stub函数， 在没有stub方法明确设定的情况下， 所有mock调用返回Null。   
+如果要设定void返回值函数抛异常，不再需要easyMock的expectLastCall了，直接写 doThrow(new RuntimeException()).when(mock).clear();
+
+###verfiy函数:
+
+简单的校验
+```java
+Mockito.verify(mockUserDao).delete(2L);
+```
+
+如果要确认mock的方法没有被执行过，语句应该是
+```java
+Mockito.verify(mockUserDao, Mockito.never()).delete(1L);
+```
+
+##2. SpringContext Testcase
 
 Spring提供了自己的Listener和Runner, 并提供了两个基类
 
@@ -27,6 +47,9 @@ public class BeanValidatorsTest extends AbstractJUnit4SpringContextTests
 **1. SpringContextTestCase**， 继承于AbstractJUnit4SpringContextTests，但名字短多了，还设定了@ActiveProfiles("test")
 
 **2. SpringTransactionalTestCase**, 继承于AbstractTransactionalJUnit4SpringContextTests, 同样名字短多了，且设定了@ActiveProfiles("test")，还多保存了一个dataSource变量以作后用。
+
+##测试Private方法
+TBD.
 
 [返回参考手册](Reference)
 
