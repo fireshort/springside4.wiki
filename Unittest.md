@@ -6,11 +6,14 @@
 
 [官方最完整的文档](http://docs.mockito.googlecode.com/hg/latest/org/mockito/Mockito.html)。
 
-与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句。
+与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句，而是需要分别独立编写。
 
 ###stub函数
-void返回值的函数无需显式定义stub函数， 在没有stub方法明确设定的情况下， 所有mock调用返回Null。   
-如果要设定void返回值函数抛异常，不再需要easyMock的expectLastCall了，直接写 doThrow(new RuntimeException()).when(mock).clear();
+如果你懒，不写任何stub设定，所有mock调用都返回Null。没返回值函数的更加根本不用写stub。
+如果要设定没返回值函数抛异常，不再需要easyMock那种奇怪的expectLastCall了，直接写.
+```java
+doThrow(new RuntimeException()).when(mock).clear();
+```
 
 ###verfiy函数:
 
@@ -19,7 +22,7 @@ void返回值的函数无需显式定义stub函数， 在没有stub方法明确�
 Mockito.verify(mockUserDao).delete(2L);
 ```
 
-如果要确认mock的方法没有被执行过，语句应该是
+如果要确认mock的方法没有被执行过
 ```java
 Mockito.verify(mockUserDao, Mockito.never()).delete(1L);
 ```
