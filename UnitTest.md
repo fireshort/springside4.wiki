@@ -102,7 +102,7 @@ Mockito对静态方法，final方法是无解的，此时需要JMockit或PowerMo
 
 与Mockito结合的[完整示例](http://code.google.com/p/powermock/wiki/MockitoUsage13)
 
-目前使用PowerMock的最大问题必须使用@RunWith(PowerMockRunner.class)， 那些Spring applicationContext aware(见下)的测试也有自己的Runner.
+有个问题是PowerMock一般用PowerMockRunner来激活， 那些Spring applicationContext aware(见下)的测试也有自己的Runner. 这个时 候，就要用PowerMock的JunitRule，见 http://code.google.com/p/powermock/wiki/PowerMockRule 。
 
 ##3. Spring ApplicationContext Testcase
 
