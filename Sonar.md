@@ -55,7 +55,6 @@ Multiple Variable Declarations
 -- 同上。
 
 ###Sonar Rules changes
-* Enable "Avoid commented-out lines of code", change from Major to Minor -- 看到一堆被注释掉的代码很烦心，所以绝对需要，但Major的话扣分太重了，改为Minor。
 * Enable "Avoid use of deprecated method"
 
 ###告警阀值
