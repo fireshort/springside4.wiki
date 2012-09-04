@@ -12,6 +12,5 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [Reference Manual](https://github.com/springside/springside4/wiki/Reference) -- 完整参考手册, 呕心沥血, 洋洋洒洒5万字!!!
 
 ## Resources
-* [官方主站](http://www.springside.org.cn)
 * [OSChina讨论区](http://www.oschina.net/p/springside/)
 * [江南白衣的微博](http://www.weibo.com/calvin1978) 
