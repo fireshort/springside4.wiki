@@ -9,7 +9,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [What's new in 4.0](https://github.com/springside/springside4/wiki/Change4) -- 4.0版更新总述
 * [Design](https://github.com/springside/springside4/wiki/Design) -- 设计与选型文档
 * [CRUD Tutorial](https://github.com/springside/springside4/wiki/Tutorial) -- CRUD页面教程
-* [Reference Manual](https://github.com/springside/springside4/wiki/Reference) -- 完整参考手册 !!!
+* [Reference Manual](https://github.com/springside/springside4/wiki/Reference) -- 完整参考手册, 呕心沥血, 洋洋洒洒5万字!!!
 
 ## Resources
 * [官方主站](http://www.springside.org.cn)
