@@ -20,10 +20,10 @@
   如果同时运行多个项目，需要加上不同的端口定义, 如 jetty:run -Djetty.port=8082  
   运行showcase时注意在MAVEN_OPTS中设置-XX:MaxPermSize=128m, 参照项目里的jetty.bat
 
-## User Story of the Examples 
+## User Story 
 ### QuickStart
-  一个TodoList应用，任务管理是一个典型的CRUD场景。而用户注册、用户资料修改，管理员后台用户管理可以作为很多项目的初始骨架。  
-  为了赶潮流，还提供了任务管理的Restful API。
+  一个迷你的TodoList应用，任务管理是一个典型的CRUD场景，为了赶潮流还提供了任务管理的Restful API。
+  而用户注册、用户资料修改，管理员后台用户管理可以作为很多项目的初始骨架。  
 
 ### Showcase
   一个五花八门的JavaEE技术大杂烩大派对，对应左边一溜菜单：
