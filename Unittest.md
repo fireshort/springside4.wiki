@@ -8,6 +8,32 @@
 
 与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句，而是需要分别独立编写。
 
+###创建Mock对象
+原始写法：
+```java
+public class AccountManagerTest {
+    private AccountManager accountManager ;
+    private UserDao mockedUserDao;
+    
+    public void setUp(){
+        mockedDao = Mockito.mock(UserDao.class);
+        accountManager = new AccountManager();
+        accountManager.setUserDao(mockedUserDao);
+    }
+```
+
+更优雅的写法：
+```java
+public class AccountManagerTest {
+    @@InjectMocks 
+    private AccountManager accountManager ;
+    @Mock
+    private UserDao mockedUserDao;
+    
+    public void setUp(){
+        MockitoAnnotations.initMocks(this);
+    }
+···
 ###stub函数
 
 ```java
@@ -24,6 +50,21 @@ Mockito.verify(mock).someMethod(Mockito.anyInt(), Mockito.eq("second parameter")
 ```java
 Mockito.doThrow(new RuntimeException()).when(mock).clear();
 ```
+
+Stub的最高级境界，使用Answer接口，计算输入参数来决定返回值
+
+```java
+when(mock.someMethod(anyString())).thenAnswer(new Answer() {
+      Object answer(InvocationOnMock invocation) {
+	        Object[] args = invocation.getArguments();
+	        Object mock = invocation.getMock();
+	        return "called with arguments: " + args;
+	    }
+	});
+	 
+	System.out.println(mock.someMethod("foo"));
+```
+
 
 ###verfiy函数:
 
