@@ -9,10 +9,20 @@
 与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句，而是需要分别独立编写。
 
 ###stub函数
+
+```java
+Mockito.when(mockedList.get(Mockito.anyInt())).thenReturn("element");
+```
+
 如果你懒，不写任何stub设定，所有mock调用都返回Null。没返回值函数的更加根本不用写stub。
+参数的模糊匹配很多时候很有用, 注意只要一个参数用了模糊匹配，所有参数都要用匹配语法，如果还有某个参数想精确控制就用eq().
+```java
+Mockito.verify(mock).someMethod(Mockito.anyInt(), Mockito.eq("second parameter"));
+```
+
 如果要设定没返回值函数抛异常，不再需要easyMock那种奇怪的expectLastCall了，直接写.
 ```java
-doThrow(new RuntimeException()).when(mock).clear();
+Mockito.doThrow(new RuntimeException()).when(mock).clear();
 ```
 
 ###verfiy函数:
