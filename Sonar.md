@@ -55,6 +55,7 @@ Multiple Variable Declarations
 * Disable "Malicious code vulnerability - May expose internal representation by incorporating reference to mutable object" -- 从函数里面返回一个数组之类的就被说了，严格来说可能存在问题，但一般代码不用太管它吧。
 * Disable "Malicious code vulnerability - May expose internal representation by returning reference to mutable object"
 -- 同上。
+* Diable "Dodgy - Exception is caught when Exception is not thrown", 又一条没什么用的异常规则
 
 ###Sonar Rules changes
 * Enable "Avoid use of deprecated method"
