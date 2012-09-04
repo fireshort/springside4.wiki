@@ -8,6 +8,8 @@
 
 与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句，而是需要分别独立编写。
 
+当然，Mockito的基本原理还是用cglib生成子类。
+
 ###创建Mock对象
 原始写法：
 ```java
@@ -26,7 +28,7 @@ public class AccountManagerTest {
 ```java
 public class AccountManagerTest {
     @@InjectMocks 
-    private AccountManager accountManager ;
+    private AccountManager accountManager;
     @Mock
     private UserDao mockedUserDao;
     
@@ -51,18 +53,28 @@ Mockito.verify(mock).someMethod(Mockito.anyInt(), Mockito.eq("second parameter")
 Mockito.doThrow(new RuntimeException()).when(mock).clear();
 ```
 
-Stub的最高级境界，使用Answer接口，计算输入参数来决定返回值
+Stub的最高级境界之一，使用Answer接口，计算输入参数来决定返回值
 
 ```java
 when(mock.someMethod(anyString())).thenAnswer(new Answer() {
       Object answer(InvocationOnMock invocation) {
 	        Object[] args = invocation.getArguments();
-	        Object mock = invocation.getMock();
 	        return "called with arguments: " + args;
 	    }
 	});
 	 
 	System.out.println(mock.someMethod("foo"));
+```
+
+Stub的最高级境界之二，spy 真实Object，只stub其中部分的方法，其他方法继续真实的跑。
+```java
+List list = new LinkedList();
+List spy = Mockito.spy(list);
+	 
+//optionally, you can stub out some methods:
+when(spy.size()).thenReturn(100);
+//using the spy calls *real* methods
+spy.add("one");
 ```
 
 
@@ -77,8 +89,22 @@ Mockito.verify(mockUserDao).delete(2L);
 ```java
 Mockito.verify(mockUserDao, Mockito.never()).delete(1L);
 ```
+verify的最高境界之一，使用capture()把输入参数记下来再慢慢判断。
 
-##2. SpringContext Testcase
+```java
+ArgumentCaptor<Person> argument = ArgumentCaptor.forClass(Person.class);
+verify(mock).doSomething(argument.capture());
+assertEquals("John", argument.getValue().getName());
+```
+
+##2. PowerMock
+Mockito对静态方法，final方法是无解的，此时需要JMockit或PowerMock来救场。因为JMockit是另一套mock API体系，而PowerMock的功能比较纯粹，只负责解决static,final的问题，而API与Mockito/EasyMock是兼容的，所以选了它。
+
+与Mockito结合的[完整示例](http://code.google.com/p/powermock/wiki/MockitoUsage13)
+
+目前使用PowerMock的最大问题必须使用@RunWith(PowerMockRunner.class)， 那些Spring applicationContext aware(见下)的测试也有自己的Runner.
+
+##3. Spring ApplicationContext Testcase
 
 Spring提供了自己的Listener和Runner, 并提供了两个基类
 
@@ -102,8 +128,15 @@ public class BeanValidatorsTest extends AbstractJUnit4SpringContextTests
 
 **2. SpringTransactionalTestCase**, 继承于AbstractTransactionalJUnit4SpringContextTests, 同样名字短多了，且设定了@ActiveProfiles("test")，还多保存了一个dataSource变量以作后用。
 
-##测试Private方法
-TBD.
+##4. 测试Private方法
+首先可以review一下设计，问一下为什么要单独测试private函数。然后：
+
+1. 通过SpringSide的Reflections或者spring的ReflectionTestUtils暴力反射调用。
+2. 将方法开放成public，并加上Guava的@ReflectionTestUtils注释。
+
+个人喜欢前者。
+
+
 
 [返回参考手册](Reference)
 
