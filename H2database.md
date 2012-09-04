@@ -25,11 +25,13 @@ jdbc:h2:mem:DBName;DB_CLOSE_DELAY=-1
 ```
 jdbc:h2:file:~/.h2/DBName;AUTO_SERVER=TRUE
 ```
-
-AUTO_SERVER=TRUE参数表明，如果数据库还不存在，会自动创建。 ~/.h2/databaseName会在用户的Home目录下的.h2目录里创建database文件，也可以使用绝对路径。
+数据库文件保存在 ~/.h2/databaseName会在用户的Home目录下的.h2目录里创建database文件，也可以使用绝对路径。
 
 此时，就可以打开H2那个超好用的WebConsole来查阅数据. SpringSide的support/H2目录有其启动脚本，基本上是
 "java -jar h2-1.3.168.jar -web -webPort 8090 -browser"的样子，但用了maven来运行。
+
+##多个进程访问同一个数据库文件
+比如又要开WebConsole，AUTO_SERVER=TRUE参数表明，支持多个进程访问同一个数据库文件。
 
 ##使用限制
 因为H2如此好用，一般用作开发环境/功能测试环境的标配。
