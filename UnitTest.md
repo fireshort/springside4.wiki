@@ -8,7 +8,7 @@
 
 与EasyMock比，它分开了设定返回值的stub语句与验证mock被调用过的verify函数，两者不再连在一起，不再需要那种记录，然后replay()的语句，而是需要分别独立编写。
 
-当然，Mockito的基本原理还是用cglib生成子类。
+使用示例见quickstart中的AccoutServiceTest. 当然，Mockito的基本原理还是用cglib生成子类.
 
 ###创建Mock对象
 原始写法：
@@ -35,7 +35,8 @@ public class AccountManagerTest {
     public void setUp(){
         MockitoAnnotations.initMocks(this);
     }
-···
+```
+
 ###stub函数
 
 ```java
@@ -98,11 +99,14 @@ assertEquals("John", argument.getValue().getName());
 ```
 
 ##2. PowerMock
-Mockito对静态方法，final方法是无解的，此时需要JMockit或PowerMock来救场。因为JMockit是另一套mock API体系，而PowerMock的功能比较纯粹，只负责解决static,final的问题，而API与Mockito/EasyMock是兼容的，所以选了它。
+Mockito对构造函数， 静态方法和final方法是无解的，此时需要JMockit或PowerMock来救场。因为JMockit是另一套mock API体系，而PowerMock的功能比较纯粹，只负责解决static,final的问题，而API与Mockito/EasyMock是兼容的，所以选了它。
 
 与Mockito结合的[完整示例](http://code.google.com/p/powermock/wiki/MockitoUsage13)
 
+在SpringSide里的使用示例见spring-test中的WebDriverFactoryTest，对构造函数进行了Mock.
+
 有个问题是PowerMock一般用PowerMockRunner来激活， 那些Spring applicationContext aware(见下)的测试也有自己的Runner. 这个时 候，就要用PowerMock的JunitRule，见 http://code.google.com/p/powermock/wiki/PowerMockRule 。
+
 
 ##3. Spring ApplicationContext Testcase
 
