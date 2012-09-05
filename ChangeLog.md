@@ -5,9 +5,9 @@
 ##4.0.0.RC5 -- 2012.09.02
 4.0.0.RC5版，一周前发布的RC4版略显匆忙，此版本进行了大量的细致皱纹修复，另外完成了长期欠账之一的"分页与排序“。
 
-* Spring Data JPA显示分页与排序
-* JSP2.0的直接用JSP编写的taglib 封装页面中的排序与分页显示
-* Twitter BootStrap升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
+* [Spring Data JPA](JPA)显示分页与排序
+* JSP2.0的直接用[JSP编写的taglib](JSP) 封装页面中的排序与分页显示
+* [Twitter Bootstrap](Twitterbootstrap)升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
 * QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能
 * 大量细微修改。
 
@@ -16,10 +16,10 @@
 
 ###New Features
 * CSS框架从Blueprint改为[Twitter Bootstrap](Twitterbootstrap)
-* Restful框架使用Spring MVC与Spring RestTemplate替代Jersey。
+* Restful框架使用[Spring MVC与Spring RestTemplate](SpringRestful)替代Jersey。
 
 ###Improvements
-* 整理springside-core中的基础类库。
+* 整理[springside-core](GeneralUtilizes)中的基础类库。
 * [Shiro](ShiroSecurity)更合理的使用授权缓存，在annotation和jsp tag中支持hasAnyPermissions的逻辑。
 * [JettyServer](Jetty)支持在开发时按回车快速重载应用，并解决Windows下锁住静态文件的问题。
 * [MyBatis](MyBatis)使用方式更清新，更加简洁。
@@ -33,8 +33,8 @@ Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0, Jetty 7.6.3->7.6.5, H2 1.3
 ###Task
 * mini-web与mini-service项目合并为更简单的QuickStart-TodoList项目，SOAP，Mybatis，Shiro的权限控制演示移到showcase项目
 * 从sprignside-core中分拆出专门的springside-test模块
-* 取消DBUnit的使用，POI的演示
-* Sonar3.0 规则清理
+* 取消DBUnit的使用与POI的演示
+* [Sonar3.2](Sonar) 规则清理
 
 ##4.0.0.RC3 -- 2012.04.28
 原本固定三周一个迭代的发布时间， 整整晚了两周，因为中间的清明长假，以及不想写文档的惰性等等原因， 当然还包括了很多没有在ChangeLog里一一列明的细微改进。  
