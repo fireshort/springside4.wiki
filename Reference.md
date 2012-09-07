@@ -1,5 +1,5 @@
 ##Web
-* [Spring MVC](SpringMVC), [JSP/JSTL/Servlet](JSP), 
+* [Spring MVC](SpringMVC), [JSP/JSTL/Servlet](JSP)
 * [JQuery and plugins](JQuery), [Ajax](Ajax)
 * [Twitter Bootstrap CSS](TwitterBootstrap)
 * [SiteMesh](SiteMesh), [YUICompressor](YUICompressor)
@@ -15,16 +15,14 @@
 
 ##Service
 
-* [Shiro Security](ShiroSecurity)
+* [Shiro Security](ShiroSecurity),[Crypto](Crypto)
 * [Schedule](Schedule)
-* [JMS/ActiveMQ](ActiveMQ)
-* [JMX](JMX)
+* [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
 
 ##Infrastructure
 * [Spring](Spring)
 * [JQuery Validate/Hibernate Validator](Validation)
-* [JSON/JAXB](Serialize), [Logging](Log), [General Utilizes](GeneralUtilizes)
-* [Crypto](Crypto), [Email](Email)
+* [JSON/JAXB](Serialize), [Logging](Log), [Email](Email), [General Utilizes](GeneralUtilizes)
 * [Executable War](ExecutableWar)
 
 ##Test
