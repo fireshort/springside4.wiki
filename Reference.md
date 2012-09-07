@@ -32,4 +32,3 @@
 ##Development Environment
 * [Maven](Maven), [Sonar](Sonar)
 * [Eclipse](Eclipse), [Jetty](Jetty), [H2 Database](H2Database)
-* [CRUD教程](Tutorial)
