@@ -8,7 +8,7 @@
 ##Data
 
 * [Spring Data JPA/Hibernate](JPA), [MyBatis](MyBatis)
-* [Transaction](Transaction) [DataBase](DataBase)
+* [Transaction](Transaction), [DataBase](DataBase)
 * [Guava Cache/Ehcache/Memcached](Caching)
 
 ##Service
@@ -20,8 +20,9 @@
 
 ##Infrastructure
 * [Spring](Spring)
-* [JQuery Validate/Hibernate Validator](Validation), [Crypto](Crypto), [Email](OtherUtilizes)
-* [JSON/JAXB](Serialize), [Logging](Log), [General Utilizes](GeneralUtilizes), [Object Mapping](Dozer)
+* [JQuery Validate/Hibernate Validator](Validation)
+* [JSON/JAXB](Serialize), [Logging](Log), [General Utilizes](GeneralUtilizes)
+* [Crypto](Crypto), [Email](OtherUtilizes), [Object Mapping](Dozer)
 * [Executable War](ExecutableWar)
 
 ##Test
