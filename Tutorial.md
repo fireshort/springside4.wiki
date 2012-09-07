@@ -12,19 +12,14 @@
         primary key (id)
     ) ;
 ```
-
-Tips:    
-1.不要再显式的建立外键.    
-2.为h2和生产数据库各自建立sql.    
-3.为表名添加域前缀以便日后管理.
-
+为h2和生产数据库各自建立sql.设计原则见[DataBase](DataBase)章节。
 
 ## 2. Entity
    2.1 手工编写Entity，利用默认大于配置原理，写尽量少的注释, 一般只有带前缀的表名，Cache和关联属性需要注释。
 
 ```java
 @Entity
-@Table(name = "acct_user")
+@Table(name = "SS_USER")
 public class User extends IdEntity {
 	private String loginName;
 	private String password;
@@ -36,9 +31,9 @@ public class User extends IdEntity {
         //... getter and setter
 }
 ```
-   2.2 执行JpaMapptingTest校验正确。
+   2.2 执行test中的JpaMapptingTest.java校验ORM配置正确。
 
-   2.3 Spring能自动扫描@Entity类，无需配置。
+   2.3 Spring的LocalContainerEntityManagerFactoryBean能自动扫描packagesToScan中的@Entity类，无需逐一配置。
 
 ## 3. DAO
   
@@ -49,7 +44,7 @@ public interface UserDao extends PagingAndSortingRepository<User, Long> {
 	User findByLoginName(String loginName);
 }
 ```
-   3.2 Spring Data JPA能根据<jpa:repositories base-package="...">自动扫描继承于Repostory及其子接口的接口，无需配置。
+   3.2 Spring Data JPA能根据\<jpa:repositories\>自动扫描继承于Repostory及其子接口的接口，无需配置。
 
    3.3 如果有复杂的操作或ORM关系可添加单元测试，否则可忽略。
 
@@ -61,6 +56,7 @@ public interface UserDao extends PagingAndSortingRepository<User, Long> {
 @Component
 @Transactional(readOnly = true)
 public class AccountManager {
+        @Autowired
 	private UserDao userDao;
 	public User getUser(Long id) {
 		return userDao.findOne(id);
@@ -72,13 +68,13 @@ public class AccountManager {
 	}
 }
 ```
-   4.2 Spring能自动扫描@Service或@Component, 无需配置。
+   4.2 Spring能根据applicationContext.xml中的\<context:component-scan...\>自动扫描@Service或@Component, 无需配置。
 
    4.3 对有业务逻辑的方法要编写单元测试，并用Mock框架模拟dao层。
 
-## Web Controller
+## 5.Web Controller
    
-  4.1  写一个Controller负责CRUD。
+  5.1  写一个Controller负责CRUD。
 
 ```java
 @Controller
@@ -87,40 +83,39 @@ public class UserController {
 
 	private AccountManager accountManager;
 
-	@RequestMapping(value = { "list", "" })
+	@RequestMapping(method = RequestMethod.GET)
 	public String list(Model model) {
 		List<User> users = accountManager.getAllUser();
 		model.addAttribute("users", users);
 		return "account/userList";
 	}
 
-	@RequestMapping(value = "create")
+	@RequestMapping(value = "create", method = RequestMethod.GET)
 	public String createForm(Model model) {
 		model.addAttribute("user", new User());
 		return "account/userForm";
         }
 
-	@RequestMapping(value = "save")
-	public String save(User user, RedirectAttributes redirectAttributes) {
-		accountManager.saveUser(user);
-		redirectAttributes.addFlashAttribute("message", "Create user " + user.getLoginName()
-                + " success");
+	@RequestMapping(value = "create",method = RequestMethod.POST)
+	public String create(User user, RedirectAttributes redirectAttributes) {
+		accountService.saveUser(user);
+		redirectAttributes.addFlashAttribute("message", "Create user success");
 		return "redirect:/account/user/";
 	}
         ...............
 }
 ```
 
-  4.3 Spring能自动扫描@Controller， 无需配置。
+  5.2 Spring能根据spring-mvc.xml中的\<context:component-scan\> 自动扫描@Controller， 无需配置。
 
-  4.4 如果有participation update的情况，即Form表单中的变量没有包含Entity中的所有属性，一个方法是另外编写一个DTO，一个方法是参照quickstart中基于@ModelAttribute的二次绑定的做法。
+  5.3 如果有participation update的情况，即Form表单中的变量没有包含Entity中的所有属性，一个方法是另外编写一个DTO，一个方法是参照quickstart中基于@ModelAttribute的二次绑定的做法。
 
-##5. JSP
+##6. JSP
 
-   5.1 写一个List页面，一个Form页面， 参见quickstart。
+   6.1 写一个List页面，一个Form页面， 参见quickstart。
 
-   5.2 对关键页面流程应该编写Selenium功能测试用例。
+   6.2 对关键页面流程应该编写Selenium功能测试用例。
   
-   5.3 使用sitemesh，将通用的header，footer抽取出来。
+   6.3 使用sitemesh，将通用的header，footer抽取出来。
 
-   5.4 注意添加JQuery-validate的客户端验证代码。
+   6.4 注意添加JQuery-validate的客户端验证代码。
