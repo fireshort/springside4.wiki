@@ -22,7 +22,7 @@
 * [Spring](Spring)
 * [JQuery Validate/Hibernate Validator](Validation)
 * [JSON/JAXB](Serialize), [Logging](Log), [General Utilizes](GeneralUtilizes)
-* [Crypto](Crypto), [Email](OtherUtilizes), [Object Mapping](Dozer)
+* [Crypto](Crypto), [Email](Email), [Object Mapping](Dozer)
 * [Executable War](ExecutableWar)
 
 ##Test

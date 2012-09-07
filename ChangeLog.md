@@ -25,7 +25,7 @@
 * [JettyServer](Jetty)支持在开发时按回车快速重载应用，并解决Windows下锁住静态文件的问题。
 * [MyBatis](MyBatis)使用方式更清新，更加简洁。
 * [Scheduler](Schedule)演示更新，應用Spring的Task NameSpace快速配置普通任务。
-* 使用[GreenMail](OtherUtilizes)作为Mock Smtp Server。
+* 使用[GreenMail](Email)作为Mock Smtp Server。
 * [Hibernate](Hibernate)自动根据jdbc medadata得出Hibernate Dialect，不再需要手工配置Dialect。 2nd缓存不再必须，演示移入showcase。
 * 3PP update: 
 Spring 3.1.1->3.1.2, Spring Data JPA 1.0.3->1.1.0, Hibernate 4.1.2->4.1.6, Hibernate Validator 4.2->4.3, Shiro 1.2.0->1.2.1, Quartz 2.1.4->2.1.5, Ehcache 2.5.2->2.6.0, Jolokia 1.0.3->1.0.6, Jackson 2.0.1->2.0.5, Slf4j 1.6.4->1.6.6, Log4j 1.2.16->1.2.17, Guava 11.0.2->13.0, Aspectj 1.6.9->1.7.0, Commons-IO 2.3->2.4,
