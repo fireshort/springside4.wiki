@@ -27,7 +27,7 @@ private Long getId()
 ```sql
  create sequence SEQ_USER start with 100 increment by 20;
 ```
- 此时，作为开发期的H2的schema脚本同样需要修改，不能再使用自生成的主键策略。幸运的是，H2同样支持Sequence。详见quickstart中的schema-oracle.sql
+ 此时，作为开发期的H2的schema脚本同样需要修改，不能再使用自生成的主键策略。幸运的是，H2同样支持Sequence。详见quickstart中的h2/schema-with-oracle.sql
 
  如果要在开发期或functional测试期也使用Oracle，修改参见mysql部分。 
 
