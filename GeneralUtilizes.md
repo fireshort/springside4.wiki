@@ -88,7 +88,7 @@
   Properties文件载入工具类. 仿造Spring编写，可载入多个properties文件, 相同的属性在最后载入的文件中的值将会覆盖之前的值，但以System的Property优先. Path可以是classpath，绝对路径file或者web-inf/
 
 ##5. Joda Time
-[Joda Time](http://joda-time.sourceforge.net/）在很久以前就被认为应该直接收入JDK，因为它吸取了JDK里Date的大量失败教训，如对象应该是不可改的，对字符串与Date类型的转换，时区/Locale的支持，各种日期计算的简便函数等等都不错。
+[Joda Time](http://joda-time.sourceforge.net/) 在很久以前就被认为应该直接收入JDK，因为它吸取了JDK里Date的大量失败教训，如对象应该是不可改的，对字符串与Date类型的转换，时区/Locale的支持，各种日期计算的简便函数等等都不错。
 
 ##6. Dozer
 异构对象间的复制拷贝，详见[Dozer](Dozer)章节。
