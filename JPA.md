@@ -32,6 +32,13 @@
 
 它当然也可以直接用@Query在方法上标注复杂的查询语句。
 
+如果要执行批量更新/删除语句，同样基于@Query编写。
+
+```java
+ @Modifying 
+ @Query("update AccountInfo a set a.salary = ?1 where a.salary < ?2") 
+ public int increaseSalary(int after, int before);
+```
 
 预先封装好的分页与排序功能也是一大卖点，只要在接口定义时多丢一个Pageable或Sort参数就可以了，在Quickstart中有分页与排序的详细演示
 
@@ -45,10 +52,19 @@ Page<Task> findByUserId(Long id, Pageable pageRequest);
 
 ###资料
 * [官方文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)
-* [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) IBM DW上的中文版教程.
+* [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) IBM DW上很好的中文版教程.
 
 ## 2.JPA
-### 2.1 NamingStrategy ###
+### 2.1 自动扫描Entity ###
+彻底删除persistence.xml中Entity的逐一配置，采用自动扫描。因为Weblogic/Jboss这些自带JPA支持的应用服务器有时候会多管闲事的扫描persistence.xml，因此彻底删除掉这个文件是个不错的选择。
+
+```xml
+	<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"> 
+<property name="packagesToScan" value="org.springside.examples.quickstart"/>
+	</bean>
+```
+
+### 2.2 NamingStrategy ###
 数据库的表名，列名与Entity对应的规则，最常见的一个需求是把LOGIN_NAME翻译成loginName，Hibernate提供了ImprovedNamingStrategy，
 在JPA中可以这样设置：
 
@@ -63,7 +79,7 @@ Page<Task> findByUserId(Long id, Pageable pageRequest);
 	</bean>
 ```
 
-### 2.2 测试
+### 2.3 测试
 #### 测试所有Mapping的Case
 在quickstart里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
 
@@ -75,29 +91,25 @@ hibernate很智能的，事务未提交前都不会轻易执行sql，为了让�
 ```
 然后在每个save操作后面，跟一句em.flush();
 
-### 2.3  SpringSide Modules
-暂时的Jpas里只有一个initLazyProperty(Object proxyed), 强制初始化对象的某个lazy load属性。
+### 2.4  SpringSide Modules
+暂时的Hibernates里有两个方法：  
+1.initLazyProperty(Object proxyedPropertyValue), 强制初始化对象的某个lazy load属性
+```java
+Hibernates.initLazyProperty(user.getGroups()); 
+```
+2. getDialect(DataSource dataSource),通过传入的dataSource，取出jdbc url然后判断出Dialect，这样就成功减少一个配置Dialect的配置项了。
 
-### 2.4 Mapping演示
+### 2.5 Mapping演示
 1. 所有Entity都继承于同一个定义了主键的IdEntity
 1. Showcase中Team与User的One to Many关系 及反向的User 与 Team的Many to One关系
 1. Showcase中User与Role的Many to Many关系
 1. Showcase中Team与Manager的One to One关系
 
-### 2.5 Tips
+### 2.6 Tips
 #### @NamedQuery？
   在Entity的开头以@NamedQuery标注用到的sql，好处是JPA的实现会缓存这些JQL的编译结果，坏处就是在本来干净的Entity写满了JQL，而且那个name是一个字符串，不容易在IDE里快速定位到具体的语句。
   
   所以还是用静态变量在DAO里定义JQL算了。
-
-### Weblogic的多管闲事
-Weblogic因为号称支持JPA，所以也会去扫描META-INF/persistence.xml文件，造成这样那样的问题。一个简单的解决方法是把persistence.xml文件改名，比如jpa_persistence.xml，然后在entityManager定义的地方指定它。
-
-```xml
-<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"> 
-	<property name="persistenceXmlLocation" value="classpath*:META-INF/jpa_persistence.xml" />
-</bean>
-```
 
 ##3. Hibernate
 ##3.1 Hibernate二级缓存
