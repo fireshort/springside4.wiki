@@ -7,17 +7,20 @@
 
 ##Data
 
-* [Spring Data JPA/Hibernate](JPA), [MyBatis](MyBatis), [Transaction](Transaction)
+* [Spring Data JPA/Hibernate](JPA), [MyBatis](MyBatis)
+* [Transaction](Transaction) [DataBase](DataBase)
 * [Guava Cache/Ehcache/Memcached](Caching)
 
 ##Service
 
-* [Shiro Security](ShiroSecurity), [Schedule](Schedule)
-* [JMS/ActiveMQ](ActiveMQ), [JMX](JMX), [Email](OtherUtilizes)
+* [Shiro Security](ShiroSecurity)
+* [Schedule](Schedule)
+* [JMS/ActiveMQ](ActiveMQ)
+* [JMX](JMX)
 
 ##Infrastructure
 * [Spring](Spring)
-* [JQuery Validate/Hibernate Validator](Validation), [Crypto](Crypto)
+* [JQuery Validate/Hibernate Validator](Validation), [Crypto](Crypto), [Email](OtherUtilizes)
 * [JSON/JAXB](Serialize), [Logging](Log), [General Utilizes](GeneralUtilizes), [Object Mapping](Dozer)
 * [Executable War](ExecutableWar)
 
