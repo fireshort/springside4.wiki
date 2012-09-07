@@ -104,7 +104,8 @@ TestCase中的testSlow()将不会被执行。
 <additionalConfig>
 	<file>
 		<name>.settings/org.eclipse.core.resources.prefs</name>
-		<content><![CDATA[eclipse.preferences.version=1${line.separator}encoding/<project>=${project.build.sourceEncoding}${line.separator}]]>
+		<content>
+<![CDATA[eclipse.preferences.version=1${line.separator}encoding/<project>=${project.build.sourceEncoding}${line.separator}]]>
 		</content>
 	</file>
 </additionalConfig>
