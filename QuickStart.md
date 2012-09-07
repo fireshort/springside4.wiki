@@ -7,18 +7,18 @@
 ## Contents
 解压下载包后，会看到三个目录：
 
-* Modules  -- SpringSide封装的代码. Core是一些使用率最高的核心代码, Extension是不一定会用上的扩展如Memcached Client, Test 则是测试用的封装。
-* Examples -- QuickStart 与 Showcase 一小一大两个示例项目。
-* Support  -- 其他杂项内容, 如H2的Console启动命令, Maven的常用命令, Sonar的规则等等。
+* Modules  -- SpringSide封装的代码: Parenth是公共的pom.xml文件, Core是一些使用率最高的核心代码, Extension是不一定会用上的扩展如Memcached Client, Test 则是测试用的封装.
+* Examples -- QuickStart 与 Showcase 一小一大两个示例项目.
+* Support  -- 其他杂项内容, 如H2的Console启动命令, Maven的常用命令, Sonar的规则等等.
 
 ## Run examples
 有个醒目的quick-start.bat可以运行，但都是标准的maven命令，自己敲一下键盘也可以:
 
 1. 将所有module编译打包安装到Maven的本地仓库： 在modules目录运行mvn install
-1. 为示例项目初始化数据库： 在你感兴趣的示例项目, 运行mvn antrun:run -Prefresh-db 
+1. 为示例项目初始化数据库： 在你感兴趣的示例项目目录, 运行mvn antrun:run -Prefresh-db 
 1. 启动示例项目： 在项目目录运行 mvn jetty:run  
   如果同时运行多个项目，需要加上不同的端口定义, 如 jetty:run -Djetty.port=8082  
-  运行showcase时注意在MAVEN_OPTS中设置-XX:MaxPermSize=128m, 参照项目里的jetty.bat
+  运行showcase时注意在MAVEN_OPTS中设置-XX:MaxPermSize=128m, 参照项目里的jetty.bat.
 
 ## User Story 
 ### QuickStart
@@ -36,9 +36,15 @@
 
 第一次用Maven，还要在Eclipse里设置Maven本地仓库的路径，在Preference->Java->Build Path->Classpath Variables中，new一个M2_REPO的变量，指向诸如C:\Users\your name\\.m2\repository的路径。
 
+## Run Example in Eclipse
 要在Eclipse里运行项目的话，推荐的做法是运行src/test/functional目录里面那个XXXServer.java，用嵌入式的Jetty启动项目。  
 要保证Eclipse使用的是JDK而不是JRE(Preference->Java->Install JREs)。  
-如果出现“java.lang.NoClassDefFoundError: org/springside/examples/quickstart/functional/QuickStartServer”的错误，点一下Project->Clean，希望上帝知道是什么原因。
+
+如果出现“java.lang.NoClassDefFoundError: org/springside/examples/quickstart/functional/QuickStartServer”的错误，点一下Project->Clean撞一下大运。 也可能你前面不是用mvn eclipse:eclipse生成项目文件，而是用了m2Elipse插件，注意保证src/test/functional在build path里。
+
+## Real server and database
+   用package.bat生成war部署到服务器即可， 已在Tomcat7与JBoss7中测试通过。  
+   如果希望使用Oracle或者Mysql作为生产环境数据库，详见[DataBase](DataBase)章节。
 
 ## Create new project base on SpringSide
 因为Maven的Archetype要到正式版才会提供，暂时需要大家自己Copy&Paste Quickstart的项目，再手工改八改八。
