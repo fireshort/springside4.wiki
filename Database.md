@@ -20,10 +20,15 @@
 ```java
 @Id
 @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="UserSequence")
-@SequenceGenerator(name = "UserSequence", sequenceName = "SEQ_USER")
+@SequenceGenerator(name = "UserSequence", sequenceName = "SEQ_USER", allocationSize=20)
 private Long getId()
 ```
- 
+ 注意这里有个性能优化的地方，Hibernate一次问Oracle要了20个id自己慢慢用。相应的，sequence创建时需要修改increment by=20
+```sql
+ create sequence SEQ_USER start with 100 increment by 20;
+```
  此时，作为开发期的H2的schema脚本同样需要修改，不能再使用自生成的主键策略。幸运的是，H2同样支持Sequence。详见quickstart中的schema-oracle.sql
 
  如果要在开发期或functional测试期也使用Oracle，修改参见mysql部分。 
+
+[返回参考手册](Reference)
