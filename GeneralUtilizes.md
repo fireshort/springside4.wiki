@@ -90,6 +90,4 @@
 ##5. Dozer
 异构对象间的复制拷贝，详见[Dozer](Dozer)章节。
 
-见Showcase中的JodaDemo。
-
 [返回参考手册](Reference)
