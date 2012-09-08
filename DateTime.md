@@ -16,6 +16,11 @@ userType中还有其他类型，比如专门对应java.sql.Date与java.sql.Time�
 ###1.2 在JSP中显示DateTime类型
   在quickstart的管理员管理用户时演示。需要引入[joda-jsptags](http://joda-time.sourceforge.net/contrib/jsptags/index.html)，不能再用\<fmt\>。
 
+  演示格式可以直接用pattern(如yyyy-MM-dd)设定，也可以设置style和locale，在Showcase的JodaDemo中都有演示。quickstart中用了style风格
+```jsp
+<joda:format value="${user.registerDate}" style="LL" locale="zh"/>
+```
+
 ##2. 关于时间的测试
    如果代码中需要当前时间的时候，直接使用dateTime= new DateTime()这样的语法，对测试的assert语句编写及超时判断，时间间隔计算等等都很不方便。像SPring Data JPA就封装了一个DateTimeProvider的抽象，默认提供直接使用系统时间，测试时可以自由控制。既然他已经写好了，SpringSide就直接使用，在springside-test中封装了一个MockDateTimeProvider.
 
