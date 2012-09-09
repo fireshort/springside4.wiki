@@ -32,6 +32,7 @@
 ##3. ClientSide： Spring RestTemplate
 RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/remoting.html#rest-client-access)，通过getForObject()/getForEntity(), postForLocation()/postForObject()等方法快速实现访问URL并将结果转换为Object。 在quickstart的functional test 中TaskRestFT.java中，完整演示了其使用。
 
+###3.1 转换List<?>返回
 如果服务端返回的是一个JSON格式编码的集合时，最快的转换方法是定义一个List的子类，然后作为Class参数.
 
 ```
@@ -40,7 +41,8 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 
         TaskList tasks = restTemplate.getForObject(resoureUrl, TaskList.class);
 ```
-如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法。
+###3.2 处理Header
+如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法，见showcase中的UserRestFT.java.
 
 ```java
 	HttpHeaders requestHeaders = new HttpHeaders();
@@ -48,6 +50,13 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 	HttpEntity<?> requestEntity = new HttpEntity(requestHeaders);
 	HttpEntity<UserDTO> response = restTemplate.exchange(resoureUrl + "/{id}.xml", HttpMethod.GET, requestEntity,UserDTO.class, 1L);
 ```
+如果有很多函数都有相同的Header处理请求, 又不想用exchange()这么冗长的写法，可以使用ClientHttpRequestInterceptor, 同样在showcase中进行了演示, 下面的代码与上面的例子的效果是一样的。
+```java
+    ClientHttpRequestInterceptor interceptor = new HttpBasicInterceptor("admin", "admin");
+    restTemplate.setInterceptors(Lists.newArrayList(interceptor));
+    restTemplate.getForObject(resoureUrl + "/{id}.json", UserDTO.class, 1L);
+```
+
 
 ##4. XML与JSON格式的转换
 无论Server还是client，Spring已自带了一堆Converter：
