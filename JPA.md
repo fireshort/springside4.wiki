@@ -9,7 +9,7 @@
 
 使用上很简单，快速浏览一下下面的资料就够了。 
 
-智能地翻译连Less,Not,And,Or都支持的方法名变成相应的JQL是它的一大卖点，比如下面的接口函数
+智能地翻译连LessThan, GreaterThan, Like, In, OrderBy, Not,And,Or都支持的方法名变成相应的JQL是它的一大卖点，比如下面的接口函数
 
 ```java
    User findByLoginNameOrEmail(String loginName, String email);
@@ -28,7 +28,6 @@
 ```sql
    select task from Task task where task.user.id=?
 ```
-
 
 它当然也可以直接用@Query在方法上标注复杂的查询语句。
 
@@ -104,6 +103,8 @@ Hibernates.initLazyProperty(user.getGroups());
 1. Showcase中Team与User的One to Many关系 及反向的User 与 Team的Many to One关系
 1. Showcase中User与Role的Many to Many关系
 1. Showcase中Team与Manager的One to One关系
+
+不过OneToMany的演示中没有适当的用例来设置(cascade = CascadeType.ALL, orphanRemoval = true)，另外@Embeddable和@ElementCollection都还没有合适的用例来演示，以后尽量补上。
 
 ### 2.6 Tips
 #### @NamedQuery？
