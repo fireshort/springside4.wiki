@@ -57,6 +57,11 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
     restTemplate.getForObject(resoureUrl + "/{id}.json", UserDTO.class, 1L);
 ```
 
+###3.3 底层Http Connection管理及超时控制
+   RestTemplate 默认使用SimpleClientHttpRequestFactory, 基于JDK自带的HttpURL Connection. 也可以设置基于Apache HttpClient4.0,并使用了多线程安全的Connection Pool的HttpComponentsClientHttpRequestFactory.(此时注意在退出时要调用其destroy()方法)
+   无论哪种RequestFactory，都可以调用setConnectTimeout()/setReadTimeout()方法设置超时，以毫秒为单位，0是无超时控制，不设的话则是系统默认值。
+
+  同样在showcase的UserRestFt中进行了演示。
 
 ##4. XML与JSON格式的转换
 无论Server还是client，Spring已自带了一堆Converter：
