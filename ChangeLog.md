@@ -1,15 +1,17 @@
 ##资料
 * 4.0主要改动见[What's New in 4.0](Change4)。
 * 未来功能见[RoadMap](RoadMap)。
+##4.0.0.RC5&RC6 静待发布版-- 2012.09.10
 
-##4.0.0.RC5&RC5 SP1 细纹修复版-- 2012.09.02
 4.0.0.RC5版，一周前发布的RC4版略显匆忙，此版本进行了大量的细致皱纹修复，另外完成了长期欠账之一的"分页与排序“。
-再三天过后，又再匆匆发布SP1版....发布的满足感还不足1天。
+再三天过后，又再匆匆发布SP1版....发布的满足感还不足1天，又SP2，直到稳定的RC6.
 
 * [Spring Data JPA](JPA)显示分页与排序
 * JSP2.0的直接用[JSP编写的taglib](JSP) 封装页面中的排序与分页显示
 * [Twitter Bootstrap](Twitterbootstrap)升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
-* QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能
+* QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能。
+* Quickstart项目在Tomcat/JBoss 与[MySQL](Database)下测试通过。
+* 引入[DateTime](DateTime)字段的演示
 * 大量细微修改。
 
 ##4.0.0.RC4 -- 2012.08.26
