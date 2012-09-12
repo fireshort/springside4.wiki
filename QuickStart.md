@@ -2,7 +2,9 @@
 那种一点都不环保的100多M的傻瓜安装包不会再有了。你首先需要的是下载依赖包时的一点点耐心.
 
 1. Install JDK 6.0+ and set the JAVA_HOME.
-2. Install Maven 3.0.4 and set the PATH. (如果机器不能直接上网, 请参照[Maven](Maven)章节设置代理或私服)
+1. Install Maven 3.0.3+ and set the PATH. (如果机器不能直接上网, 请参照[Maven](Maven)章节设置代理或私服)
+
+运行maven时，enforcer插件会对两者的版本进行强制检查。
 
 ## Contents
 解压下载包后，会看到三个目录：
