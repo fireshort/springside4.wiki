@@ -1,4 +1,4 @@
-##设置
+##1. 设置
 每次新装Eclipse，都要设半天......
 
 ###必选设置
@@ -26,7 +26,7 @@
 
 4.XML，XML->XML Files->Validation取消掉必须有DTD的检查.
 
-##插件
+##2. 插件
 
 新版Eclipse的Eclipse　Markets太好用了。下载插件终于不是件太麻烦的事情，知道插件的名字，直接搜索然后安装就是了。
 
@@ -36,7 +36,7 @@
 
 3.M2Eclipse, 因为个人觉得M2Eclipse老是容易出问题，所以一般只是用来看pom.xml中jar之间的依赖关系。
 
-##运行调试Web应用。
+##3. 运行调试Web应用。
 Eclipse的Web应用runtime插件一般都需要复制整个Web Application内容到一个它的某个目录才能启动，而且对依赖项目的打包经常出问题。因此SpringSide选了用嵌入式的Jetty来就地启动。详见[Jetty](Jetty)章节。
 
 仿照在每个示例项目的functional目录里的XXXXServer.java，复制一个到自己项目的测试目录，然后指定项目webapp目录路径，端口及含有tld文件的jar包名称即可。
