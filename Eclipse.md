@@ -14,17 +14,20 @@
 
 4.设置使用JDK 而不是 JRE， Java->Install JREs，否则看不到JDK自己的源码，而且Jetty编译JSP失败.
 
-###可选设置
+5.设置Class的M2_REPO变量， Java->Build Path->Classpath Variables, New出M2_REPO并指向.m2/repository目录.
 
+###可选设置
 1.调整Java和XML的宽度到120  
   Java->Code Style->Formatter, 基于Eclipse-Buildin new 一个出来，设置Line Wrapping  
-  XML->XML Files Editor，设置。
+  XML->XML Files->Editor，设置。
 
-2.设置Package Explorer展现，Link with Editor，View Menu->Package presentation->Hierarchical.
+2.设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
 
 3.设置Console， 取消Limit Console Output.
 
 4.XML，XML->XML Files->Validation取消掉必须有DTD的检查.
+
+5.设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler等。
 
 ##2. 插件
 
