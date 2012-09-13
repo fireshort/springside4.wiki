@@ -4,7 +4,7 @@ showcase项目已演示了JAX-WS2.0 + CXF的最重要特性.
 
 其中客户端在测试用例里.
 
-从wsdl生成java则见bin/wsdl2java.bat, 使用CXF的maven插件， 需要预先将wsdl，从http://localhost:8080/showcase/soap/accountservice?wsdl 保存到target/wsdl/accountservice.wsdl)。
+从wsdl生成java则见bin/wsdl2java.bat, 使用CXF的maven插件， 需要预先将wsdl，从http://localhost:8080/showcase/cxf/soap/accountservice?wsdl 保存到target/wsdl/accountservice.wsdl)。
 
 SOAP这个名字，本身就是个笑话，其他一些WS-*协议，包括安全，附件等都不再看好，因此SpringSide4.0没什么更新。
 
