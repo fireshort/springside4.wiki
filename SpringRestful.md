@@ -87,7 +87,8 @@ restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageCo
   Restful API一般不搞Login/Logout+SessionId的认证方式，而是无状态的每次附带认证信息。 Showcase中演示了Http Basic在Http Header中明文传密码，然后利用Shiro的http basic集成。
   当然，也可以自己简单的写个Filter来做这个事情。
 
-##过往技术
-* [Jersey](Jersey)，之前的使用心得.
+##6. JAX-RS
+JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey](Jersey)，之前的使用心得.
+在Showcase中，用CXF作为JAX-RS框架进行了演示。
 
 [返回参考手册](Reference)
