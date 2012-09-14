@@ -9,8 +9,8 @@
 
 ##Data
 
-* [Spring Data JPA/Hibernate](JPA), [MyBatis](MyBatis)
-* [DataBase](DataBase), [Transaction](Transaction)
+* [Spring Data JPA](SpringDataJPA), [JPA/Hibernate](JPA), [MyBatis](MyBatis)
+* [DataBase](DataBase), [DataSource](DataSource), [Transaction](Transaction)
 * [Guava Cache/Ehcache/Memcached](Caching)
 
 ##Service
