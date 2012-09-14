@@ -4,7 +4,7 @@
 
 ```xml
 	<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"> 
-<property name="packagesToScan" value="org.springside.examples.quickstart"/>
+		<property name="packagesToScan" value="org.springside.examples.quickstart"/>
 	</bean>
 ```
 
