@@ -2,7 +2,11 @@
 ##1. Overview
   JAX-RS协议的参考实现[Jersey](Jersey)无论服务端还是客户端都是不错的，SpringSide之前也一直用它。 从RC4版后为了减少技术的使用，才用SpringMVC + RestTemplate进行替代。
 
-##2. ServerSide： Spring MVC
+##2. JAX-RS
+JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey](Jersey)，之前的使用心得.
+在Showcase中，用顺道用CXF作为JAX-RS框架进行了演示，见AccountJaxRsService.java 和 applicationContext-jaxrs-server.xml.
+
+##3. ServerSide： Spring MVC
    Spring MVC虽然没有实现JAX-RS协议，但整体风格与annotation和JAX-RS都已经非常接近了。
 
    在Quickstart中演示了一个典型的CRUD的Restful Service，演示了各种返回各种状态码(404), 返回新创建对象的URL的方式。
@@ -29,10 +33,10 @@
 	}
 ```
 
-##3. ClientSide： Spring RestTemplate
+##4. ClientSide： Spring RestTemplate
 RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/remoting.html#rest-client-access)，通过getForObject()/getForEntity(), postForLocation()/postForObject()等方法快速实现访问URL并将结果转换为Object。 在quickstart的functional test 中TaskRestFT.java中，完整演示了其使用。
 
-###3.1 转换List<?>返回
+###4.1 转换类型为List<?>的返回值
 如果服务端返回的是一个JSON格式编码的集合时，最快的转换方法是定义一个List的子类，然后作为Class参数.
 
 ```
@@ -41,7 +45,7 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 
         TaskList tasks = restTemplate.getForObject(resoureUrl, TaskList.class);
 ```
-###3.2 处理Header
+###4.2 处理Header
 如果要在Request/Response中处理Header，则比Jersey要复杂一点，需要用到比较原始的exchange()方法，见showcase中的UserRestFT.java.
 
 ```java
@@ -57,13 +61,13 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
     restTemplate.getForObject(resoureUrl + "/{id}.json", UserDTO.class, 1L);
 ```
 
-###3.3 底层Http Connection管理及超时控制
+###4.3 底层Http Connection管理及超时控制
    RestTemplate 默认使用SimpleClientHttpRequestFactory, 基于JDK自带的HttpURL Connection. 也可以设置基于Apache HttpClient4.0,并使用了多线程安全的Connection Pool的HttpComponentsClientHttpRequestFactory.(此时注意在退出时要调用其destroy()方法)
    无论哪种RequestFactory，都可以调用setConnectTimeout()/setReadTimeout()方法设置超时，以毫秒为单位，0是无超时控制，不设的话则是系统默认值。
 
   同样在showcase的UserRestFt中进行了演示。
 
-##4. XML与JSON格式的转换
+##5. XML与JSON格式的转换
 无论Server还是client，Spring已自带了一堆Converter：
 
 * MappingJackson2HttpMessageConverter，负责用Jackson2.0转换JSON格式数据
@@ -83,12 +87,9 @@ RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsou
 restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter())
 ```
 
-##5. 安全认证
+##6. 安全认证
   Restful API一般不搞Login/Logout+SessionId的认证方式，而是无状态的每次附带认证信息。 Showcase中演示了Http Basic在Http Header中明文传密码，然后利用Shiro的http basic集成。
   当然，也可以自己简单的写个Filter来做这个事情。
 
-##6. JAX-RS
-JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey](Jersey)，之前的使用心得.
-在Showcase中，用CXF作为JAX-RS框架进行了演示。
 
 [返回参考手册](Reference)
