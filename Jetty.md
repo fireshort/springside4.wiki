@@ -60,12 +60,16 @@ JettyFactory 提供createServerInSource(int port, String contextPath)的函数�
 ```xml
 <useSystemClassLoader>false</useSystemClassLoader>,
 ```
-###像Tomcat一样用Jetty
+##像Tomcat一样用Jetty
 下载Jetty7 回来，解开发现bin里面居然没有windows下的bat文件，还好，自己打命令也一样
 ```
 java -jar start.jar
 ```
 然后把想运行的应用丢进它的webapps目录就可以了。如果要改变默认端口，命令行加上 -Djetty.port=8082 或者修改etc/jetty.xml
+
+## 参考资料
+
+[Jetty 的工作原理以及与 Tomcat 的比较(IBM DW)](http://www.ibm.com/developerworks/cn/java/j-lo-jetty/index.html)
 
 [返回参考手册](Reference)
 
