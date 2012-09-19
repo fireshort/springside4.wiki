@@ -12,6 +12,7 @@ public DateTime getRegisterDate()
 ```
 class名有点长，后来又引入了一个Hibernates.DATETIME_TYPE变量.  
 userType中还有其他类型，比如专门对应java.sql.Date与java.sql.Time的.
+在JDK 1.6里，会显示一条”Under JDK 6 it may not be possible to handle DST transitions correctly wiki it“的信息，忽略它。
 
 ###1.2 在JSP中显示DateTime类型
   在quickstart的管理员管理用户时演示。需要引入[joda-jsptags](http://joda-time.sourceforge.net/contrib/jsptags/index.html)，不能再用\<fmt\>。
@@ -38,9 +39,6 @@ MySQL的TimeStamp有个毛病，一旦设置不对，就会帮你时时把值更
 ```sql
 ISSUED_TIME TIMESTAMP DEFAULT 0,
 ```
-
-
-
 
 
 
