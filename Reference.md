@@ -21,7 +21,7 @@
 
 ##Infrastructure
 * [Spring](Spring)
-* [JQuery Validate/Hibernate Validator](Validation)
+* [Validation:JQuery Validation/Hibernate Validator](Validation)
 * [General Utilizes](GeneralUtilizes)
 * [JSON/JAXB](Serialize), [Logging](Log), [Date](DateTime), [Email](Email)
 * [Executable War](ExecutableWar)
@@ -30,5 +30,5 @@
 * [Test Overview](TestOverview), [Unit Test](UnitTest), [Selenium2](Selenium2)
 
 ##Development Environment
-* [Maven](Maven), [Sonar](Sonar)
+* [Maven](Maven), [Sonar](Sonar), [Git](Git)
 * [Eclipse](Eclipse), [Jetty](Jetty), [H2 Database](H2Database)
