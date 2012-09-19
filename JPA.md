@@ -116,4 +116,6 @@ log4j.logger.jdbc.sqlonly=INFO
 ```
 另外, 因为log4jdbc不在Maven中央库中，所以使用了一个替代品log4jdbc-remix.
 
+##资料
+* Book:\< Pro JPA 2 Mastering the Java Persistence API\> 2009 最详细最罗嗦的手册
 [返回参考手册](Reference)
