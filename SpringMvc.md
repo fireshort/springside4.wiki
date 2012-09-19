@@ -130,6 +130,6 @@
 	@RequestMapping(value = "save/{userId}")
 ```
 ##资料
-* \<Pro Spring MVC with Web Flow\>
+* Book: \<Pro Spring MVC with Web Flow\> 2012
 
 [返回参考手册](Reference)
