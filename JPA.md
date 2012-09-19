@@ -1,5 +1,5 @@
 ## 1.JPA
-### 1.1 自动扫描Entity ###
+### 1.1 自动扫描Entity
 彻底删除persistence.xml中Entity的逐一配置，采用自动扫描。因为Weblogic/Jboss这些自带JPA支持的应用服务器有时候会多管闲事的扫描persistence.xml，因此彻底删除掉这个文件是个不错的选择。
 
 ```xml
@@ -8,7 +8,7 @@
 	</bean>
 ```
 
-### 1.2 NamingStrategy ###
+### 1.2 NamingStrategy
 数据库的表名，列名与Entity对应的规则，最常见的一个需求是把LOGIN_NAME翻译成loginName，Hibernate提供了ImprovedNamingStrategy，
 在JPA中可以这样设置：
 
@@ -24,15 +24,15 @@
 
 ### 1.3 测试
 #### 测试所有Mapping的Case
-在quickstart里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备
+在quickstart里有一个JpaMappingTest，会遍历所有Entity，执行一次select操作看entity上的JPA annotation有没有问题，必备。
 
 #### flush
-hibernate很智能的，事务未提交前都不会轻易执行sql，为了让它执行，需要在测试用例里注入一个EntityManager
+hibernate很智能的，事务未提交前都不会轻易执行sql，为了让它执行一下以测试sql是否正确，需要在测试用例里注入一个EntityManager
 ```java
 	@PersistenceContext
 	private EntityManager em;
 ```
-然后在每个save操作后面，跟一句em.flush();
+然后在每个save操作后面，跟一句em.flush(); 当然，因为事务是默认回滚的，并不会真正提交到数据库。
 
 ### 1.4 Mapping演示
 1. 所有Entity都继承于同一个定义了主键的IdEntity
@@ -42,11 +42,14 @@ hibernate很智能的，事务未提交前都不会轻易执行sql，为了让�
 
 不过OneToMany的演示中没有适当的用例来设置(cascade = CascadeType.ALL, orphanRemoval = true)，另外@Embeddable和@ElementCollection都还没有合适的用例来演示，以后尽量补上。
 
-### 1.6 Tips
+### 1.5 Tips
 #### @NamedQuery？
   在Entity的开头以@NamedQuery标注用到的sql，好处是JPA的实现会缓存这些JQL的编译结果，坏处就是在本来干净的Entity写满了JQL，而且那个name是一个字符串，不容易在IDE里快速定位到具体的语句。
   
-  所以还是用静态变量在DAO里定义JQL算了。
+  所以还是在DAO接口里定义JQL算了。
+#### 日期字段使用JodaTime ?
+见 [Joda Time](DateTime)章节 
+
 
 ##2. Hibernate
 ##2.1 Hibernate二级缓存
