@@ -11,6 +11,6 @@ git tag -d V4.0.0.RC5
 git push origin :refs/tags/V4.0.0.RC5
 ```
 ## 资料
-* Book: /< Version Control with Git, 2nd Edition/> 2012
+* Book: \<Version Control with Git, 2nd Edition\> 2012
 
 [返回参考手册](Reference)
