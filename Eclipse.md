@@ -18,16 +18,20 @@
 
 ###可选设置
 1.调整Java和XML的宽度到120  
-  Java->Code Style->Formatter, 基于Eclipse-Buildin new 一个出来，设置Line Wrapping  
+  Java->Code Style->Formatter, 基于Eclipse-Buildin new 一个出来，设置Line Wrapping 和 Comments里的Line Width
   XML->XML Files->Editor，设置。
 
-2.设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
+2.设置JavaDoc格式
+  依然是Java->Code Style->Formatter，在new出来的profile中，Comments里， 勾选Never Join lines,取消 New Line after
+ @param tags
 
-3.设置Console， 取消Limit Console Output.
+3.设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
 
-4.XML，XML->XML Files->Validation取消掉必须有DTD的检查.
+4.设置Console， 取消Limit Console Output.
 
-5.设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler等。
+5.XML，XML->XML Files->Validation取消掉必须有DTD的检查.
+
+6.设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler等。
 
 ##2. 插件
 
