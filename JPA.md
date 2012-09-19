@@ -103,7 +103,12 @@ Hibernates.initLazyProperty(user.getGroups());
 ```
 
 ##4. Log4jdbc
-  如果要想看到实际执行的sql和实际绑定的参数，可以使用[log4jdbc](http://code.google.com/p/log4jdbc/)，而hibernate自己的showsql看不到绑定的参数。
+  想看实际产生的SQL，最简单的方法是entityManagerFactory的配置中，增加
+```xml
+<prop key="hibernate.show_sql">true</prop>
+``` 
+  但hibernate自己的showsql看不到绑定的参数。  
+  如果要想看到实际执行的sql和实际绑定的参数，可以使用[log4jdbc](http://code.google.com/p/log4jdbc/)，
   打开application.properties里jdbc driver换成log4jdbc的Driver，并在原来的jdbc url的中间加上log4jdbc
 ```
 jdbc.driver=net.sf.log4jdbc.DriverSpy
