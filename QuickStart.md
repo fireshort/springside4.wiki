@@ -14,7 +14,7 @@
 * Support  -- 其他杂项内容, 如H2的Console启动命令, Maven的常用命令, Sonar的规则等等.
 
 ## Run examples
-有个醒目的quick-start.bat可以运行，但都是标准的maven命令，自己敲一下键盘也可以:
+有个醒目的quick-start.bat可以全自动运行，但都是标准的maven命令，自己敲一下键盘也可以:
 
 1. 将所有module编译打包安装到Maven的本地仓库： 在modules目录运行mvn install
 1. 为示例项目初始化数据库： 在你感兴趣的示例项目目录, 运行mvn antrun:run -Prefresh-db 
@@ -42,7 +42,7 @@
 要在Eclipse里运行项目的话，推荐的做法是运行src/test/functional目录里面那个XXXServer.java，用嵌入式的Jetty启动项目。  
 要保证Eclipse使用的是JDK而不是JRE(Preference->Java->Install JREs)。  
 
-如果出现“java.lang.NoClassDefFoundError: org/springside/examples/quickstart/functional/QuickStartServer”的错误，点一下Project->Clean撞一下大运。 也可能你前面不是用mvn eclipse:eclipse生成项目文件，而是用了m2Elipse插件，注意保证src/test/functional在build path里。
+如果出现“java.lang.NoClassDefFoundError: org/springside/examples/quickstart/functional/QuickStartServer”的错误，点一下Project->Clean撞一下大运。 也可能你前面不是用mvn eclipse:eclipse生成Eclipse项目文件，而是用了m2Elipse插件导入或者是干脆是用IDEA/NetBeans，注意将src/test/functional 加到项目的build path里。
 
 ## Real server and database
    用package.bat生成war部署到服务器即可， 已在Tomcat7与JBoss7中测试通过。  
