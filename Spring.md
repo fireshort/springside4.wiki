@@ -63,6 +63,6 @@ Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合
 * Aspectj要么用1.6.9版本，，要么用1.7.0版，在springside里用1.6.12好像有无厘头问题......
 
 ##5.参考资料
-新版的Spring的书好少，比较好的只有\<Pro Spring 3\>.
+新版的Spring的书好少，比较好的只有\<Pro Spring 3\>, \<Spring in Action 3rd Edition\>
 
 [返回参考手册](Reference)
