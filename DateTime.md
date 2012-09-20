@@ -19,6 +19,7 @@ userType中还有其他类型，比如专门对应java.sql.Date与java.sql.Time�
 
   演示格式可以直接用pattern(如yyyy-MM-dd)设定，也可以设置style和locale，在Showcase的JodaDemo中都有演示。quickstart中用了style风格
 ```jsp
+<%@ taglib prefix="joda" uri="http://www.joda.org/joda/time/tags" %>
 <joda:format value="${user.registerDate}" style="LL" locale="zh"/>
 ```
 
@@ -40,6 +41,10 @@ MySQL的TimeStamp有个毛病，一旦设置不对，就会帮你时时把值更
 ISSUED_TIME TIMESTAMP DEFAULT 0,
 ```
 
-
+## 4. date in JSP
+```
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<fmt:formatDate value="${user.registerDate}" pattern="yyyy年MM月dd日  HH时mm分ss秒" />
+```
 
 [返回参考手册](Reference)
