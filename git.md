@@ -10,6 +10,10 @@
 git tag -d V4.0.0.RC5
 git push origin :refs/tags/V4.0.0.RC5
 ```
+
+## Tips
+如果想提交空目录到仓库，可以放一个.gitkeep文件在里头。
+
 ## 资料
 * Book: \<Version Control with Git, 2nd Edition\> 2012
 
