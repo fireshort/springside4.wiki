@@ -21,7 +21,7 @@ SpyMemcachedClient的初始设置，直接使用net.spy.memcached.spring.Memcach
 ##JVM中的嵌入式Memcached模拟器
 有些单元测试或不需要安装的集成测试，可能需要一个JVM内的嵌入式Memcached服务器，[JMemcached](http://code.google.com/p/jmemcache-daemon/)是不错的选择。
 
-SpringSide的extension模块里，基于它封装了一个MemcachedSimulator。
+SpringSide的test模块里，基于它封装了一个MemcachedSimulator。
 
 在Showcase中，就使用了它，见applicationContext-memcached.xml。
 
