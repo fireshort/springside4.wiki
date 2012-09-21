@@ -25,6 +25,7 @@ vs
 
 然后，主要就是Jetty自己的特殊规则了，见[Jetty](Jetty)章节.
 
+<a name="jsptaglib"/>
 **1.4 JSP2.1新版的TagLib好像容易写了很多.**
 
 只要写一些JSP片段之类的东西，不像以前写Java版的一个Taglib要学一天还不一定学会某些高深的用法。
