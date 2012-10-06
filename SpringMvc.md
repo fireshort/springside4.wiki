@@ -117,7 +117,7 @@
    网上说什么扩展JsonView什么的太复杂了，自己拿Jackson生成一个JsonP的字符串返回就好了。 更多JSONP信息见[Ajax](Ajax)章节.
 
 ### 6.Spring MVC与Hibernate Validator的结合
-  见[Validation](Validation)章节，一般情况下使用JQuery Validation Plugin的客户端认证。为了防止恶意用户的攻击，可以再加上Spring MVC与Hibernate Validator的服务端认证。因为是用来防恶意攻击的，因此直接抛出异常，而不会返回输入页面且输出出错信息。
+  见[Validation](Validation)章节，一般情况下使用JQuery Validation Plugin的客户端认证。为了防止恶意用户的攻击，可以再加上Spring MVC与Hibernate Validator的服务端认证。因为是用来防恶意攻击的，因此直接抛出异常，而不会返回输入页面且输出出错信息(如果Controller方法中有BindingResult的参数，就交由方法内部去处理，否则直接往外抛异常)。
 
 1. 在spring-mvc.xml中，加入hibernate validator的定义
 1. 在User.java的相关属性加入@NotBlank定义
