@@ -1,9 +1,15 @@
-##资料
+##提示信息
 * 4.0主要改动见[What's New in 4.0](Change4)。
 * 未来功能见[RoadMap](RoadMap)。
 
-##4.0.0.RC5&RC6 静待发布版-- 2012.09.10
+##4.0.0.GA版 -- 2012.10.06
+经过经过漫长的7个月和6个RC版本后, 4.0版终于杀青了。主要改动只有两个
 
+* 支持在管理页面中的动态组合查询条件
+* 支持以Quickstart为模板生成项目
+* 3PP update : slf4j 1.6.6->1.7.1, Spring Data JPA 1.1.0-> 1.2.0 RC1, Jquery-Validate 1.9.0->1.10.0
+
+##4.0.0.RC5&RC6 静待发布版-- 2012.09.10
 4.0.0.RC5版，一周前发布的RC4版略显匆忙，此版本进行了大量的细致皱纹修复，另外完成了长期欠账之一的"分页与排序“。
 再三天过后，又再匆匆发布SP1版....发布的满足感还不足1天，又SP2，直到稳定的RC6.
 
@@ -31,8 +37,7 @@
 * 使用[GreenMail](Email)作为Mock Smtp Server。
 * [Hibernate](Hibernate)自动根据jdbc medadata得出Hibernate Dialect，不再需要手工配置Dialect。 2nd缓存不再必须，演示移入showcase。
 * 3PP update: 
-Spring 3.1.1->3.1.2, Spring Data JPA 1.0.3->1.1.0, Hibernate 4.1.2->4.1.6, Hibernate Validator 4.2->4.3, Shiro 1.2.0->1.2.1, Quartz 2.1.4->2.1.5, Ehcache 2.5.2->2.6.0, Jolokia 1.0.3->1.0.6, Jackson 2.0.1->2.0.5, Slf4j 1.6.4->1.6.6, Log4j 1.2.16->1.2.17, Guava 11.0.2->13.0, Aspectj 1.6.9->1.7.0, Commons-IO 2.3->2.4,
-Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0, Jetty 7.6.3->7.6.5, H2 1.3.166->1.3.168
+Spring Data JPA 1.0.3->1.1.0, Hibernate Validator 4.2->4.3, Ehcache 2.5.2->2.6.0, Guava 11.0.2->13.0, Aspectj 1.6.9->1.7.0, Commons-IO 2.3->2.4, Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0
 
 ###Task
 * mini-web与mini-service项目合并为更简单的QuickStart-TodoList项目，SOAP，Mybatis，Shiro的权限控制演示移到showcase项目
@@ -57,7 +62,6 @@ Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0, Jetty 7.6.3->7.6.5, H2 1.3
 * log4j增加[动态控制的页面](log)。
 * [Jackson](Jackson)从1.9升级到2.0，并补充更多特性Demo。
 * [H2](H2Database)改为嵌入式持久化模式。
-* 3PP升级： Hibernate 4.1.1.Final->4.12, CXF 2.5.2 -> 2.6.0, Mybatis 3.1.0->3.1.1, Quatz 2.1.3->2.1.4， Ehcache 2.5.1->2.5.2, Commons-io 2.1->2.3, Poi 3.7->3.8, Selenium 2.20->2.21, PoweMock 1.4.11->1.4.12, H2 1.3.164->1.3.166
  
 ##4.0.0.RC2 -- 2012.03.25
 
@@ -102,8 +106,7 @@ Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0, Jetty 7.6.3->7.6.5, H2 1.3
 * Form对齐从Table改为Label+CSS
 * 删除已过期演示: CXF的ws-security和ws附件协议,Flash Chart, 驗證碼, JMX客户端
 * 依赖包版本的升级:
-Maven 3.0, Hibernate 3.6.9, Jetty 7.6.1, Spring 3.0.4->3.1.1, CXF 2.2.10->2.5.2, Jersey 1.3->1.11, Activemq 5.4.0->5.5.1, Jquery 1.4->1.7.1, Ehcache 1.6—>2.5.1, Guava r06->11, Commons-lang 2.5->3.1, HttpClient 4.0.1->4.2.0 Beta1, Dozer 5.2.1->5.3.2, Commons-io 1.4->2.1, Commons pool 1.5.5->1.6, Commons Codec 1.4->1.6, Slf4j 1.6.2->1.6.4
-Junit 4.8.1->4.10, Perf4j 0.9.13->0.9.14, Jmemcached 0.8->1.0, yuicompressor 2.4.2->2.4.7, H2 1.2.142->1.3.164
+Maven 3.0, Hibernate 3.6.9, Jetty 7.6.1, Spring 3.0.4->3.1.1, CXF 2.2.10->2.5.2, Jersey 1.3->1.11, Activemq 5.4.0->5.5.1, Jquery 1.4->1.7.1, Ehcache 1.6—>2.5.1, Guava r06->11, Commons-lang 2.5->3.1, HttpClient 4.0.1->4.2.0 Beta1, Dozer 5.2.1->5.3.2, Commons-io 1.4->2.1, Commons Codec 1.4->1.6, Junit 4.8.1->4.10, Jmemcached 0.8->1.0, H2 1.2.142->1.3.164
  	   
 ### Task
  * 使用Maven FailSafe插件分开单元测试和集成测试(在后续版本中已放弃)
