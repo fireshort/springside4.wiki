@@ -3,10 +3,10 @@
 * 未来功能见[RoadMap](RoadMap)。
 
 ##4.0.0.GA版 -- 2012.10.06
-经过经过漫长的7个月和6个RC版本后, 4.0版终于杀青了。主要改动只有两个：
+经过经过漫长的7个月和6个RC版本后, 4.0版终于杀青了。 大的改动只有两个：
 
 * 支持在管理页面中的动态组合查询条件
-* 支持以Quickstart为模板生成项目
+* 支持[以Quickstart示例为模板生成新项目](QuickStart#wiki-GenerateProject)
 * 3PP update : slf4j 1.6.6->1.7.1, Spring Data JPA 1.1.0-> 1.2.0 RC1, Jquery-Validate 1.9.0->1.10.0
 
 ##4.0.0.RC5&RC6 静待发布版-- 2012.09.10
