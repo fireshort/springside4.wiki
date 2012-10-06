@@ -11,7 +11,7 @@
 
 * Modules  -- SpringSide封装的代码: Parenth是公共的pom.xml文件, Core是一些使用率最高的核心代码, Extension是不一定会用上的扩展如Memcached Client, Test 则是测试用的封装.
 * Examples -- QuickStart 与 Showcase 一小一大两个示例项目.
-* Support  -- 其他杂项内容, 如H2的Console启动命令, Maven的常用命令, Sonar的规则等等.
+* Support  -- 其他杂项内容, 如H2的Console启动命令, Maven的常用命令, 生成新项目的模板，Sonar的规则等等.
 
 ## Run examples
 有个醒目的quick-start.bat可以全自动运行，但都是标准的maven命令，自己敲一下键盘也可以:
@@ -48,8 +48,20 @@
    用package.bat生成war部署到服务器即可， 已在Tomcat7与JBoss7中测试通过。  
    如果希望使用Oracle或者Mysql作为生产环境数据库，详见[DataBase](DataBase)章节。
 
+<a name="GenerateProject"/>
 ## Create new project base on SpringSide
-因为Maven的Archetype要到正式版才会提供，暂时需要大家自己Copy&Paste Quickstart的项目，再手工改八改八。
+使用Maven的Archetype插件，可以基于Quickstart项目，创建自己的项目。    
+确保support/maven-archetype中的内容已被install后，即可以双击根目录中的generate-project.bat，然后交互输入如下信息：
+1. 选择springside quickstart模板
+1. groundId, 如com.mycompany
+1. artifactId, 如myproject
+1. version, 如1.0.0-SNAPSHOT
+1. package，如com.mycompany.myproject
+
+最后再输入Quickstart模板两个特有的属性
+1. projectName，用于在页面上显示的title，如MyProject
+1. tablePrefix，用于在数据库表中加上前缀，如my_
+
 
 ## And then?
 然后，可以先看一下[设计与选型文档](Design), 然后参考[CRUD页面教程](Tutorial)开始编写自己的管理界面。
