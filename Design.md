@@ -1,9 +1,9 @@
 ## 1. Web
 **MVC Framwork**： SpringMVC3.0 Restful的风格终于回归了MVC框架的简单本质，对比之下Struts2概念太复杂更新又太懒了。
 
-**Template**：JSP2.0且尽量使用JSP EL而不是taglib，一向是SpringSide的推荐，Freemarker们始终有点小众, 而Thymeleaf与美工配合度非常高，可惜也是太少用户了。
+**Template**：JSP2.0且尽量使用JSP EL而不是taglib，万一要写taglib也用纯JSP来编写，一向是SpringSide的推荐，Freemarker们始终有点小众, 而Thymeleaf与美工配合度非常高，可惜也是太少用户了。
 
-**Layout Decoration**： Tiles的配置都太复杂了，[SiteMesh2](https://github.com/sitemesh/sitemesh2)好些。
+**Layout Decoration**： Tiles的配置都太复杂了，[SiteMesh2](https://github.com/sitemesh/sitemesh2)好些，Sitemesh3也烂尾了。
 
 **Javascript Library**： 随大流用了[JQuery](http://www.jquery.com)。其实Dojo的面向对象语法更优美，但用户数和插件社区差了点。
 
@@ -16,15 +16,17 @@
 ## 2. WebService
 **SOAP WebService**： JAX-WS2.0的注解 + [Apache CXF](http://cxf.apache.org/) 无疑是最成熟的，一说起Axis1/2我都要打冷颤。
 
-**Restful Service**： JAX-RS 1.0 + Jersey，够标准。但直接使用Spring MVC能使架构更简单。 如果追求极致的性能标，直接写Servlet也没啥。 
+**Restful Service**： JAX-RS 1.0 + Jersey/CXF，够标准。但直接使用Spring MVC能使架构更简单。 如果追求极致的性能标，直接写Servlet也没啥。 
 
-在Restful Client方面，暂时还没有JAX-RS标准，直接使用Spring的RestTemplate也是为了减少技术的引入。
+在Restful Client方面，暂时还没有JAX-RS标准，Jersey的client不错， 而直接使用Spring的RestTemplate也是为了减少第三方包的引入。
 
 为了隔绝变化影响，隐藏细节，对外暴露的DTO和应用内部的领域对象是不同的类型，用[Dozer](http://dozer.sourceforge.net/)进行复制。
 
 请求参数的校验，JSR303 Bean Validator的实现[Hibernate Validator](http://www.hibernate.org/subprojects/validator.html)没太多的竞争对手。
 
 ## 3. Database
+**数据库设计基本原则**: 见[DataBase的相关章节](DataBase#wiki-SchemaDesign)
+
 **ORM Framework**： 快速开发的应用里，领域对象肯定是用JPA标注的。至于API用Hibernate还是JPA，因为那个极简便的，DAO只要写接口就好了的[Spring-Data-JPA](http://www.springsource.org/spring-data/jpa)，所以选了JPA。 当然，JPA的实现还是用[Hibernate](http://www.hibernate.org)。
 
 追求高性能的应用，如各种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
