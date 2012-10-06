@@ -16,16 +16,15 @@ Maven已经进入成熟期，没什么大的变化了。风头会慢慢被Gradle
 
    后来Maven在原来的surefire插件继续负责在test阶段测试*Test.java的单元测试用例， 新增了failsafe插件负责在integration-test阶段(package阶段之后)执行*IT.java的集成测试。
 
-   但SpringSide在SpringSide4.0 RC2不再使用这个插件，首先因为springside是使用嵌入式Jetty，Out-Of-Container的执行功能测试用例的，所以在集成测试阶段之前的Package阶段打war包是白做的。其次继续把*IT.java用例继续放在test/java里，使得在Eclipse没有办法单独执行所有的单元测试。
+   但SpringSide在SpringSide4.0 RC2不再使用这个插件，首先因为springside是使用嵌入式Jetty，Out-Of-Container的执行功能测试用例的，所以在集成测试阶段之前的Package阶段打war包是白做的。其次继续把*IT.java用例继续放在test/java里，使得在Eclipse没有办法单独执行所有的单元测试。(因为Eclipse没有办法执行某个子目录及其子子目录下的所有用例)
 
-   所以SpringSide的综合解决办法是，用build-helper-maven-plugin插件新开一个Functional Test Source 目录test/functional，将所有功能测试用例放到这里，然后文件名采用*FT.java后缀，然后建不同的Profile，执行*Test.java 或*FT.java.
+   所以SpringSide的综合解决办法是，用codehaus的build-helper-maven-plugin插件新开一个Functional Test Source 目录test/functional，将所有功能测试用例放到这里，然后文件名采用*FT.java后缀，然后建不同的Profile，执行*Test.java 或*FT.java.
 
-  在两个Examples项目的pom.xml中都有完整的示例，采用codehaus那个build-helper-maven-plugin新开目录的原因，是它可以让eclipse:eclipse生成的项目文件里，也包含新开的源码目录。
+  在两个Examples项目的pom.xml中都有完整的示例，采用build-helper-maven-plugin新开目录的原因，是它可以让eclipse:eclipse生成的项目文件里，也包含新开的functional源码目录。
 
 ###3.2 Skip Test###
 
 mvn install -Dmaven.test.skip=true 最狠的，连测试用例的编译都省掉了。
-
   
 ###3.3 分组执行###
 
@@ -91,9 +90,9 @@ TestCase中的testSlow()将不会被执行。
    另外，exec:java来运行Java命令也不错。
 
 ##5. Enforcer插件
-   maven的魅力与麻烦之一就是依赖和依赖的依赖，有时候一不小心就会因为隐性依赖一些不想依赖的库，比如common-loggings， 比如旧版的spring，比如aspectj已经搬了路径， enforcer插件可以提醒你这些隐性依赖，在quickstart的pom.xml里做了定义。
+   maven的魅力与麻烦之一就是依赖和依赖的依赖，有时候一不小心就会因为隐性依赖一些不想依赖的库，比如common-loggings， 比如2.x版或3.0.x版的spring，比如aspectj的groupId已经改了， enforcer插件可以提醒你这些隐性依赖，在quickstart的pom.xml里做了定义。
 
-   另外，未免意外惊喜不断，quickstart里还用enforcer插件硬性规定了JDK6的版本和Maven 3.0.4的小版本。
+   另外，未免意外惊喜不断，quickstart里还用enforcer插件硬性规定了JDK6的版本和Maven 3.0.3的小版本。
 
 ##6. Maven与Eclipse
    SpringSide喜欢用mvn eclipse:eclipse -Declipse.workspace=C:\Users\myname\workspace， 这里用参数指明了eclipse的workspace，这样子如果发现依赖包也在workspace里就会进行项目依赖而不是jar包依赖。
@@ -112,5 +111,33 @@ TestCase中的testSlow()将不会被执行。
 ```
     
    另外sonatype还提供了m2eclipse插件，但不想太依赖插件，而且这插件也不是总是灵光。所以只是用这个插件来看pom.xml文件中的依赖关系。
+
+##7. Archetype插件生成项目
+Maven的archetype插件生成项目挺有用的。
+
+###7.1 首先从一个已有项目生成一个archetype
+
+```
+mvn archetype:create-from-project -Darchetype.properties=./archetype.properties -Darchetype.filteredExtentions=java,xml,jsp,properties,sql
+```
+这里首先定义了一个archetype.properties文件在命令行被执行的目录，里面的内容是
+```
+package=org.springside.examples.quickstart
+projectName=QuickStart
+tablePrefix=ss_
+```
+第一句明确教会了插件package名是什么，生成项目的时候main/java里就自然将package目录去掉。
+第二，三句是QucikStart里用到的，想在新项目中替换掉的内容。
+
+filteredExtentions，因为maven默认不会扫描sql文件，而这里是希望修改tablePrefix的
+
+生成出来的是个毛坯房，需要一些修改，比如test/functional并不智能，需要手工将package目录去掉，然后修改archetype-metadata.xml在test/functional加上packaged="true", 比如QuickStart.java中的Class名也被替换掉了，比如archetype-metadata.xml中的default值要去掉等等，需要手工耐心测试。
+
+###7.2 然后从Archetype创建新项目
+这个参考[Quickstart中的描述](QuickStart#wiki-GenerateProject), 只从本地仓库中找archetype就不会太多，否则中央仓库里两百多个archetype看花眼。
+
+```
+ mvn archetype:generate -DarchetypeCatalog=local
+```
 
 [返回参考手册](Reference)
