@@ -1,3 +1,5 @@
+1. 清理Issues
+1. 更新Wiki
 1. 更新Archetype
 1. 更新版本号
 1. Git中打Tag
