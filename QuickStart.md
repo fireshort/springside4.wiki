@@ -1,5 +1,5 @@
 ## Preparation
-那种一点都不环保的100多M的傻瓜安装包不会再有了。你首先需要的是下载依赖包时的一点点耐心.
+那种一点都不环保的100多M的傻瓜安装包不会再有了。你首先需要的是下载依赖包时的一点点耐心。
 
 1. Install JDK 6.0+ and set the JAVA_HOME.
 1. Install Maven 3.0.3+ and set the PATH. (如果机器不能直接上网, 请参照[Maven](Maven)章节设置代理或私服)
@@ -51,17 +51,20 @@
 <a name="GenerateProject"/>
 ## Create new project base on SpringSide
 使用Maven的Archetype插件，可以基于Quickstart项目，创建自己的项目。    
-确保support/maven-archetype中的内容已被install后，即可以双击根目录中的generate-project.bat，然后交互输入如下信息：
+确保support/maven-archetype中的内容已被install后，双击根目录中的generate-project.bat，交互输入如下信息：
+
 1. 选择springside quickstart模板
 1. groundId, 如com.mycompany
 1. artifactId, 如myproject
 1. version, 如1.0.0-SNAPSHOT
 1. package，如com.mycompany.myproject
 
-最后再输入Quickstart模板两个特有的属性
+最后再输入Quickstart模板两个特有的属性:
+
 1. projectName，用于在页面上显示的title，如MyProject
 1. tablePrefix，用于在数据库表中加上前缀，如my_
 
+新项目就会生成在./genterated-projects里
 
 ## And then?
 然后，可以先看一下[设计与选型文档](Design), 然后参考[CRUD页面教程](Tutorial)开始编写自己的管理界面。
