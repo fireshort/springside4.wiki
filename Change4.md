@@ -1,8 +1,8 @@
 #What's new in 4.0
 
 *  DAO框架转用[Spring Data JPA](SpringDataJPA) + [Hibernate 4.x](JPA)，同時增加[MyBatis](MyBatis)的演示。
-*  MVC框架转用[Spring MVC 3](SpringMVC)，同时演示[SiteMesh 2.x](SiteMesh),及JSP2.0的[直接用JSP编写的taglib](JSP#wiki-jsptaglib)。
-*  Restful框架转用[Spring MVC + Spring RestTemplate](SpringRestful), 同时简单演示CXF实现的[Jax-Rs规范](SpringRestful#wiki-jaxrs)。
+*  MVC框架转用[Spring MVC 3](SpringMVC)，同时演示[SiteMesh 2.x](SiteMesh)，及JSP2.0的[直接用JSP编写的taglib](JSP#wiki-jsptaglib)。
+*  Restful框架转用[Spring MVC + Spring RestTemplate](SpringRestful)， 同时简单演示CXF实现的[Jax-Rs规范](SpringRestful#wiki-jaxrs)。
 *  CSS框架转用[Twitter Bootstrap2](Twitterbootstrap)。
 *  安全框架转用[Apache Shiro](Shiro), 同时加强[安全与加密方面](Crypto)的演示。
 *  演示[Hibernate Validator](HibernateValidator)验证WebService， 同时加强[JQuery Validation Plugin](JQueryValidationPlugin)的演示。
