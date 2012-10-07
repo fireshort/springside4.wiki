@@ -68,7 +68,7 @@ taskDao.findAll(specification, pageRequest);
 
 1. 所有查询输入框的name有一个统一的前缀，如search_，而且将需要逻辑运算的关键字如EQ(equals), LE(less)也编码在name里，比如对title属性的模糊查询是”search_LIKE_title“，目前支持的关键字见SearchFilter.java
 2. 使用Servlets里那个copy自Spring WebUtils的getParametersStartingWith()，将所有查询框中非空的Parameter都拿出来。
-3. 将POST过来的Parameter变为自定义的SearchFilter， 含Name,Value与运算符三元素。
+3. 将Parameter变为自定义的SearchFilter列表， 含Name,Value与运算符三元素。
 4. 使用SpringSide-Core中的DynamicSpecifications，自动根据SearchFilter生成Predicate。
 
 DynamicSpecifications这段是精华，按约定的自动反射使得整个动态组合查询条件的代码量很少。如果你不想按照SpringSide的做法，也可以参考
