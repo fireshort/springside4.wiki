@@ -64,15 +64,16 @@ public interface TaskDao extends PagingAndSortingRepository<Task, Long>, JpaSpec
 taskDao.findAll(specification, pageRequest);
 ```
 
-在Quickstart中沿用了SpringSide3.0以来的风格，通过在输入框中的约定名称，自动生成Predicate：
+在Quickstart中沿用了SpringSide3.0以来的风格，通过在输入框中的约定名称，生成Predicate：
 
-1. 所有查询输入框的name有一个统一的前缀，如search_，而且将需要逻辑运算的关键字如EQ(equals),LE(less)也编码在name里，如”search_LIKE_title“，目前支持的关键字见SearchFilter.java
-2. 使用Servlets里那个copy自Spring WebUtils的getParametersStartingWith()，将所有查询框中非空的都拿出来。
-3. 将POST过来的参数变为自定义的SearchFilter
+1. 所有查询输入框的name有一个统一的前缀，如search_，而且将需要逻辑运算的关键字如EQ(equals), LE(less)也编码在name里，比如对title属性的模糊查询是”search_LIKE_title“，目前支持的关键字见SearchFilter.java
+2. 使用Servlets里那个copy自Spring WebUtils的getParametersStartingWith()，将所有查询框中非空的Parameter都拿出来。
+3. 将POST过来的Parameter变为自定义的SearchFilter， 含Name,Value与运算符三元素。
 4. 使用SpringSide-Core中的DynamicSpecifications，自动根据SearchFilter生成Predicate。
 
 DynamicSpecifications这段是精华，按约定的自动反射使得整个动态组合查询条件的代码量很少。如果你不想按照SpringSide的做法，也可以参考
 DynamicSpecifications，自己在代码中构建Predicate，关键是不要随便抄网上的代码，特别是那些所谓类型安全的，还要每个Entity另外加一个POJO来定义所谓Meta-Data的.
+
 ##资料
 * [官方文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)
 * [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) IBM DW上很好的中文版教程.
