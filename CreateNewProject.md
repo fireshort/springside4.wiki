@@ -15,9 +15,8 @@
 1. version, 如1.0.0-SNAPSHOT
 1. package，如com.mycompany.myproject， 注意此处最好是groupId+artifactId的组合，而不是默认的groupId.
 
-最后再输入Quickstart模板两个特有的属性:
+最后再输入Quickstart模板的一个特有的属性:
 
-1. projectName，用于在页面上显示的title，如MyProject
 1. tablePrefix，用于在数据库表中加上前缀，如my_
 
 新项目就会生成在./genterated-projects里
@@ -28,18 +27,16 @@ Maven的archetype插件生成项目挺有用的。
 ## 从一个已有项目生成一个archetype
 
 ```
-mvn archetype:create-from-project -Darchetype.properties=./archetype.properties -Darchetype.filteredExtentions=java,xml,jsp,properties,sql
+mvn clean archetype:create-from-project -Darchetype.properties=./archetype.properties -Darchetype.filteredExtentions=java,xml,jsp,properties,sql
 ```
 这里首先定义了一个archetype.properties文件在命令行被执行的目录，里面的内容是
 ```
-package=org.springside.examples.quickstart
-projectName=QuickStart
 tablePrefix=ss_
 ```
-第一句明确教会了插件package名是什么，生成项目的时候main/java里就自然将package目录去掉。
-第二，三句是QucikStart里用到的，想在新项目中替换掉的内容。
 
-filteredExtentions，因为maven默认不会扫描sql文件，而这里是希望修改tablePrefix的
+tablePrefix是QucikStart项目里用到的，想在新项目中替换掉的内容。
+
+-DfilteredExtentions，因为maven默认不会扫描sql文件，而这里是希望修改tablePrefix的.
 
 生成出来的是个毛坯房，需要一些修改，比如test/functional并不智能，需要手工将package目录去掉，然后修改archetype-metadata.xml在test/functional加上packaged="true", 比如QuickStartServer.java中的Class名也被替换掉了，比如archetype-metadata.xml中的default值要去掉等等，需要手工耐心测试。
 
