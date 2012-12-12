@@ -115,4 +115,10 @@ TestCase中的testSlow()将不会被执行。
 ##7. Archetype插件生成项目
 详见[基于SpringSide创建项目](CreateNewProject)
 
+##8. 插件更新通知
+看邮件列表： http://mail-archives.apache.org/mod_mbox/maven-announce/
+
+## 资料
+* 中文书：[《Maven实战》](http://www.amazon.cn/Maven%E5%AE%9E%E6%88%98-%E8%AE%B8%E6%99%93%E6%96%8C/dp/B004CLZ7BA/) 许晓斌
+
 [返回参考手册](Reference)
