@@ -62,7 +62,8 @@ getTable(by, rowIndex, colIndex), 取得单元格中的text。
   既支持firefox,ie,chrome和htmlunit，也支持Remotedriver的定义。
 
 ##资料
-* [ChangeLog](selenium.googlecode.com/svn/trunk/java/CHANGELOG)
+* 电子书: \<Selenium 2 Testing Tools\> Selenium的文档很简单，而这本书不错。
+* [ChangeLog](http://selenium.googlecode.com/svn/trunk/java/CHANGELOG) Selenium的版本更新飞快，看清楚Changelog再决定是否升级。
 
 
 [返回参考手册](Reference)
