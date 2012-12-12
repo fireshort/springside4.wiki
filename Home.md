@@ -3,7 +3,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 ## 拉票
  2012年度最受欢迎开源软件评选，SpringSide在Top20榜单里垫底的样子，请举手之劳投一票： http://www.oschina.net/project/top_cn_2012    
- 顺手，再拉个粉丝，[江南白衣的微博](http://www.weibo.com/calvin1978)
+ 顺手，再拉个粉丝 -- [江南白衣的微博](http://www.weibo.com/calvin1978)
 
 ## Download
  [4.0.0 GA版](https://github.com/downloads/springside/springside4/springside-4.0.0.GA.zip) 经过漫长的7个月和6个RC版本后, 4.0版终于杀青了, see the [ChangeLog](https://github.com/springside/springside4/wiki/ChangeLog). 
