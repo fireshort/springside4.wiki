@@ -1,4 +1,4 @@
-[Spring Data JPA](http://www.springsource.org/spring-data/jpa)在JPA上又做了一层封装，只要编写接口就够了，不用写一行实现代码，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦都由它包了：
+[Spring Data JPA](http://www.springsource.org/spring-data/jpa)在JPA上又做了一层封装，只要编写接口就够了，不用写一行实现代码，CRUD方法啦，分页啦，自动将findByLoginName()的方法定义翻译成适当的QL啦都由它包了，以前每个项目自己写的BaseDao可以取消了。
 
 ```java
 	public interface UserDao extends PagingAndSortingRepository<User, Long> {
@@ -76,5 +76,6 @@ DynamicSpecifications，自己在代码中构建Predicate，关键是不要随�
 
 ##资料
 * [官方文档](http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/)
-* [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) IBM DW上很好的中文版教程.
+* 电子书： \<Spring.Data\>，Packt Nov. 2012， 比文档要详细一点。
+* [使用 Spring Data JPA 简化 JPA 开发](http://www.ibm.com/developerworks/cn/opensource/os-cn-spring-jpa/index.html) ，IBM DW上很好的中文版教程。
 
