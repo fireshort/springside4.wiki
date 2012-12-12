@@ -2,7 +2,9 @@
   Memcached的设计，一般人看完会有洗脑的感觉，原来可以用这么简单的设计做到这么高效的事情。原作者进入Google撒手不管一段时间后，社区已渐渐接过了维护到工作，现在又开始不断更新了。
 
 ##SpyMemcached
-  SpyMemcached是Memcahced client中较靠谱的一个，作者最近加入了CouchDB，Membase的公司，很多精力都在用Memcached协议访问这两者上了。另外XMemcached是另一个可选的国产的Client。
+  [SpyMemcached](http://code.google.com/p/spymemcached/)是Memcahced client中较靠谱的一个，作者最近加入了CouchDB，Membase的公司，很多精力都在用Memcached协议访问这两者上了。另外XMemcached是另一个可选的国产的Client。 
+
+  Spy的jar包只在它的[Maven私服](http://code.google.com/p/spymemcached/wiki/Maven)里有最新版本，Maven中央库没有，google code上的下载也不够新。
 
   SpringSide的extension模块里封装了一个SpyMemcachedClient：
 
