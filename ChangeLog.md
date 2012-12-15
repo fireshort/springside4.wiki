@@ -1,6 +1,6 @@
 ## 概览
 * 4.0主要改动见[What's New in 4.0](Change4)。
-* 未来功能见[RoadMap](RoadMap)。
+* 未来版本功能见[RoadMap](RoadMap)。
 
 ##4.1.0.GA -- 开发中
 功能与完成状态见[issues系统中的4.1.0 Milestone](https://github.com/springside/springside4/issues?milestone=8&page=1) 
