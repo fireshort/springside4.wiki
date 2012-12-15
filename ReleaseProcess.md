@@ -1,6 +1,5 @@
 1. 清理Issues,运行测试
 1. 更新版本号,去除Snapshot
-1. 更新ChangeLog
 1. 更新Archetype
 1. Git中打Tag
 1. 下载Tag zip， 改名后Upload到Download
