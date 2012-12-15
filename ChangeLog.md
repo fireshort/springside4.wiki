@@ -6,11 +6,13 @@
 功能与完成状态见[issues系统中的4.1.0 Milestone](https://github.com/springside/springside4/issues?milestone=8&page=1) 
 
 ##4.0.1.GA版 -- 2012.12.15
-4.0.1.GA的Encore返场，一个BugFix版本，然后4.1.0就开始上路了。
+4.0版的Encore返场，一个纯BugFix版本，然后4.1版就开始继续上路了。
 
 * 生成新项目的Archetype bug修正
-* 动态查询Bug修正
-* 3PP更新
+* JPA动态查询的Bug修正
+* 一些3PP更新
+
+PS. 大家希望4.1版有什么新演示，请在issues系统中留言。
 
 ##4.0.0.GA版 -- 2012.10.06
 经过经过漫长的7个月和6个RC版本后, 4.0版终于杀青了。 大的改动只有两个：
