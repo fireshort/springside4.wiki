@@ -6,7 +6,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
  顺手，再帮[江南白衣的微博](http://www.weibo.com/calvin1978)拉个粉丝。
 
 ## Download
- [4.0.0 GA版](https://github.com/downloads/springside/springside4/springside-4.0.0.GA.zip) 经过漫长的7个月和6个RC版本后, 4.0版终于杀青了, see the [ChangeLog](https://github.com/springside/springside4/wiki/ChangeLog). 
+ [4.0.1 GA版](http://springside.googlecode.com/files/springside4-4.0.1.GA.zip) 4.0.0版的Encore返场, 一个纯BugFix版本, see the [ChangeLog](https://github.com/springside/springside4/wiki/ChangeLog). 
 
 ## Document
 * [Quick Start](https://github.com/springside/springside4/wiki/QuickStart) -- 快速开始指南
