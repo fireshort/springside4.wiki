@@ -38,5 +38,5 @@ tablePrefix是QucikStart项目里用到的，想在新项目中替换掉的内�
 
 -DfilteredExtentions，因为maven默认不会扫描sql文件，而这里是希望修改tablePrefix的.
 
-生成出来的是个毛坯房，需要一些修改，比如test/functional并不智能，需要手工将package目录去掉，然后修改archetype-metadata.xml在test/functional加上packaged="true", 比如QuickStartServer.java中的Class名也被替换掉了，比如archetype-metadata.xml中的default值要去掉等等，需要手工耐心测试。
+生成出来的是个毛坯房，需要一些修改，比如test/functional并不智能，需要手工将package目录去掉，然后修改archetype-metadata.xml在test/functional加上packaged="true", 比如archetype-metadata.xml中的default值要去掉等等，需要手工耐心测试。
 
