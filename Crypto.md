@@ -1,6 +1,6 @@
 ##Overview
 因为Java的Crypto API始终有点难用，SpringSide在core module中的org.springside.modules.security.utils中提供了封装。  
-API的出入参数都是byt[]数组，需要配合Encodes来转换成Hex或Base64存储。
+API的出入参数都是byte[]数组，需要配合Encodes来转换成Hex或Base64存储。
 
 ##Digests消息摘要
 去年一轮的密码被盗风波后，使用salt并迭代N次的sha-1式密码存储已经是标配了。  
