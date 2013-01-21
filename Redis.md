@@ -2,7 +2,7 @@
 * [<The Little Redis Book>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的简短入门书，可以先于一切文档先看，免费版，会时常更新。
 * <Redis Cookbook> (O'Reilly Media, 2011)
 * <Redis in Action> MEAP版，只有放出来的第一章。
-*[作者的微博] (http://antirez.com/)
+* [作者的微博] (http://antirez.com/)
 
 ## 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
@@ -12,7 +12,7 @@
 * RDB文件，整个内存的压缩Snapshot，可以配置持久化的触发条件。 在重启时，能快速载入。但非正常关机时会丢失更多未写入的数据。RDB在写入过程中，会先写到临时文件再Rename，所以外部程序对RDB文件的备份和拷贝是十分安全的。
 * AOF文件，一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果使用了AOF，重启时只会从AOF载入数据。如果AOF文件过大时，会另外有一条线程来将文件重写，只保留最后的值。
 * 是否应该只使用AOF文件？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug。
-* 复制。可以在conf文件，命令行参数以及SLAVEOF的形式设置Slave，一旦执行Slave，会先删除slave的全部原始数据，执行一次全同步，然后再增量同步。测试表明同步的延时非常小。
+* Master-Slave复制。可以在conf文件配置，命令行参数制定以及执行SLAVEOF指令的形式设置Slave，一旦执行SlaveOF，会先删除slave的全部数据，执行一次全同步，然后再增量同步。测试表明同步的延时非常小。
 
 
 
