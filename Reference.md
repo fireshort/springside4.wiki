@@ -11,6 +11,7 @@
 
 * [Spring Data JPA](SpringDataJPA), [JPA/Hibernate](JPA), [MyBatis](MyBatis)
 * [DataBase](DataBase), [DataSource](DataSource), [Transaction](Transaction)
+* [Redis](Redis)
 * [Guava Cache/Ehcache/Memcached](Caching)
 
 ##Service
