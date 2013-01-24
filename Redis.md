@@ -8,7 +8,8 @@
 
 ## 性能/容量
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
-* 如果设置了最大内存，当最大内存到达时，按照Policy进行处理，默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不按expired time的配置)。如果沒有數據設置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有policy几种算法，比如volatile-ttl 按最接近expire time的，allkeys-lru 对所有key都按LRU。
+* 一定要设置最大内存，否则会使用Swap，写RDB时的速度慢得你想死。
+* 当最大内存到达时，按照Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按expired time的配置)。如果沒有數據設置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有policy几种算法，比如volatile-ttl 按最接近expire time的，allkeys-lru 对所有key都按LRU。
 * 原来的VM(将Value放到磁盘，Key仍然放在内存)已经不支持了。
 
 ## 持久化
