@@ -10,6 +10,8 @@
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
 * 如果要一次发送多条指令，PipeLining 模式能让性能更快，避免了网络往返的时间。
 * 更快的是Lua Script 模式，因为还可以包含逻辑，直接在里面又get又set的。
+* Slow (TODO)
+
 
 ## 容量
 * 一定要设置最大内存，否则会使用Swap，写RDB文件时的速度慢得你想死。
@@ -61,6 +63,10 @@
 
 ### Sorted Set
 
+## 其他特性
+* 事务， 事务是完全不隔离的，这边事务一天不提交，那边另一个事务还是能看到旧的值。
+* Pub/Sub， 有时间会研究下用来做Message Server. List可以用来做queue。不过有个问题是好像没有ack模式，如果消息拉回来又处理不完就会丢。
+* [如何处理Client](http://blog.nosqlfan.com/html/4153.html)
 
 ## Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
