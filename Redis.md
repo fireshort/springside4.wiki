@@ -6,10 +6,16 @@
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
-## 性能/容量
+## 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
-* 一定要设置最大内存，否则会使用Swap，写RDB时的速度慢得你想死。
+* 如果要一次发送多条指令，PipeLining 模式能让性能更快，避免了网络往返的时间。
+* 更快的是Lua Script 模式，因为还可以包含逻辑，直接在里面又get又set的。
+
+## 容量
+* 一定要设置最大内存，否则会使用Swap，写RDB文件时的速度慢得你想死。
 * 当最大内存到达时，按照Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按expired time的配置)。如果沒有數據設置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有policy几种算法，比如volatile-ttl 按最接近expire time的，allkeys-lru 对所有key都按LRU。
+* 虽然作者说如果key与value很小的时候，内存会有些消耗。但在我的用例里，15个字符的key，110字符的value，10M条记录的内存刚好2.5G，非常厚道。
+* 用make 32bit 可以编译出32位的版本，指针占用内存更小，但只支持4GB.
 * 原来的VM(将Value放到磁盘，Key仍然放在内存)已经不支持了。
 
 ## 持久化
@@ -18,7 +24,7 @@
 * 是否应该只使用AOF文件？即使同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 * 关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失任何数据。 如果是Ctrl+C，或者kill -9，就会丢失数据。
 * 在普通服务器上，退出时写一个1G的RDB文件大约16秒，启动时，载入一个2G的AOF文件大约20秒。
-* bgsave 可触发rdb存盘 和 bgrewriteaof可触发aof重写。
+* 指令bgsave 可触发rdb存盘 和 bgrewriteaof可触发aof重写。
 
 ## 复制
 * Master-Slave复制。可以在conf文件配置，命令行参数制定以及执行SLAVEOF指令的形式设置Slave。
@@ -34,5 +40,31 @@
 
 当sentiel重启时，如果它的配置文件里master的地址没变，那它仍然会去找old master，然后被redirect到新的master。如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
+但是Jedis还没集成Redis sentinel,只有一个热心网友提交了pull request。
+
+## 数据结构
+### String
+* 最普通的key-value
+* incr/decr如果key还不存在时创建key并设原值为0
+* setEx, 可设置超时
+* setNx, key不存在时才put进去
+* getset, 设置新值，返回旧值
+* mget/mset, 一次get/set多个key
+* getbit/setbit bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就置为1.
+* append/setrange/getrange 只对特定的数据格式有用，比如json格式就没用。
+
+### Hash
+
+### List
+
+### Set
+
+### Sorted Set
 
 
+## Java Driver
+各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
+
+不需要Spring Data的封装，因为不像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人。
+
+Jedis基于Apache Commons Pools做的连接池，默认最大连接数只有8，一般需要重新设置。
