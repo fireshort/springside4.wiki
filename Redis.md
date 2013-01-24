@@ -45,14 +45,20 @@
 但是Jedis还没集成Redis sentinel,只有一个热心网友提交了pull request。
 
 ## 数据结构
+### Key
+所有数据结构左边都要有Key,支持相同的操作
+* keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。
+* expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有以毫秒为单位的版本
+
+
 ### String
-* 最普通的key-value
-* incr/decr如果key还不存在时创建key并设原值为0
-* setEx, 可设置超时
+* 最普通的key-value，支持最基本的get/set
+* incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
+* setEx/pSetEx, set + Expire的简写,pSetEx以毫秒为单位
 * setNx, key不存在时才put进去
 * getset, 设置新值，返回旧值
-* mget/mset, 一次get/set多个key
-* getbit/setbit bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就置为1.
+* mget/mset/msetex, 一次get/set多个key
+* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就置为1.
 * append/setrange/getrange 只对特定的数据格式有用，比如json格式就没用。
 
 ### Hash
