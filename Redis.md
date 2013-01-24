@@ -29,9 +29,9 @@
 
 配置文件，只需要指定masters的地址(支持sharding，可多个)，多少秒没回应认为是主观down，多少个sentinel都 ping不通认为是客观down。
 
-负责迁移到sentinel，还会执行配置文件里的脚本进行一些附加的动作，目测起码有两件事情要做：
+负责迁移到sentinel，还会执行配置文件里的脚本进行一些附加的动作，比如让旧 master起来后作为slave指向新的master。
 
-1.让旧 master起来后作为slave指向新 master。
-2.让配置文件里的master地址更新？否则Sentinel们如果重启，还会检查旧的master节点？
+当sentiel重启时，如果它的配置文件里master的地址没变，那它仍然会去找old master，然后被redirect到新的master。如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+
 
 
