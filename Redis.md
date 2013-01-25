@@ -1,4 +1,4 @@
-## 资料
+## 1. 资料
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的简短入门书，可以先于一切文档先看，免费版，会时常更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * \<Redis Cookbook\> (O'Reilly Media, 2011)
@@ -6,7 +6,7 @@
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
-## 性能
+## 2. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问就心痛的要死。
 * 如果要一次发送多条指令，PipeLining 模式能让性能更快，因为它在设计上正视了网络往返的时间。
@@ -14,7 +14,7 @@
 * Slow/WatchDog (TODO)
 
 
-## 容量
+## 3. 容量
 * 一定要设置最大内存，否则会使用Swap，写RDB文件时的速度慢得你想死。
 * 当最大内存到达时，按照Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按expired time的配置)。如果沒有數據設置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都按LRU。
 * 虽然作者说如果key与value很小的时候，内存会有些消耗。但在我的case里，15个字符的key，110字符左右的value，10M条记录的内存刚好2.5G，非常厚道。
@@ -22,8 +22,8 @@
 * 原来的VM(将Value放到磁盘，Key仍然放在内存)已经不支持了。
 * Sharding，Jedis支持在客户端做分区，局限是不能动态resharding， 有分区倒了，必须用slave顶上。要增加分区的话，呃.....
 * Redis-Cluster是今年工作重点，支持auto-resharding， 采用和Hazelcast类似的算法，先把Key分成若干个分区，比如231个，然后每个节点负责若干个分区。客户端先将key hash 成分区，然后发给负责这个分区的Server。re-sharding时，会将整个分区的数据都移到新的节点上，然后各节点周知分区-节点映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据，会发一个临时转向的应答。
-
-## 持久化
+## 4. 高可用性
+### 4.1 持久化
 * [解密Redis持久化](http://blog.nosqlfan.com/html/3813.html)
 * RDB文件，整个内存的压缩过的Snapshot，可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或900秒内改了1次。 在重启时，能快速载入。但非正常关机时会丢失更多未写入的数据。RDB在写入过程中，会先写到临时文件再Rename，所以外部程序对RDB文件的备份和传输过程是安全的，如果写新快照的过程中Server被强制关掉了，原来那个RDB文件还在。
 * AOF文件，一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果使用了AOF，重启时只会从AOF载入数据。 AOF文件过大时，会另外有一条线程来将文件重写(也是先写临时文件再rename)， 每条记录只保留一条最后的值，默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行rewrite.
@@ -33,13 +33,13 @@
 * 在普通服务器上，写一个1G的RDB文件大约16秒，启动时载入一个2G的AOF文件大约20秒。
 * 没有免费的午餐，当数据量较大时，写RDB或者AOF重写都需要占用不少的内存和CPU。 有个建议是no-appendfsync-on-rewrite， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。
 
-## 复制
+### 4.2 复制
 * Master-Slave复制。可以在conf文件配置，命令行参数制定以及执行SLAVEOF指令的形式设置Slave。
 * 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master会dump出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，并将写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
 
-## Fail-Over
+### 4.3 Fail-Over
 Redis-sentinel是另一组独立运行的节点。 每秒钟对master及slave执行ping，redis-server节点要应答pong. 如果某一台Sentinel在30秒内(可配置)得不到master的应答，会认为master处于sdown状态(主观)，如果多于quonum台sentinel都这样认为，就会认为master是odown了(客观)会从slave中选出一个来提升为master (slaveof none)，并让其他slave指向它(slaveof new master)。
 
 配置文件，只需要指定master的地址,因为要支持sharding，可用配置不同的master名字不同的地址，多少秒没回应认为是主观down(默认30秒，有点慢)，多少个sentinel都 ping不通认为是客观down(默认是2）。
@@ -52,7 +52,7 @@ Redis-sentinel是另一组独立运行的节点。 每秒钟对master及slave执
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)
 
-## 数据结构
+## 5. 数据结构
 Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
 
 ### Key
@@ -78,19 +78,19 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 
 ### Sorted Set
 
-## 其他特性
+## 6. 其他特性
 * 事务， 隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。
 * Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
-* 配置，可以在配置文件中编写
+* 配置，可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行CONFIG GET， CONFIG SET，可以达到不重启的修改配置参数。
 * [Server 如何处理Client及Client相关配置](http://blog.nosqlfan.com/html/4153.html)
 
-## Java Driver
+## 7. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
 
 不需要[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装，因为Jedis已足够简单，所以它没有像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。
 
 Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，一般需要重新设置。
 
-## Windows的版本
+## 8. Windows的版本
 Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个，暂时基于Redis 2.4版本。 https://github.com/MSOpenTech/redis
 因为github现在已经不提供Download服务了，所以编译好的可执行文件藏在这里 https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
