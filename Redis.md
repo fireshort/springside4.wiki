@@ -58,8 +58,8 @@
 * 测试表明同步延时非常小。
 
 ### 4.3 Fail-Over
-#### 4.3.1 主流程
-[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。
+#### 4.3.1 概述
+[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点, 在2.6版开始加入自动Fail Over的支持。
 * 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，就会认为master处于sdown状态(主观)
 * 向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观)。
@@ -83,6 +83,11 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 但是Jedis还没集成Redis sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)
+
+### 4.4 Geographic-Redundancy
+一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
+
+如果要求更高，可以自己写程序监控AOF文件，把指令发给远处的站点。
 
 ## 5. 数据结构
 Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
