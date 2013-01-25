@@ -45,18 +45,17 @@ Redis-sentinel是另一组独立运行的节点。 每秒钟对master及slave执
 
 当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
-但是Jedis还没集成Redis sentinel,只有一个热心网友提交了pull request。
+但是Jedis还没集成Redis sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
-[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx,see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html),一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。
+[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)
 
 ## 数据结构
-Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence。see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/)
+Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
 
 ### Key
 所有数据结构左边都要有Key,支持相同的操作
 * keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。
 * expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有以毫秒为单位的版本
-
 
 ### String
 * 最普通的key-value，支持最基本的get/set
@@ -84,6 +83,6 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 ## Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
 
-不需要Spring Data的封装，因为不像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人。
+不需要[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装，因为Jedis已足够简单，所以它没有像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。
 
-Jedis基于Apache Commons Pools做的连接池，默认最大连接数只有8，一般需要重新设置。
+Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，一般需要重新设置。
