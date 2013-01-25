@@ -76,8 +76,8 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 ### Sorted Set
 
 ## 其他特性
-* 事务， 事务是完全不隔离的，这边事务一天不提交，那边另一个事务还是能看到旧的值。
-* Pub/Sub， 有时间会研究下用来做Message Server. List可以用来做queue。不过有个问题是好像没有ack模式，如果消息拉回来又处理不完就会丢。
+* 事务， 隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。
+* Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
 * [如何处理Client](http://blog.nosqlfan.com/html/4153.html)
 
 ## Java Driver
