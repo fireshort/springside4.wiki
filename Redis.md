@@ -40,9 +40,9 @@
 * 测试表明同步延时非常小。
 
 ### 4.3 Fail-Over
-[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对master及slave执行ping，redis-server节点要应答pong或者loading. 如果某一台Sentinel在30秒内(可配置)得不到master的应答，会认为master处于sdown状态(主观)，就会向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台sentinel都这样认为，就会认为master是odown了(客观)会从slave中选出一个来提升为master (slaveof none)，并让其他slave指向它(slaveof new master)。
+[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PING或-LOADING或-MASTERDOWN. 如果某一台Sentinel没有在30秒内(可配置)收到正确应答，就会认为master处于sdown状态(主观)，向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台sentinels在5秒钟内都这样认为，就会认为master是odown了(客观)，会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个来提升为master (slaveof none)，并让其他slave指向它(slaveof new master)。
 
-配置文件，只需要指定master的地址,因为要支持sharding，可用配置几个不同名字的master，多少秒没回应认为是主观down(默认30秒，有点慢)，多少个sentinel都 ping不通认为是客观down(默认是2）。
+配置文件，只需要指定master的地址,因为要支持sharding，可用配置几个不同名字的master，多少秒认为是主观down(默认30秒，有点慢)，多少个sentinel都 ping不通认为是客观down(默认是2）。
 
 选出来负责迁移的sentinel，还会执行配置文件里的脚本进行一些附加的动作，比如让旧 master起来后作为slave指向新的master。
 
@@ -51,7 +51,7 @@ sentinel通过向master发送INFO， 知道master的slave有哪些。平时每10
 
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 
-另外，sentinel会在master上建一个pub/sub channel，通告各种信息，而且sentinel们也是通过pub/sub channel上的+sentinel信息发现彼此。
+另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown 而且sentinel们也是通过接收pub/sub channel上的信息发现彼此，因为每台sentinel会每5秒发送一次__sentinel__:hello，宣告自己的存在。
 
 但是Jedis还没集成Redis sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
