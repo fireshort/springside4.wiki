@@ -31,7 +31,7 @@
 
 ## 4. 高可用性
 ### 4.1 持久化
-  [解密Redis持久化](http://blog.nosqlfan.com/html/3813.html)
+综述： [解密Redis持久化](http://blog.nosqlfan.com/html/3813.html)
 
 **RDB文件**:
 * 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或900秒内改了1次。 
@@ -51,9 +51,9 @@
 * 在普通服务器上，写一个1G的RDB文件大约16秒，启动时载入一个2G的AOF文件大约20秒。
 * 没有免费的午餐，当数据量较大时，写RDB或者AOF重写都需要占用不少的内存和CPU。 有个建议是no-appendfsync-on-rewrite， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。
 
-### 4.2 复制
-* Master-Slave复制。可以在conf文件配置，命令行参数指定以及执行SLAVEOF指令的形式设置Slave。
-* 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master会bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，并将写操作转发给slave，没有特殊的同步协议。
+### 4.2 Master-Slave复制
+* 可以在conf文件配置，命令行参数， 以及执行SLAVEOF指令的来设置。
+* 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
 
