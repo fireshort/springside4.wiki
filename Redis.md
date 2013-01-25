@@ -40,14 +40,11 @@
 * 测试表明同步延时非常小。
 
 ### 4.3 Fail-Over
-[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PING或-LOADING或-MASTERDOWN. 如果某一台Sentinel没有在30秒内(可配置)收到正确应答，就会认为master处于sdown状态(主观)，向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台sentinels在5秒钟内都这样认为，就会认为master是odown了(客观)，会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个来提升为master (slaveof none)，并让其他slave指向它(slaveof new master)。
+[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PING或-LOADING或-MASTERDOWN. 如果某一台Sentinel没有在30秒内(可配置)收到正确应答，就会认为master处于sdown状态(主观)，向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master是odown了(客观)
 
-配置文件，只需要指定master的地址,因为要支持sharding，可用配置几个不同名字的master，多少秒认为是主观down(默认30秒，有点慢)，多少个sentinel都 ping不通认为是客观down(默认是2）。
+此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个来提升为master (slaveof none)，这台slave必须状态正常，而且INFO显示该server与master的复制连接并没有断开太久。然后让其他slave指向它(slaveof new master)。leader还会执行配置文件里的脚本进行一些附加的动作，比如让旧 master起来后作为slave指向新的master。
 
-选出来负责迁移的sentinel，还会执行配置文件里的脚本进行一些附加的动作，比如让旧 master起来后作为slave指向新的master。
-
-sentinel通过向master发送INFO， 知道master的slave有哪些。平时每10秒向所有master和slave发送INFO，当master开始出错， 每秒向所有slave发送。    
-如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+sentinel会10秒一次向master发送INFO， 知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 
