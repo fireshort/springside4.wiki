@@ -26,8 +26,8 @@
 ## 4. 高可用性
 ### 4.1 持久化
 * [解密Redis持久化](http://blog.nosqlfan.com/html/3813.html)
-* RDB文件，整个内存的压缩过的Snapshot，可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或900秒内改了1次。 在重启时，能快速载入。但非正常关机时会丢失更多未写入的数据。RDB在写入过程中，会先写到临时文件再Rename，所以外部程序对RDB文件的备份和传输过程是安全的，如果写新快照的过程中Server被强制关掉了，原来那个RDB文件还在。是否压缩可配置，主要将String形式的数字变回int，LZF压缩算法。
-* AOF文件，一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果使用了AOF，重启时只会从AOF载入数据。 AOF文件过大时，会另外有一条线程来将文件重写(也是先写临时文件再rename)， 每条记录只保留一条最后的值，默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行rewrite.
+* RDB文件，整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或900秒内改了1次。 在重启时，能快速载入。但非正常关机时会丢失更多未写入的数据。RDB在写入过程中，会先写到临时文件再Rename，所以外部程序对RDB文件的备份和传输过程是安全的，如果写新快照的过程中Server被强制关掉了，原来那个RDB文件还在。是否压缩可配置，主要将String形式的数字变回int，LZF压缩算法。
+* AOF文件，等于binlog，纯文本文件，一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果使用了AOF，重启时只会从AOF载入数据。 AOF文件过大时，会另外有一条线程来将文件重写(也是先写临时文件再rename)， 每条记录只保留一条最后的值，默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行rewrite.
 * 是否应该只使用AOF文件？即使同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 * 关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失任何数据。 如果是Ctrl+C，或者kill -9，就会丢失数据。
 * 执行指令bgsave 可触发rdb存盘 和 bgrewriteaof可触发aof重写。
@@ -93,7 +93,7 @@ Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做
 
 配置，可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行CONFIG GET， CONFIG SET，可以达到不重启的修改配置参数的效果。
 
-[Expire数据清除](http://redis.io/commands/expire)： Redis使用了一种相对务实的做法，当client主动get的时候会先进行判断。如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key”，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令。
+[Expire数据清除](http://redis.io/commands/expire)： Redis使用了一种相对务实的做法，当client主动get的时候会先进行判断。如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key”，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
 
 事务，隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个watch的指令，可以保证在事务提交前，值不会已被别的事务改变。
 
