@@ -33,14 +33,20 @@
 ### 4.1 持久化
   [解密Redis持久化](http://blog.nosqlfan.com/html/3813.html)
 
-RDB文件，整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或900秒内改了1次。 在重启时，能快速载入。但非正常关机时会丢失更多未写入的数据。RDB在写入过程中，会先写到临时文件再Rename，所以外部程序对RDB文件的备份和传输过程是安全的，如果写新快照的过程中Server被强制关掉了，原来那个RDB文件还在。是否压缩可配置，主要将String形式的数字变回int，LZF压缩算法。
+**RDB文件**:
+* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或900秒内改了1次。 
+* RDB在写入过程中，会先写到临时文件再Rename，所以外部程序对RDB文件的备份和传输过程是安全的，如果写新快照的过程中Server被强制关掉了，原来那个RDB文件还在。
+* 是否压缩可配置，主要将String形式的数字变回int，LZF压缩算法。
 
-AOF文件，等于binlog，纯文本文件，一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果使用了AOF，重启时只会从AOF载入数据。 AOF文件过大时，会另外有一条线程来将文件重写(也是先写临时文件再rename)， 每条记录只保留一条最后的值，默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行rewrite.
+**AOF文件**:
+* 等于binlog，纯文本文件.一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* 如果使用了AOF，重启时只会从AOF载入数据。 
+* AOF文件过大时，会另外有一条线程来将文件重写(也是先写临时文件再rename)， 每条记录只保留一条最后的值，默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行rewrite.
 
-是否应该只使用AOF文件？即使同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
+是否应该只使用AOF文件？RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
 **其他**:
-* 关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失任何数据。 如果是Ctrl+C，或者kill -9，就会丢失数据。
+* 正确关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失任何数据。 如果是Ctrl+C，或者kill -9，就会丢失数据。
 * 执行指令bgsave 可触发rdb存盘 和 bgrewriteaof可触发aof重写。
 * 在普通服务器上，写一个1G的RDB文件大约16秒，启动时载入一个2G的AOF文件大约20秒。
 * 没有免费的午餐，当数据量较大时，写RDB或者AOF重写都需要占用不少的内存和CPU。 有个建议是no-appendfsync-on-rewrite， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。
@@ -53,19 +59,24 @@ AOF文件，等于binlog，纯文本文件，一般配置成每秒调用一次fs
 
 ### 4.3 Fail-Over
 #### 4.3.1 主流程
-[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN. 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，就会认为master处于sdown状态(主观)，向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观)。
+[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。
+* 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
+* 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，就会认为master处于sdown状态(主观)
+* 向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观)。
+* 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
-此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个来提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示该server与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
-
-#### 4.3.2 master/slave/其他sentinels的发现
-master在配置里， sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+#### 4.3.2 master/slave 及 其他sentinels的发现
+master在配置里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
 另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown ， 而且sentinel们也是通过接收pub/sub channel上的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
 
 #### 4.3.3 自定义脚本
-leader还会执行配置文件里用户自己写脚本，在1. slave开始promot成master，2.所有slave都已指向新master，3.或者promote失败时都会调用，命令行参数包括 <master-name> <role(leader/observe)> <state(1,2,3三种情况)> <from-ip> <from-port> <to-ip> <to-port>。 脚本如果返回1会被重新执行，如果返回2或以上不会。如果超过60秒没返回会被强制终止。
+* sentinel还会执行配置文件里指定的用户reconfig脚本
+* 在如下时机调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
+* 脚本的将会传入如下参数： <master-name> <role(leader/observer)> <state(上述1,2,3三种情况)> <from-ip> <from-port> <to-ip> <to-port>
+* 脚本如果返回1会被重新执行，如果返回2或以上不会。 如果超过60秒没返回会被强制终止。
 
-还有一种脚本是收到任何pub/sub信息都会调用通知，让你去通知O&M系统。
+另一种notify脚本在收到任何pub/sub信息都会调用，让你去通知O&M系统。
 
 #### 4.3.4 Client集成
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
