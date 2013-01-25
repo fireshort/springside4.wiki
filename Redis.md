@@ -81,7 +81,8 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 ## 其他特性
 * 事务， 隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。
 * Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
-* [如何处理Client](http://blog.nosqlfan.com/html/4153.html)
+* 配置，可以在配置文件中编写
+* [Server 如何处理Client及Client相关配置](http://blog.nosqlfan.com/html/4153.html)
 
 ## Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
@@ -89,3 +90,7 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 不需要[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装，因为Jedis已足够简单，所以它没有像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。
 
 Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，一般需要重新设置。
+
+## Windows的版本
+Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个，暂时基于Redis 2.4版本。 https://github.com/MSOpenTech/redis
+因为github现在已经不提供Download服务了，所以编译好的可执行文件藏在这里 https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
