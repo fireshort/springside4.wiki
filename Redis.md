@@ -35,21 +35,21 @@
 * 没有免费的午餐，当数据量较大时，写RDB或者AOF重写都需要占用不少的内存和CPU。 有个建议是no-appendfsync-on-rewrite， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。
 
 ### 4.2 复制
-* Master-Slave复制。可以在conf文件配置，命令行参数制定以及执行SLAVEOF指令的形式设置Slave。
+* Master-Slave复制。可以在conf文件配置，命令行参数指定以及执行SLAVEOF指令的形式设置Slave。
 * 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master会bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，并将写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
 
 ### 4.3 Fail-Over
 #### 4.3.1 主流程
-[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PING或-LOADING或-MASTERDOWN. 如果某一台Sentinel没有在30秒内(可配置)收到正确应答，就会认为master处于sdown状态(主观)，向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master是odown了(客观)
+[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN. 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，就会认为master处于sdown状态(主观)，向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观)。
 
-此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个来提升为master (slaveof none)，这台slave必须状态正常，而且INFO显示该server与master的复制连接并没有断开太久。然后让其他slave指向它(slaveof new master)。
+此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个来提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示该server与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
 #### 4.3.2 master/slave/其他sentinels的发现
 master在配置里， sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
-另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown 而且sentinel们也是通过接收pub/sub channel上的信息发现彼此，因为每台sentinel会每5秒发送一次__sentinel__:hello，宣告自己的存在。
+另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown ， 而且sentinel们也是通过接收pub/sub channel上的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
 
 #### 4.3.3 自定义脚本
 leader还会执行配置文件里用户自己写脚本，在1. slave开始promot成master，2.所有slave都已指向新master，3.或者promote失败时都会调用，命令行参数包括 <master-name> <role(leader/observe)> <state(1,2,3三种情况)> <from-ip> <from-port> <to-ip> <to-port>。 脚本如果返回1会被重新执行，如果返回2或以上不会。如果超过60秒没返回会被强制终止。
