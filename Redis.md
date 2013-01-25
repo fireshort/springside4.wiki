@@ -10,8 +10,8 @@
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
-* 更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
-* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令，用showlog get 指令可查看。
+* 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的。
+* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令，用showlog get 指令查看。
 
 
 ## 3. 容量
@@ -87,12 +87,12 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 ## 5. 数据结构
 Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
 
-### Key
+### 5.1 Key
 所有数据结构左边都要有Key,支持相同的操作
 * keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。
 * expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有以毫秒为单位的版本
 
-### String
+### 5.2 String
 * 最普通的key-value，支持最基本的get/set
 * incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
 * setEx/pSetEx, set + Expire的简写,pSetEx以毫秒为单位
@@ -102,13 +102,13 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 * getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就置为1.
 * append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
 
-### Hash
+### 5.3 Hash
 
-### List
+### 5.4 List
 
-### Set
+### 5.5 Set
 
-### Sorted Set
+### 5.6 Sorted Set
 
 ## 6. 其他特性
 Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。感觉有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
