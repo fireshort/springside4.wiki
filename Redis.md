@@ -35,18 +35,23 @@
 
 ### 4.2 复制
 * Master-Slave复制。可以在conf文件配置，命令行参数制定以及执行SLAVEOF指令的形式设置Slave。
-* 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master会dump出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，并将写操作转发给slave，没有特殊的同步协议。
+* 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master会bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，并将写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
 
 ### 4.3 Fail-Over
-Redis-sentinel是另一组独立运行的节点。 每秒钟对master及slave执行ping，redis-server节点要应答pong. 如果某一台Sentinel在30秒内(可配置)得不到master的应答，会认为master处于sdown状态(主观)，如果多于quonum台sentinel都这样认为，就会认为master是odown了(客观)会从slave中选出一个来提升为master (slaveof none)，并让其他slave指向它(slaveof new master)。
+[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点。 每秒钟对master及slave执行ping，redis-server节点要应答pong或者loading. 如果某一台Sentinel在30秒内(可配置)得不到master的应答，会认为master处于sdown状态(主观)，就会向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台sentinel都这样认为，就会认为master是odown了(客观)会从slave中选出一个来提升为master (slaveof none)，并让其他slave指向它(slaveof new master)。
 
-配置文件，只需要指定master的地址,因为要支持sharding，可用配置不同的master名字不同的地址，多少秒没回应认为是主观down(默认30秒，有点慢)，多少个sentinel都 ping不通认为是客观down(默认是2）。
+配置文件，只需要指定master的地址,因为要支持sharding，可用配置几个不同名字的master，多少秒没回应认为是主观down(默认30秒，有点慢)，多少个sentinel都 ping不通认为是客观down(默认是2）。
 
-负责迁移到sentinel，还会执行配置文件里的脚本进行一些附加的动作，比如让旧 master起来后作为slave指向新的master。
+选出来负责迁移的sentinel，还会执行配置文件里的脚本进行一些附加的动作，比如让旧 master起来后作为slave指向新的master。
 
-当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+sentinel通过向master发送INFO， 知道master的slave有哪些。平时每10秒向所有master和slave发送INFO，当master开始出错， 每秒向所有slave发送。    
+如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+
+client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
+
+另外，sentinel会在master上建一个pub/sub channel，通告各种信息，而且sentinel们也是通过pub/sub channel上的+sentinel信息发现彼此。
 
 但是Jedis还没集成Redis sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
