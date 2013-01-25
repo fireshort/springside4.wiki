@@ -11,7 +11,7 @@
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
-* Slow/WatchDog (TODO)
+* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令，用showlog get 指令可查看。
 
 
 ## 3. 容量
@@ -78,7 +78,7 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 * getset, 设置新值，返回旧值
 * mget/mset/msetex, 一次get/set多个key
 * getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就置为1.
-* append/setrange/getrange 只对特定的数据格式有用，比如json格式就没用。
+* append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
 
 ### Hash
 
@@ -89,10 +89,15 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 ### Sorted Set
 
 ## 6. 其他特性
-* 事务， 隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。
-* Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
-* 配置，可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行CONFIG GET， CONFIG SET，可以达到不重启的修改配置参数。
-* [Server 如何处理Client及Client相关配置](http://blog.nosqlfan.com/html/4153.html)
+Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。感觉有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
+
+配置，可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行CONFIG GET， CONFIG SET，可以达到不重启的修改配置参数的效果。
+
+Expire数据清除： Redis使用了一种相对务实的做法，当client主动get的时候会先进行判断。如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key”，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。
+
+事务，隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个watch的指令，可以保证在事务提交前，值不会已被别的事务改变。
+
+[Server 如何处理Client及Client相关配置](http://blog.nosqlfan.com/html/4153.html)
 
 ## 7. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
