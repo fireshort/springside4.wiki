@@ -9,6 +9,7 @@
 ## 2. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
+* 自带的redis-benchmark只是基于一个很小的数据集进行测试的，get/set/incr都只针对一条key.
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令(默认)，可以用showlog get 指令查看(默认只保留120条)。
@@ -31,7 +32,7 @@
 
 ## 4. 高可用性
 ### 4.1 持久化
-综述： [解密Redis持久化](http://blog.nosqlfan.com/html/3813.html)
+综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 
 **RDB文件**:
 * 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或300秒内改了10次或900秒内改了1次。 
@@ -42,7 +43,7 @@
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，纯文本文件.一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
 * AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。按默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行。
-* 比如set mykey hello, 将持久化成3 3 set 5 mykey 5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度，这样的设计，使得即使在fsync过程中突然关机导致文件不完整，也能自我修复。
+* AOF的格式： set mykey hello, 将持久化成3 3 set 5 mykey 5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度，这样的设计，使得即使在fsync过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
 
 是否应该只使用AOF文件？RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
@@ -128,11 +129,16 @@ Key 可以是任意类型,最后存成byte[]
 
 **监控**
 * [INFO](http://redis.readthedocs.org/en/latest/server/info.html) 将返回非常丰富的信息，能满足大部分的请求
-* 着重监控检查物理内存使用，INFO中的memory返回很多信息，比如有无大量使用swap(used_memory> used_memory_rss)。
+* 着重监控检查物理内存使用，INFO中的memory返回很多信息，比如是否已接近上限，有无大量使用swap(used_memory - used_memory_rss)
 * [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 重置清零INFO中的统计信息。
 * SlowLog 检查慢操作(见2)
 * 自己用PING监控节点状态或者配置sentinel的notify.sh脚本对所有事件告警。(见4.3.3)
-* Monitor可以显示Server收到的所有指令，可以用于debug。
+* [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
+
+**维护**
+* 用redis-check-aof/redis-check-dump 修复烂掉的文件
+* 在系统闲时调用 bgrewriteaof 重写AOF文件
+
 
 ## 7. 其他
 
