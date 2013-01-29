@@ -145,7 +145,13 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 ### 5.7 事务
 用Multi/Exec/Discard实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个Watch指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
 
-### 5.8 Lua模式
+### 5.8 Lua Script
+Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。
+
+* 整个Script默认是在一个事务里的。 
+* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
+* 每次用EVAL传输一整段Script比较费时间，可以先用SCRIPT LOAD载入script，返回哈希值，然后用EVALHASH执行
+* 内置的LUA库里还很贴心的带了CJSON，帮你处理JSON字符串。
 
 ## 6. 维护
 
