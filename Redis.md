@@ -106,18 +106,22 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 * expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本
 
 ### 5.2 String
-* 最普通的key-value，支持最基本的get/set
+最普通的key-value，支持最基本的get/set
 * incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
 * setEx/pSetEx, set + Expire的简写,pSetEx以毫秒为单位
 * setNx, key不存在时才put进去
 * getset, 设置新值，返回旧值
 * mget/mset/msetex, 一次get/set多个key
-* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就置为1.
+* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位置为1.
 * append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
 
 ### 5.3 Hash
+Key-HashMap结构，对比JSON格式的String，可以只读取/更新对象的某些属性，在有些属性长度超长的时候比较有用
+
+另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这是calvin作为一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 5.4 List
+Redis里是个双向链表来用，还提供blocking版本的函数，可以当Message Queue来用。
 
 ### 5.5 Set
 
