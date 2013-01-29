@@ -118,14 +118,29 @@ Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库
 ### 5.3 Hash
 Key-HashMap结构，对比JSON格式的String，可以只读取/更新对象的某些属性，在有些属性长度超长的时候比较有用
 
-另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这是calvin作为一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
+另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这是calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 5.4 List
-Redis里是个双向链表来用，还提供blocking版本的函数，可以当Message Queue来用。
+Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。
+
+除了List标准的POP/PUSH外，还有支持直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
+
+另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)是不同于POP直接弹走元素，只是返回列表内一段下标的元素,[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
 ### 5.5 Set
+Set就是Set，还提供一些交集，并集，差集的集合操作。
 
 ### 5.6 Sorted Set
+有序集，放入集合的时候要同时提供该元素的分数
+* ZRANGE/ZREVRANGE 按排名的上下限返回元素，正倒数
+* ZRANGEBYSCORE/ZREVRANGEBYSCORE 按分数的上下限返回元素，正倒数
+* ZREMRANGEBYRANK/ZREMRANGEBYSCORE 按排名/按分数删除元素
+* ZRANK/ZREVRANK 显示元素正倒序的排名
+* ZCOUNT 统计分数上下限之间的元素个数
+* ZSCORE/ZINCRBY 显示元素的分数/增加元素的分数
+* ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同。
+
+
 
 ### 5.7 事务
 用Multi/Exec/Discard实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个Watch指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
