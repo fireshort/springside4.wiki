@@ -7,19 +7,19 @@
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
 ## 2. 性能
-* 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万的TPS。
+* 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 自带的redis-benchmark只是基于一个很小的数据集进行测试的，get/set/incr都只针对一条key.
+* 自带的redis-benchmark是基于一个很小的数据集进行测试的，get/set/incr都只针对一条key。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
-* 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的。
-* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令(默认)，可以用showlog get 指令查看(默认只保留120条)。
+* 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的，见后5.8。
+* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令(默认10毫秒)，可以用showlog get 指令查看(默认只保留最后的128条)。
 
 ## 3. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
 * 物理内存要留一半给fork出来重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)，否则就要它们就要用到swap。
-* 记得设置 vm.overcommit_memory = 1(redis启动时会提示)，swap虽然慢，好歹能撑一下，好过直接out of memorycrash。
-* 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按实际expired time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
+* 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，永远允许overcommit，避免内核杀掉你的进程。
+* 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，新版已经不支持了。
 
 **内存占用**:
@@ -27,15 +27,15 @@
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存.
 
 **Sharding**:
-* Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区倒了，必须用slave顶上。要增加分区的话，呃.....
-* Redis-Cluster是今年工作重点，支持auto-resharding， 采用和Hazelcast类似的算法，先把Key分成若干个分区，比如256个，然后每个节点负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。re-sharding时，会将整个分区的数据都移到新的节点上，然后各节点周知分区-节点映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据，会发一个临时转向的应答。题外话，hazelcast的client精确知道分区-节点映射关系及变化，而普通client应该可以发给任意的server，server会返回一个重定向告诉client关于这个分区最新的映射信息，然后client会cache起来，直到再次出错再次收到重定向。
+* Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
+* Redis-Cluster是今年工作重点，支持auto-resharding， 采用和Hazelcast类似的算法，先把Key分成若干个分区，比如256个，然后每个Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。re-sharding时，会将整个分区的数据都移到新的Server上，然后各Server周知分区-Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会发一个临时转向的应答。
 
 ## 4. 高可用性
 ### 4.1 持久化
 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 
 **RDB文件**:
-* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置持久化的复合触发条件，比如默认的60秒内改了1万次或300秒内改了10次或900秒内改了1次。 
+* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置重写RDB的复合触发条件，比如默认的60秒内改了1万次或300秒内改了10次或900秒内改了1次。 
 * RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写RDB，先写到临时文件再Rename。这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，方法是是字符串的LZF算法 和String形式的数字变回int形式存储。
 
@@ -43,64 +43,66 @@
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，纯文本文件.一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
 * AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。按默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行。
-* AOF的格式： set mykey hello, 将持久化成3 3 set 5 mykey 5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度，这样的设计，使得即使在fsync过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
+* AOF的格式： 格式就是明文的Redis协议的内容，set mykey hello, 将持久化成3 $3 set $5 mykey $5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度，这样的设计，使得即使在fsync过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
 
 是否应该只使用AOF文件？RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
-**性能**:
-* AOF重写和RDB写入都是在fork出进程后，然后遍历内存顺序写的，既不影响主进程，顺序写速度也还可以，在普通服务器上写一个1G的RDB文件大约16秒，启动时载入一个2G的AOF文件大约20秒。
+**读写性能**:
+* AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写速度也还可以，在普通服务器上写一个1G的RDB文件大约16秒，启动时载入一个2G的AOF文件大约20秒。
 * 有人建议设置no-appendfsync-on-rewrite 为 true， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
-* Fork一个有大量内存的进程也是要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
+* Fork一个占用了大量内存的进程也是要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
 
 **其他**:
-* 正确关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失任何数据。 如果是Ctrl+C，或者kill -9，就会丢失数据。
-* 执行指令bgsave 可触发rdb存盘，bgrewriteaof可触发aof重写。
+* 正确关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9，就会丢失数据。
+* 执行指令[bgsave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[bgrewriteaof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
 
 ### 4.2 Master-Slave复制
-* 可以在conf文件配置，命令行参数， 以及执行SLAVEOF指令的来设置。
+* 可以在配置文件，命令行参数， 以及执行SLAVEOF指令的来设置，貌似命令行或者被include的配置文件比较灵活。
 * 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
-* 有建议只在Slave上写RDB和AOF文件，但这管理脚本，fail-over脚本的要求比较高。只要有多一倍的内存，master平时IO也不高的话，还是简化架构更好。
+* 有建议只在Slave上写RDB和AOF文件，但这样管理脚本，fail-over脚本的要求比较高。只要有足够内存，master平时IO也不高的话，还是简化架构更好。
 
 ### 4.3 Fail-Over
 #### 4.3.1 概述
-[Redis-sentinel](http://redis.io/topics/sentinel)是另一组独立运行的节点, 在2.6版开始加入自动Fail Over的支持。
+[Redis-sentinel](http://redis.io/topics/sentinel)是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
 * 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
-* 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，就会认为master处于sdown状态(主观)
-* 向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观)。
+* 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
+* 它向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
 * 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
 #### 4.3.2 master/slave 及 其他sentinels的发现
-master在配置里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答进行更改。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+master地址在sentinel的配置文件里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
-另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown ， 而且sentinel们也是通过接收pub/sub channel上的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
+另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
 
 #### 4.3.3 自定义脚本
-* sentinel还会执行配置文件里指定的用户reconfig脚本
+* sentinel在failover时还会执行配置文件里指定的用户reconfig脚本
 * 在如下时机调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
-* 脚本的将会传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
+* 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
 * 脚本如果返回1会被重新执行，如果返回2或以上不会。 如果超过60秒没返回会被强制终止。
 
 另一种notify脚本在收到任何pub/sub信息都会调用，让你去通知O&M系统。
 
 #### 4.3.4 Client集成
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
-但是Jedis还没集成Redis sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
+但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)
 
 ### 4.4 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
-如果要求更高，可以自己写程序监控AOF文件，把指令发给远处的站点。
+如果要求更高，可以自己写程序读取AOF文件，把指令发给远处的站点，反正里头的内容就是Redis协议。
 
 ## 5. 数据结构
 Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
 
 ### 5.1 Key
-Key 可以是任意类型,最后存成byte[]
-* keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。而且这种搜索也不建议在生产环境中使用。
+* Key 可以是任意类型,最后存成byte[]
+* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思。
+* 一个Database里有多种数据的时候，通过Key上的命名进行划分，作者建议用:分隔表名，用.作为单词间的连接线。
+* keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。这种搜索也不建议在生产环境中使用。
 * expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本
 
 ### 5.2 String
@@ -120,6 +122,11 @@ Key 可以是任意类型,最后存成byte[]
 ### 5.5 Set
 
 ### 5.6 Sorted Set
+
+### 5.7 事务
+用Multi/Exec/Discard实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个Watch指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
+
+### 5.8 Lua模式
 
 ## 6. 维护
 
@@ -146,9 +153,6 @@ Key 可以是任意类型,最后存成byte[]
 * 当client主动get的时候会先进行判断。
 * 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
-
-**事务**
-隔离级别是：这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个watch的指令，起到CAS的效果，如果事务提交时，值已被别的事务改变，会报错。
 
 **[Client相关配置](http://blog.nosqlfan.com/html/4153.html)**
 
