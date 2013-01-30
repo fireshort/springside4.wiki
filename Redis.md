@@ -161,7 +161,8 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 **监控**
 * [INFO](http://redis.readthedocs.org/en/latest/server/info.html) 将返回非常丰富的信息，能满足大部分的请求
-* 着重监控检查物理内存使用，INFO中的memory返回很多信息，比如是否已接近上限，有无大量使用swap(used_memory - used_memory_rss)
+* [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。
+* 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)
 * [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 重置清零INFO中的统计信息。
 * SlowLog 检查慢操作(见2)
 * 自己用PING监控节点状态或者配置sentinel的notify.sh脚本对所有事件告警。(见4.3.3)
