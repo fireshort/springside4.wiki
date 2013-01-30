@@ -12,7 +12,7 @@
 * 自带的redis-benchmark是基于一个很小的数据集进行测试的，get/set/incr都只针对一条key。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的，见后5.8。
-* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置超过多少时间的指令算是缓慢指令(默认10毫秒)，可以用showlog get 指令查看(默认只保留最后的128条)。
+* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒,不含IO时间)，可以用showlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
 
 ## 3. 容量
 **最大内存**：
@@ -40,10 +40,10 @@
 * 可配置是否进行压缩，方法是是字符串的LZF算法 和String形式的数字变回int形式存储。
 
 **AOF文件**:
-* append only的操作日志，等于mysql的binlog，记录所有有效的写操作，纯文本文件.一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件.一般配置成每秒调用一次fsync将数据写到磁盘，坏处非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
 * AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。按默认配置是当AOF文件大小是上次rewrite后的大小的一倍时执行。
-* AOF的格式： 格式就是明文的Redis协议的内容，set mykey hello, 将持久化成3 $3 set $5 mykey $5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度，这样的设计，使得即使在fsync过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
+* Redis协议的内容如set mykey hello, 将持久化成*3 $3 set $5 mykey $5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度，这样的设计，使得即使在fsync过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
 
 是否应该只使用AOF文件？RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
@@ -160,13 +160,15 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行CONFIG GET， CONFIG SET，可以达到不重启的修改配置参数的效果。
 
 **监控**
-* [INFO](http://redis.readthedocs.org/en/latest/server/info.html) 将返回非常丰富的信息，能满足大部分的请求
 * [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。
+* [INFO](http://redis.readthedocs.org/en/latest/server/info.html) 将返回非常丰富的信息，能满足大部分的请求。
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)
 * [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 重置清零INFO中的统计信息。
 * SlowLog 检查慢操作(见2)
-* 自己用PING监控节点状态或者配置sentinel的notify.sh脚本对所有事件告警。(见4.3.3)
+* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/MONITOR监控节点状态或者(见4.3.3)
 * [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
+* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) 基于MONITOR对指令进行统计分析，但会否影响性能需要再确定。
+* 还有一些工具可以分析RDB文件，对目前数据情况进行统计分析，如Redis-sampler， Redis-rdb-tools等。
 
 **维护**
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件
