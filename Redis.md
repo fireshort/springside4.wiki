@@ -7,12 +7,71 @@
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
-### 1.2 八卦
+### 1.2 用途与优点
+Redis的第一个优点是非常非常的快
+Redis的第二个优点是它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))， 因此，限制Redis用途的是你的想象力而不是Redis的能力，比如[Redis的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
+
+### 1.3 八卦
 * 作者主要是antirez一人，又是VMWare赞助了作者。他像我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
 * 因为是个人作品，整个Redis的代码量并不大，大多选择了比较Simple的做法，使得技术力量不强的公司也可以吃透它，在类似问题上还可以借鉴它的思路。不像Google的论文，都放出来了但你也不一定能抄得好。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz长期以来被antirez和朋友们当作愚蠢的代名词。
 
-## 2. 性能
+## 2. 数据结构
+### 2.1 Key
+* Key 可以是任意类型,最后存成byte[]
+* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思。
+* 一个Database里有多种数据的时候，通过Key上的命名进行划分，作者建议用":"分隔表名，用"."作为单词间的连接线。
+* keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。这种搜索也不建议在生产环境中使用。
+* expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本
+
+### 2.2 String
+最普通的key-value，支持最基本的get/set
+* incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
+* setEx/pSetEx, set + Expire的简写,pSetEx以毫秒为单位
+* setNx, key不存在时才put进去
+* getset, 设置新值，返回旧值
+* mget/mset/msetex, 一次get/set多个key
+* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位置为1.
+* append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
+
+### 2.3 Hash
+Key-HashMap结构，对比JSON格式的String，可以只读取/更新对象的某些属性，在有些属性长度超长的时候比较有用
+
+另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这是calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
+
+### 2.4 List
+Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。
+
+除了List标准的POP/PUSH外，还有支持直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
+
+另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)是不同于POP直接弹走元素，只是返回列表内一段下标的元素,[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+
+### 2.5 Set
+Set就是Set，还提供一些交集，并集，差集的集合操作。
+
+### 2.6 Sorted Set
+有序集，放入集合的时候要同时提供该元素的分数
+* ZRANGE/ZREVRANGE 按排名的上下限返回元素，正倒数
+* ZRANGEBYSCORE/ZREVRANGEBYSCORE 按分数的上下限返回元素，正倒数
+* ZREMRANGEBYRANK/ZREMRANGEBYSCORE 按排名/按分数删除元素
+* ZRANK/ZREVRANK 显示元素正倒序的排名
+* ZCOUNT 统计分数上下限之间的元素个数
+* ZSCORE/ZINCRBY 显示元素的分数/增加元素的分数
+* ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同。
+
+
+### 2.7 事务
+用Multi/Exec/Discard实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个Watch指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
+
+### 2.8 Lua Script
+Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。
+
+* 整个Script默认是在一个事务里的。 
+* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
+* 每次用EVAL传输一整段Script比较费带宽，可以先用[SCRIPT LOAD](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EVALHASH](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
+* 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
+
+## 3. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
 * 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，丢6M条左右(random), value是128字节长的数据进去Redis再GET出来。
@@ -20,7 +79,7 @@
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的 (见5.8 Lua)。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒,不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
 
-## 3. 容量
+## 4. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
 * 多留一倍内存是最安全的，重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来,采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改, 子进程直接指向父进程的空间,如果父进程的内存被部分修改,改动前的内容会copy一份给新进程)，留意打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统繁忙时，需要的内存就较多。
@@ -36,8 +95,8 @@
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
 * Redis-Cluster是今年工作重点，支持auto-resharding， 采用和Hazelcast类似的算法，总共有256个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。re-sharding时，会将整个分区的数据都移到新的Server上，然后各Server周知分区-Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会发一个临时转向的应答。
 
-## 4. 高可用性
-### 4.1 持久化
+## 5. 高可用性
+### 5.1 持久化
 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 
 **RDB文件**:
@@ -62,27 +121,27 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 正确关闭服务器  ./redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
 * 执行指令[bgsave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[bgrewriteaof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
 
-### 4.2 Master-Slave复制
+### 5.2 Master-Slave复制
 * 可以在配置文件，命令行参数， 以及执行SLAVEOF指令的来设置，貌似命令行或者被include的配置文件比较灵活。
 * 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
 * 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。只要有足够内存，master平时IO也不高的话，还是简化架构更好。
 
-### 4.3 Fail-Over
-#### 4.3.1 概述
+### 5.3 Fail-Over
+#### 5.3.1 概述
 [Redis-sentinel](http://redis.io/topics/sentinel)是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
 * 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
 * 它向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
 * 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
-#### 4.3.2 master/slave 及 其他sentinels的发现
+#### 5.3.2 master/slave 及 其他sentinels的发现
 master地址在sentinel的配置文件里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
 另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
 
-#### 4.3.3 自定义脚本
+#### 5.3.3 自定义脚本
 * sentinel在failover时还会执行配置文件里指定的用户reconfig脚本，让master变为slave并指向新的master。
 * 在如下时机调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
 * 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
@@ -90,75 +149,16 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 
 另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
-#### 4.3.4 Client集成
+#### 5.3.4 Client集成
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)
 
-### 4.4 Geographic-Redundancy
+### 5.4 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
 如果要求更高，可以自己写程序读取AOF文件，把指令发给远处的站点，反正里头的内容就是Redis协议。
-
-## 5. 数据结构
-Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
-
-[Redis的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
-
-### 5.1 Key
-* Key 可以是任意类型,最后存成byte[]
-* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思。
-* 一个Database里有多种数据的时候，通过Key上的命名进行划分，作者建议用":"分隔表名，用"."作为单词间的连接线。
-* keys "keys a*" , "keys a?c"，Redis仅支持对key的匹配，不支持对value的搜索。这种搜索也不建议在生产环境中使用。
-* expire/expreat/persist/ttl/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本
-
-### 5.2 String
-最普通的key-value，支持最基本的get/set
-* incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
-* setEx/pSetEx, set + Expire的简写,pSetEx以毫秒为单位
-* setNx, key不存在时才put进去
-* getset, 设置新值，返回旧值
-* mget/mset/msetex, 一次get/set多个key
-* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位置为1.
-* append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
-
-### 5.3 Hash
-Key-HashMap结构，对比JSON格式的String，可以只读取/更新对象的某些属性，在有些属性长度超长的时候比较有用
-
-另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这是calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
-
-### 5.4 List
-Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。
-
-除了List标准的POP/PUSH外，还有支持直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
-
-另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)是不同于POP直接弹走元素，只是返回列表内一段下标的元素,[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
-
-### 5.5 Set
-Set就是Set，还提供一些交集，并集，差集的集合操作。
-
-### 5.6 Sorted Set
-有序集，放入集合的时候要同时提供该元素的分数
-* ZRANGE/ZREVRANGE 按排名的上下限返回元素，正倒数
-* ZRANGEBYSCORE/ZREVRANGEBYSCORE 按分数的上下限返回元素，正倒数
-* ZREMRANGEBYRANK/ZREMRANGEBYSCORE 按排名/按分数删除元素
-* ZRANK/ZREVRANK 显示元素正倒序的排名
-* ZCOUNT 统计分数上下限之间的元素个数
-* ZSCORE/ZINCRBY 显示元素的分数/增加元素的分数
-* ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同。
-
-
-### 5.7 事务
-用Multi/Exec/Discard实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个Watch指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
-
-### 5.8 Lua Script
-Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。
-
-* 整个Script默认是在一个事务里的。 
-* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
-* 每次用EVAL传输一整段Script比较费带宽，可以先用[SCRIPT LOAD](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EVALHASH](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
-* 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
 
 ## 6. 维护
 
