@@ -8,7 +8,7 @@
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
 ### 1.2 用途与优点
-Redis的第一个优点是非常非常的快
+Redis的第一个优点是非常非常的快    
 Redis的第二个优点是它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))， 因此，限制Redis用途的是你的想象力而不是Redis的能力，比如[Redis的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
 
 ### 1.3 八卦
