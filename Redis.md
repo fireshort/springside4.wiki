@@ -29,7 +29,7 @@
 * 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，新版已经不支持了。
 
 **内存占用**:
-* 作者说如果key与value很小的时候，内存会有些消耗。在前面的benchmark测试里，22个字符的key，128字符的value，6.6M条记录的内存占了1.5G，打了个6.6折吧.
+* 作者说如果key与value很小的时候，内存会有些消耗。比如测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value一个字节时，还是需要占用92字节的长度，而上述的benchmark的记录就占用了239个字节。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存.
 
 **Sharding**:
@@ -177,7 +177,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 配置sentinel的notify.sh脚本对所有事件告警或自己用PING监控节点状态(见4.3.3)
 * [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
 * Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) 基于MONITOR对指令进行统计分析，但会否影响性能需要再确定。
-* 还有一些工具可以分析RDB文件，对目前数据情况进行统计分析，如Redis-sampler， Redis-rdb-tools等。
+* 基于还有一些工具可以分析RDB文件，对目前数据情况进行统计分析，如Redis-sampler， 基于Python的[Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools)等。
 
 **维护**
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件
