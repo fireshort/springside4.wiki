@@ -15,7 +15,7 @@
 ## 2. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以丢10000万条数据进去再GET出来，一般不需要另外再写客户端来做这事情了。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条进程，丢6M条左右value是128字节长的数据进去Redis再GET出来。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的 (见5.8 Lua)。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒,不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
@@ -23,13 +23,13 @@
 ## 3. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
-* 重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来,采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改, 子进程直接指向父进程的空间,如果父进程的内存被部分修改,改动前的内容会copy一份给新进程)，留意打出来的报告，如"RDB: 515 MB of memory used by copy-on-write"
+* 多留一倍内存是最安全的，重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来,采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改, 子进程直接指向父进程的空间,如果父进程的内存被部分修改,改动前的内容会copy一份给新进程)，留意打出来的报告，如"RDB: 515 MB of memory used by copy-on-write"。在系统繁忙时，需要的内存就较多。
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，永远允许overcommit，避免内核杀掉你的进程。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，新版已经不支持了。
 
 **内存占用**:
-* 虽然作者说如果key与value很小的时候，内存会有些消耗。但在前面的benchmark测试里，22个字符的key，128字符的value，10M条记录的内存刚好1.5G，非常厚道。
+* 作者说如果key与value很小的时候，内存会有些消耗。在前面的benchmark测试里，22个字符的key，128字符的value，6.6M条记录的内存占了1.5G，打了个6.6折吧.
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存.
 
 **Sharding**:
@@ -55,7 +55,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **读写性能**:
 * AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写速度也还可以，在普通服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
-* 有人建议设置no-appendfsync-on-rewrite 为 true， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
+* 有人建议设置no-appendfsync-on-rewrite 为 yes， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
 
 **其他**:
@@ -164,13 +164,18 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)， [CONFIG SET](http://redis.readthedocs.org/en/latest/server/config_set.html)，可以达到不重启服务的修改配置参数的效果。
 
-**监控**
+**监控**    
+[INFO](http://redis.readthedocs.org/en/latest/server/info.html) 
 * [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。
-* [INFO](http://redis.readthedocs.org/en/latest/server/info.html) 将返回非常丰富的信息，能满足大部分的请求。
-* 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)
+* 将返回非常丰富的信息，能满足大部分的请求。
+* 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
+* 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控    
+* 其他监控信息还包括key是否命中，所有命令的执行次数
 * [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 重置清零INFO中的统计信息。
-* SlowLog 检查慢操作(见2)
-* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/MONITOR监控节点状态或者(见4.3.3)
+
+其他
+* SlowLog 检查慢操作(见2.性能)
+* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING监控节点状态(见4.3.3)
 * [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
 * Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) 基于MONITOR对指令进行统计分析，但会否影响性能需要再确定。
 * 还有一些工具可以分析RDB文件，对目前数据情况进行统计分析，如Redis-sampler， Redis-rdb-tools等。
@@ -189,7 +194,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 **[Client相关配置](http://blog.nosqlfan.com/html/4153.html)**
 
-Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。感觉有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢。
+Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。感觉有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢失。
 
 ## 8. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
