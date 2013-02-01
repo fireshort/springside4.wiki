@@ -15,7 +15,7 @@
 ## 2. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条进程，丢6M条左右value是128字节长的数据进去Redis再GET出来。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，丢6M条左右(random), value是128字节长的数据进去Redis再GET出来。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的 (见5.8 Lua)。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒,不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
@@ -23,7 +23,7 @@
 ## 3. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
-* 多留一倍内存是最安全的，重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来,采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改, 子进程直接指向父进程的空间,如果父进程的内存被部分修改,改动前的内容会copy一份给新进程)，留意打出来的报告，如"RDB: 515 MB of memory used by copy-on-write"。在系统繁忙时，需要的内存就较多。
+* 多留一倍内存是最安全的，重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来,采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改, 子进程直接指向父进程的空间,如果父进程的内存被部分修改,改动前的内容会copy一份给新进程)，留意打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统繁忙时，需要的内存就较多。
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，永远允许overcommit，避免内核杀掉你的进程。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，新版已经不支持了。
@@ -164,14 +164,13 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)， [CONFIG SET](http://redis.readthedocs.org/en/latest/server/config_set.html)，可以达到不重启服务的修改配置参数的效果。
 
-**监控**    
-[INFO](http://redis.readthedocs.org/en/latest/server/info.html) 
-* [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。
+**监控**   
+[Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。     
+[INFO指令](http://redis.readthedocs.org/en/latest/server/info.html)
 * 将返回非常丰富的信息，能满足大部分的请求。
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控    
-* 其他监控信息还包括key是否命中，所有命令的执行次数
-* [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 重置清零INFO中的统计信息。
+* STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
 
 其他
 * SlowLog 检查慢操作(见2.性能)
