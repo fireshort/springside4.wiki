@@ -7,9 +7,10 @@
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
-### 1.2 用途与优点
+### 1.2 优缺点
 * Redis的第一个优点是非常非常的快, 有测评说比Memcached还快。
 * Redis的第二个优点是丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence， 你可以组合使用它们，限制Redis用途的只会是你的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
+* 作者认为Redis 2.6已经比较成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster。
 
 ### 1.3 八卦
 * 作者主要是Salvatore Sanfilippo，又是VMWare大善人聘请赞助了他。
@@ -81,7 +82,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，丢6M条左右(random), value是128字节长的数据进去Redis再GET出来。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的 (见2.8 Lua Script)。
-* 单线程架构，但作者认为CPU不是瓶颈，IO与内存才是。
+* 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒,不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
 
 ## 4. 容量
