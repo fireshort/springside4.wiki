@@ -104,6 +104,8 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 ## 5. 数据结构
 Redis因为它丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence (see [Introduction to In-Memory Data Grid: Main Features](http://www.cubrid.org/blog/dev-platform/introduction-to-in-memory-data-grid-main-features/))
 
+[Redis的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
+
 ### 5.1 Key
 * Key 可以是任意类型,最后存成byte[]
 * Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思。
