@@ -8,14 +8,14 @@
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
 ### 1.2 优缺点
-* Redis的第一个优点是非常非常的快, 有测评说比Memcached还快。
-* Redis的第二个优点是丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid，如Hazelcast，Oracle Coherence， 你可以组合使用它们，限制Redis用途的只会是你的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
+* 第一个优点是非常非常的快, 有测评说比Memcached还快。
+* 第二个优点是丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid如Hazelcast，Oracle Coherence， 你可以组合使用它们，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
+* 第三个有点是因为是个人作品，整个Redis的代码量并不大，也就1万行左右，大多选择了比较Simple的做法，使得技术一般的公司也可以吃透它。
 * 作者认为Redis 2.6已经比较成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster。
 
 ### 1.3 八卦
-* 作者主要是Salvatore Sanfilippo，又是VMWare大善人聘请赞助了他。
-* 他像我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
-* 因为是个人作品，整个Redis的代码量并不大，大多选择了比较Simple的做法，使得技术一般的公司也可以吃透它。
+* 作者主要是Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
+* antirez像我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz长期以来被antirez和朋友们当作愚蠢的代名词。
 
 ## 2. 数据结构
@@ -45,7 +45,7 @@ Key-HashMap结构，相比2.2中的JSON格式String，可以只读取/更新对�
 另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 2.4 List
-Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果consumer把job给Pop走了又没处理完就死机了怎么办？ 解决方法是加多一个代表正在处理的Job的sorted set，以分发时间为单位，用户把job做完了之后要去消掉它。
+Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果consumer把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它。
 
 除了List标准的POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
 
@@ -182,11 +182,12 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 
 其他
 * SlowLog 检查慢操作(见2.性能)
-* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING监控节点状态(见4.3.3)
+* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见4.3.3)
 * [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
-* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) 基于MONITOR对指令进行统计分析，但会否影响性能需要再确定。
-* Python的[Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 可以分析RDB文件,比如每条Key对应value所占的daxiao，还可以将RDB dump成文本文件然后进行比较。
-* 作者自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby,更偏重一些统计信息。
+* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard, 使用INFO和MONITOR显示系统情况。
+* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) ,基于Python，使用MONITOR对指令进行统计分析.
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python, 可以分析RDB文件, 比如每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，可以将RDB输出成JSON格式。
+* Redis作者自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby,统计分布情况。
 
 **维护**
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件
