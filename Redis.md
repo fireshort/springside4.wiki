@@ -14,25 +14,25 @@
 * 作者认为Redis 2.6已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
 
 ### 1.3 八卦
-* 作者主要是Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
-* antirez像我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
-* 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz长期以来被antirez和朋友们当作愚蠢的代名词。
+* 作者主要是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
+* antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
+* 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
 
 ## 2. 数据结构
 ### 2.1 Key
 * Key 可以是任意类型,最后都存成byte[]
 * Key 不能太长，比如1024字节，但作者也不追求太短，表达清楚意思就好。
-* 一个DB里有多种数据的时候，通过Key上的命名进行划分，作者建议用":"分隔表名，用"."作为单词间的连接。
-* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)支持通配符 "KEYS a*" , "keys a?c"，但这种匹配也不建议在生产环境大数据量下使用。
-* [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html),对集合按数字或字母顺序排序后返回，或者存到另一个List。还可以关联到外部Key等，在真正使用时还要花时间去理解。一般会耗用CPU，有时会故意放在slave执行。
+* 一个DB里有多种数据的时候，Key上的命名pattern进行划分，作者建议用":"分隔表名，用"."作为单词间的连接。
+* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
+* [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html),对集合按数字或字母顺序排序后返回，或者存到另一个List。还可以关联到外部Key等，在真正使用时还要花时间去理解。因为会耗用CPU，有时会安排到slave上执行。
 * [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本。
 * 其他命令： EXISTS，DEL，RENAME/RENAMENX(仅当new key不存在时),MOVE/MIGRATE(实例内从此db到彼db/从此实例到彼实例)，RANDOMKEY，TYPE/Object(Key的类型/对象编码类型，空置时间), DUMP/RESTORE(value值的持久化)
 
 ### 2.2 String
-最普通的key-value，支持最基本的get/set。
+最普通的key-value，除了支持最基本的get/set， Redis也很喜欢添加很多简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
 * incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
-* setEx/pSetEx, set + Expire的简写,p字头以毫秒为单位
+* setEx/pSetEx, Set + Expire 的简便写法,p字头以毫秒为单位
 * setNx, key不存在时才put进去
 * getset, 设置新值，返回旧值
 * mget/mset/msetex, 一次get/set多个key
@@ -40,14 +40,14 @@
 * append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
 
 ### 2.3 Hash
-Key-HashMap结构，相比2.2中的JSON格式String，可以只读取/更新对象的某些属性，在有些属性长度超长的时候比较有用。
+Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，在有些属性超长的时候就比较有用。
 
-另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user：index：name的Hash，在插入User对象的时候(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
+另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入String类型的User对象时(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 2.4 List
 Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果consumer把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它。
 
-除了List标准的POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
+除了List标准的双向POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
 
 另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素,[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
@@ -62,7 +62,7 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 * ZRANK/ZREVRANK 显示元素正倒序的排名
 * ZCOUNT 统计分数上下限之间的元素个数
 * ZSCORE/ZINCRBY 显示元素的分数/增加元素的分数
-* ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同。
+* ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同，少了个差集的操作。
 
 
 ### 2.7 事务
@@ -79,7 +79,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 3. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，丢6M条左右(random), value是128字节长的数据进去Redis再GET出来。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，丢6M条左右(random)value是128字节长的数据进去Redis, 再GET出来。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的 (见2.8 Lua Script)。
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
