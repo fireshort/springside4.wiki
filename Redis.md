@@ -8,10 +8,10 @@
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 
 ### 1.2 优缺点
-* 第一个优点是非常非常的快, 有测评说比Memcached还快。
-* 第二个优点是丰富的数据结构，已经超越了一般的Key-Value数据库，反而更像DataGrid如Hazelcast，Oracle Coherence， 你可以组合使用它们，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
-* 第三个有点是因为是个人作品，整个Redis的代码量并不大，也就1万行左右，大多选择了比较Simple的做法，使得技术一般的公司也可以吃透它。
-* 作者认为Redis 2.6已经比较成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster。
+* 非常非常的快, 有测评说比Memcached还快。
+* 丰富的数据结构，超越了一般的Key-Value数据库，反而更像DataGrid如Hazelcast，Oracle Coherence， 你可以组合使用它们，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
+* 因为是个人作品，整个Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得技术一般的公司也可以吃透它。
+* 作者认为Redis 2.6已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
 
 ### 1.3 八卦
 * 作者主要是Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
