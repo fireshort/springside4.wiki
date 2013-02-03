@@ -9,7 +9,7 @@
 
 ### 1.2 优缺点
 * 非常非常的快, 有测评说比Memcached还快。
-* 丰富的数据结构，超越了一般的Key-Value数据库，你可以组合使用它们，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
+* 丰富的数据结构，超越了一般的Key-Value数据库，组合使用各种结构，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
 * 因为是个人作品，整个Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * 作者认为Redis 2.6版已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
 
@@ -56,8 +56,8 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 
 ### 2.6 Sorted Set
 有序集，元素放入集合的时候要同时提供该元素的分数。
-* ZRANGE/ZREVRANGE 按排名的上下限返回元素，正倒数
-* ZRANGEBYSCORE/ZREVRANGEBYSCORE 按分数的上下限返回元素，正倒数
+* [ZRANGE](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZREVRANGE](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html) 按排名的上下限返回元素，正数与倒数。
+* [ZRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZREVRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html) 按分数的上下限返回元素，正数与倒数。
 * ZREMRANGEBYRANK/ZREMRANGEBYSCORE 按排名/按分数删除元素
 * ZRANK/ZREVRANK 显示元素正倒序的排名
 * ZCOUNT 统计分数上下限之间的元素个数
@@ -66,7 +66,7 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 
 
 ### 2.7 事务
-用Multi/Exec/Discard实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个Watch指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)/[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)/[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)实现， 隔离级别是这边事务一天不提交，那边另一个事务还是能看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，事务会被打断。
 
 ### 2.8 Lua Script
 Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。
@@ -79,27 +79,27 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 3. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，丢6M条左右(random)value是128字节长的数据进去Redis, 再GET出来。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，SET 6M条左右(random)key是21字节长，value是128字节长的数据进去Redis, 再GET出来。
 * 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
-* 更快的是Lua Script模式，还可以包含逻辑， 直接在服务端又get又set的 (见2.8 Lua Script)。
+* 更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的 (见2.8 Lua Script)。
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒,不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
 
 ## 4. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
-* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来,采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改, 子进程与父进程共享Page,如果父进程的Page被修改, 会复制一份改动前的内容给新进程)，留意打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
-* 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，不一定需要有10G的free memory.
+* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改，子进程与父进程共享Page。如果父进程的Page被修改, 会复制一份改动前的内容给新进程)，留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
+* 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory.
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
-* 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，新版已经不支持了。
+* 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
 
 **内存占用**:
-* 作者说如果key与value很小的时候，内存会有些消耗。比如测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value一个字节时，还是需要占用92字节的长度，而上述的benchmark的记录就占用了239个字节。
+* 测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value一个字节时，还是需要占用92字节的长度，而上述的benchmark的记录就占用了239个字节。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存.
 
 **Sharding**:
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
-* Redis-Cluster是今年工作重点，支持auto-resharding， 采用和Hazelcast类似的算法，总共有256个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。re-sharding时，会将整个分区的数据都移到新的Server上，然后各Server周知分区-Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会发一个临时转向的应答。
+* Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。re-sharding时，会将整个分区的数据都移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会发一个临时转向的应答。
 
 ## 5. 高可用性
 ### 5.1 持久化
@@ -113,14 +113,14 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 **AOF文件**:
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。一般配置成每秒调用一次fsync将数据写到磁盘，坏处是操作系统非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
-* AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后的大小的一倍时触发。
-* Redis协议的内容如set mykey hello, 将持久化成*3 $3 set $5 mykey $5 hello, 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
+* AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后的大小的一倍时触发。2.4版以后，lpush 可以一次push多个值了，使得aof重写后的文件更小，载入更快了。
+* Redis协议的内容，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
 
 RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
 **读写性能**:
-* AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写速度也还可以，在普通服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
-* 有人建议设置no-appendfsync-on-rewrite 为 yes， 在rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
+* AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
+* 有人建议设置no-appendfsync-on-rewrite 为 yes， aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
 
 **其他**:
@@ -128,7 +128,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 执行指令[bgsave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[bgrewriteaof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
 
 ### 5.2 Master-Slave复制
-* 可以在配置文件，命令行参数， 以及执行SLAVEOF指令的来设置，貌似命令行或者被include的配置文件比较灵活。
+* 可以在配置文件、命令行参数、以及执行SLAVEOF指令的来设置。貌似命令行参数或者被include的配置文件比较灵活。
 * 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
@@ -159,12 +159,12 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
-[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)
+[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)，Redis作者也在博客里抱怨[怎么没有人做Dynamo-style Client的client](http://www.antirez.com/news/33)。
 
 ### 5.4 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
-如果要求更高，可以自己写程序读取AOF文件，把指令发给远处的站点，反正里头的内容就是Redis协议。
+如果要求更高，可以自己写程序读取AOF文件或MONITOR，把指令转发给远处的站点，反正里头的内容就是Redis协议。
 
 ## 6. 维护
 
@@ -174,15 +174,14 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 
 **监控**   
 [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。     
-[INFO指令](http://redis.readthedocs.org/en/latest/server/info.html)
-* 将返回非常丰富的信息，能满足大部分的请求。
+[INFO指令](http://redis.readthedocs.org/en/latest/server/info.html)将返回非常丰富的信息。
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控    
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
 
 其他
 * SlowLog 检查慢操作(见2.性能)
-* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见4.3.3)
+* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
 * [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
 * [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard, 使用INFO和MONITOR显示系统情况。
 * Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) ,基于Python，使用MONITOR对指令进行统计分析.
@@ -190,8 +189,8 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 * Redis作者自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby,统计分布情况。
 
 **维护**
-* 用redis-check-aof/redis-check-dump 修复烂掉的文件
-* 在系统闲时调用 bgrewriteaof 重写AOF文件
+* 用redis-check-aof/redis-check-dump 修复烂掉的文件。
+* 在系统闲时调用 bgrewriteaof 重写AOF文件。
 
 
 ## 7. 其他
@@ -202,8 +201,6 @@ client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前ma
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
 
 **[Client相关配置](http://blog.nosqlfan.com/html/4153.html)**
-
-Pub/Sub， 有时间会研究下用来做Message Server，而List可以用来做queue。感觉有个局限是不支持ack应答，如果消息拉回来又处理不完就会丢失。
 
 ## 8. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
