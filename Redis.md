@@ -163,7 +163,7 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
-[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel,而是多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点。读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？随便slaveof一个master的话，什么时候能保证数据已同步完可以重新变为master？)，
+[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？什么时候可以重新作为一个可选的master？)
 
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
@@ -176,23 +176,23 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 **配置**
 
-可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)， [CONFIG SET](http://redis.readthedocs.org/en/latest/server/config_set.html)，可以达到不重启服务的修改配置参数的效果。
+可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)， 可以达到不重启服务的修改配置参数的效果。
 
 **监控**   
 [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。     
 [INFO指令](http://redis.readthedocs.org/en/latest/server/info.html)将返回非常丰富的信息。
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
-* 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控    
+* 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
 
 其他
 * SlowLog 检查慢操作(见2.性能)
 * 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
 * [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
-* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard, 使用INFO和MONITOR显示系统情况。
-* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina) ,基于Python，使用MONITOR对指令进行统计分析.
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python, 可以分析RDB文件, 比如每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，可以将RDB输出成JSON格式。
-* Redis作者自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby,统计分布情况。
+* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
+* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，使用MONITOR对指令进行统计分析.
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件，比如每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，还可以将RDB输出成JSON格式。
+* Redis作者自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，统计数据分布情况。
 
 **维护**
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件。
@@ -206,10 +206,10 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
 
-**[Client相关配置](http://blog.nosqlfan.com/html/4153.html)**
+**[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
 
 ## 8. Java Driver
-各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃.
+各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃。
 
 不需要[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装，因为Jedis已足够简单，所以它没有像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。
 
