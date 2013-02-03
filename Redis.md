@@ -1,6 +1,6 @@
 ## 1. Overview
 ### 1.1 资料
-* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的入门小册子，可以先于一切文档先看，免费版，会不时更新。
+* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
@@ -25,37 +25,37 @@
 * 一个DB里有多种数据的时候，作者建议用":"分隔表名，用"."作为单词间的连接。
 * [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
 * [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回，或者存到另一个List，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
-* [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本。
+* [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/, 关于Key超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本。
 * 其他命令： EXISTS，DEL，RENAME/RENAMENX(仅当new key不存在时),MOVE/MIGRATE(实例内从此db到彼db/从此实例到彼实例)，RANDOMKEY，TYPE/Object(Key的类型/对象编码类型，空置时间), DUMP/RESTORE(value值的持久化)
 
 ### 2.2 String
-最普通的key-value，除了支持最基本的get/set， Redis也很喜欢添加很多简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
+最普通的key-value，除了支持最基本的get/set， Redis也很喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
 * incr/decr/incrby/incrbyfloat, 如果key还不存在时创建key并设原值为0.
-* setEx/pSetEx, Set + Expire 的简便写法,p字头以毫秒为单位
-* setNx, key不存在时才put进去
-* getset, 设置新值，返回旧值
-* mget/mset/msetex, 一次get/set多个key
-* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位置为1.
-* append/setrange/getrange 只对特定的数据格式比如字段定长的格式有用，比如json格式就没用。
+* setEx/pSetEx, Set + Expire 的简便写法,p字头以毫秒为单位。
+* setNx, key不存在时才put进去。
+* getset, 设置新值，返回旧值。
+* mget/mset/msetex, 一次get/set多个key。
+* getbit/setbit/bitop/bitcount bitmap玩法,比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位置为1。
+* append/setrange/getrange 只对特定的数据格式比如字段定长的有用，json格式就没用。
 
 ### 2.3 Hash
-Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，在有些属性超长的时候就比较有用。
+Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，在有些属性超长的时候就让它一边呆着不动。。
 
-另一个用法是用来建索引。比如User对象，除了userId,有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入String类型的User对象时(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
+另一个用法是用来建索引。比如User对象，除了id,有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 2.4 List
 Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果consumer把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它。
 
 除了List标准的双向POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
 
-另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素,[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
 ### 2.5 Set
 Set就是Set，还提供一些交集，并集，差集的集合操作。
 
 ### 2.6 Sorted Set
-有序集，放入集合的时候要同时提供该元素的分数
+有序集，元素放入集合的时候要同时提供该元素的分数。
 * ZRANGE/ZREVRANGE 按排名的上下限返回元素，正倒数
 * ZRANGEBYSCORE/ZREVRANGEBYSCORE 按分数的上下限返回元素，正倒数
 * ZREMRANGEBYRANK/ZREMRANGEBYSCORE 按排名/按分数删除元素
