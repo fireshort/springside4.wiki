@@ -1,30 +1,30 @@
 ## 1. Overview
 ### 1.1 资料
-* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的简短入门书，可以先于一切文档先看，免费版，会时常更新。
+* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的入门小册子，可以先于一切文档先看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
-* \<Redis Cookbook\> (O'Reilly Media, 2011)
-* \<Redis in Action\> MEAP版，只有放出来的第一章。
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
+* \<Redis Cookbook\> (O'Reilly Media, 2011)
+* \<Redis in Action\> MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
 * 非常非常的快, 有测评说比Memcached还快。
-* 丰富的数据结构，超越了一般的Key-Value数据库，反而更像DataGrid如Hazelcast，Oracle Coherence， 你可以组合使用它们，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)
-* 因为是个人作品，整个Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得技术一般的公司也可以吃透它。
-* 作者认为Redis 2.6已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
+* 丰富的数据结构，超越了一般的Key-Value数据库，你可以组合使用它们，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
+* 因为是个人作品，整个Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
+* 作者认为Redis 2.6版已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
 
 ### 1.3 八卦
-* 作者主要是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
+* 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
 * antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
 
 ## 2. 数据结构
 ### 2.1 Key
 * Key 可以是任意类型,最后都存成byte[]
-* Key 不能太长，比如1024字节，但作者也不追求太短，表达清楚意思就好。
-* 一个DB里有多种数据的时候，Key上的命名pattern进行划分，作者建议用":"分隔表名，用"."作为单词间的连接。
-* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
-* [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html),对集合按数字或字母顺序排序后返回，或者存到另一个List。还可以关联到外部Key等，在真正使用时还要花时间去理解。因为会耗用CPU，有时会安排到slave上执行。
+* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好。
+* 一个DB里有多种数据的时候，作者建议用":"分隔表名，用"."作为单词间的连接。
+* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
+* [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回，或者存到另一个List，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
 * [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/, 关于超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本。
 * 其他命令： EXISTS，DEL，RENAME/RENAMENX(仅当new key不存在时),MOVE/MIGRATE(实例内从此db到彼db/从此实例到彼实例)，RANDOMKEY，TYPE/Object(Key的类型/对象编码类型，空置时间), DUMP/RESTORE(value值的持久化)
 
