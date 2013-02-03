@@ -45,9 +45,11 @@ Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对�
 另一个用法是用来建索引。比如User对象，除了id,有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"}), 顺便往这个hash插入一条(hset user:index:name calvin 101),这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 2.4 List
-Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果consumer把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它。
+Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。
 
-除了List标准的双向POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)
+不过List并没有JMS的ack机制，如果consumer把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它。
+
+除了List标准的双向POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)。
 
 另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
@@ -58,10 +60,10 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 有序集，元素放入集合的时候要同时提供该元素的分数。
 * [ZRANGE](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZREVRANGE](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html) 按排名的上下限返回元素，正数与倒数。
 * [ZRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZREVRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html) 按分数的上下限返回元素，正数与倒数。
-* ZREMRANGEBYRANK/ZREMRANGEBYSCORE 按排名/按分数删除元素
-* ZRANK/ZREVRANK 显示元素正倒序的排名
-* ZCOUNT 统计分数上下限之间的元素个数
-* ZSCORE/ZINCRBY 显示元素的分数/增加元素的分数
+* [ZREMRANGEBYRANK](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZREMRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html) 按排名/按分数删除元素
+* [ZCOUNT](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html) 统计分数上下限之间的元素个数
+* [ZRANK](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZREVRANK](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) 显示某个元素的正倒序的排名
+* [ZSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZINCRBY](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html) 显示元素的分数/增加元素的分数
 * ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同，少了个差集的操作。
 
 
