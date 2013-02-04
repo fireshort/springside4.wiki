@@ -186,11 +186,11 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
 
 ***指令***
-* [INFO](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
+* [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
-* [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，可以用于debug。
+* [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，可以用于debug。
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
@@ -200,9 +200,9 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 **三方工具**
 * [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
-* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，使用MONITOR对指令进行统计分析.
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件，比如每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，还可以将RDB输出成JSON格式。
-* antirez自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，统计数据分布情况。
+* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，基于Monitor的输出进行统计分析。由于Monitor输出在版本间并不兼容，要去github下最新版。
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，还可以将RDB输出成JSON格式。
+* [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的。统计数据分布情况。
 
 ## 7. 其他
 
