@@ -138,19 +138,19 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
-* 执行指令[bgsave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[bgrewriteaof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
+* 执行指令[BgSave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
 
 ### 5.2 Master-Slave复制
-* 可以在配置文件、命令行参数、以及执行SLAVEOF指令的来设置。
-* 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
+* 可以在配置文件、命令行参数、以及执行SlaveOf指令的来设置。
+* 当前版本，一旦执行SlaveOf， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * antirez在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
-* 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。只要有足够内存，master平时IO也不高的话，还是简化架构更好。
+* 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 
 ### 5.3 Fail-Over
 #### 5.3.1 概述
 [Redis-sentinel](http://redis.io/topics/sentinel)是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
-* 每秒钟对所有master，slave和其他sentinel执行ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
+* 每秒钟对所有master，slave和其他sentinel执行Ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置得短一些哦)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
 * 它向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
 * 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
@@ -171,7 +171,7 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 ### 5.5 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
-如果要求更高，可以自己写程序读取AOF文件或MONITOR，把指令转发给远处的站点，反正里头的内容就是Redis协议。
+如果要求更高，可以自己写程序读取AOF文件，把指令转发给远处的站点，反正里头的内容就是Redis协议。
 
 ### 5.6 Client的高可用性
 基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
@@ -186,7 +186,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 ### 6.1 配置
 
-可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)指令， 可以达到不重启服务的修改配置参数的效果。
+可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到不重启服务的修改配置参数的效果。
 
 ### 6.2 监控与维护
 综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
@@ -196,16 +196,16 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
-* [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，可以用于debug。
+* [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，生产环境慎用。
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
 * 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件。
-* 在系统闲时调用 bgrewriteaof 重写AOF文件。
+* 在系统闲时调用 BGRewriteAOF 重写AOF文件。
 
 **三方工具**
-* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
+* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。
 * [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，基于Monitor的输出进行统计分析。由于Monitor输出在版本间并不兼容，要去github下最新版。
 * [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后进行比较两个库了，还可以将RDB输出成JSON格式。
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
