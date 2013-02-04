@@ -51,22 +51,22 @@ Redis里可以当双向链表来用，还提供blocking版本的pop函数，可�
 
 List标准的双向POP/PUSH(默认应该从左端入列，右端出列) ，[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
 
-还支持对队列内容的直接操作，比如[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)，[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)
+还支持对队列内容的直接操作，比如[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素),[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。
 
-另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
 ### 2.5 Set
 Set就是Set，还提供一些交集，并集，差集的集合操作。
 
 ### 2.6 Sorted Set
 有序集，元素放入集合的时候要同时提供该元素的分数。
-* [ZRANGE](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZREVRANGE](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html) 按排名的上下限返回元素，正数与倒数。
-* [ZRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZREVRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html) 按分数的上下限返回元素，正数与倒数。
-* [ZREMRANGEBYRANK](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZREMRANGEBYSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html) 按排名/按分数删除元素。
-* [ZCOUNT](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html) 统计分数上下限之间的元素个数。
-* [ZRANK](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZREVRANK](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) 显示某个元素的正倒序的排名。
-* [ZSCORE](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZINCRBY](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html) 显示元素的分数/增加元素的分数。
-* ZADD/ZREM/ZCARD/ZINTERSTORE/ZUNIONSTORE 集合操作与SET相同，少了个差集的操作。
+* [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html) 按排名的上下限返回元素，正数与倒数。
+* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html) 按分数的上下限返回元素，正数与倒数。
+* [ZRemrangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html) 按排名/按分数删除元素。
+* [ZCount](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html) 统计分数上下限之间的元素个数。
+* [ZRank](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZRevRank](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) 显示某个元素的正倒序的排名。
+* [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html) 显示元素的分数/增加元素的分数。
+* ZAdd/ZRem/ZCard/ZInsertStore/ZUnionStore 集合操作与SET相同，少了个差集的操作。
 
 
 ### 2.7 事务
