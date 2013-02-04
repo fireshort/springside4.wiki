@@ -20,38 +20,40 @@
 ## 2. 数据结构
 ### 2.1 Key
 * Key 可以是任意类型，最后都存成byte[]。
-* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好，作者建议用":"分隔表名，用"."作为单词间的连接。
-* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有匹配的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
+* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好。作者私人建议用":"分隔表名，用"."作为单词间的连接。
+* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)显示匹配的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回，或者存到另一个List，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
-* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
-* 其他命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(实例内从此db到彼db/从此实例到彼实例)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的Encoding、idle时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value值的持久化，可用于Server间同步某个key)
+* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
+* 其他命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(实例内从此db到彼db/从此实例到彼实例)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的Encoding、idle时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value的持久化，可用于Server间同步某个key)
 
 ### 2.2 String
 最普通的key-value，除了支持最基本的get/set， Redis也很喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
-* Incr/Decr/IncrBy/IncrByFloat/DecrBy， 如果key还不存在时创建key并设原值为0。
-* SetEX/pSetEx， Set + Expire 的简便写法,p字头以毫秒为单位。
+* [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，如果key还不存在时创建key并设原值为0。IncrByFloat专门支持float，没有对应的decr？用负数做参数。
+* [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
 * [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， key不存在时才put进去。
 * [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。
-* MGet/MSet/MSetNx， 一次get/set多个key。
-* [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[Bitop](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html) BitMap玩法，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位为1。
-* [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)，Append及对指定范围的文本进行获取替换，只对特定的数据格式比如字段定长的有用，json格式就没用。
+* [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
+* [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[Bitop](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html) BitMap玩法，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位置为1。
+* [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)，对文本进行扩展、截取、替换，只对特定的数据格式比如字段定长的有用，json格式就没什么用。
 
-Master选举算法：所以Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire/ExpireAt 刷新它的时间。如果Master倒掉，key失效了，又会发生新一轮抢夺。
+Master选举算法：所以Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
 
 ### 2.3 Hash
 Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，有些属性超长就让它一边呆着不动。。
 
-另一个用法是用来建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
+另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 2.4 List
 Redis里可以当双向链表来用，还提供blocking版本的pop函数，可以当Message Queue来用。
 
-不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它。
+不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
-除了List标准的双向POP/PUSH外，还支持对队列内容的直接操作，比如[LREM](http://redis.readthedocs.org/en/latest/list/lrem.html)/[LSET](http://redis.readthedocs.org/en/latest/list/lset.html)/[LINSERT](http://redis.readthedocs.org/en/latest/list/linsert.html)/[LINDEX](http://redis.readthedocs.org/en/latest/list/lindex.html)。
+List标准的双向POP/PUSH(默认应该从左端入列，右端出列) ，[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
 
-另外经常用[LTRIM](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRANGE](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。[LLEN](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+还支持对队列内容的直接操作，比如[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)，[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)
+
+另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
 ### 2.5 Set
 Set就是Set，还提供一些交集，并集，差集的集合操作。
