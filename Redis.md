@@ -20,7 +20,7 @@
 ## 2. 数据结构
 ### 2.1 Key
 * Key 可以是任意类型，最后都存成byte[]。
-* Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好。作者私人建议用":"分隔表名，用"."作为单词间的连接。
+* Key 不能太长，比如1024字节，但antirez也不追求太短，要表达清楚意思才好，他私人建议用":"分隔表名，用"."作为单词间的连接。
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，显示匹配的key，支持通配符如 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
@@ -45,7 +45,7 @@ Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对�
 另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
 
 ### 2.4 List
-Redis里可以当双向链表来用，双向POP/PUSH，一般从左端入列，右端出列，[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
+Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
 
 还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。
 
@@ -93,16 +93,18 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
 * 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(如果父进程的内存没被修改，子进程与父进程共享Page。如果父进程的Page被修改, 会复制一份改动前的内容给新进程)，留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
-* 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory.
-* 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru， 对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
+* 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
+* 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
 
 **内存占用**:
-* 测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value一个字节时，还是需要占用92字节的长度，而上述的benchmark的记录就占用了239个字节。
-* 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存.
+* 测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了239个字节。
+* 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
 **Sharding**:
+* 其实，大内存加上垂直分区已经够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
+* 作者在Redis-Cluster还没出来之前，[推荐Twitter写的Proxy--Twemproxy](http://www.antirez.com/news/44)。
 * Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
 
 ## 5. 高可用性
@@ -137,7 +139,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 ### 5.2 Master-Slave复制
 * 可以在配置文件、命令行参数、以及执行SLAVEOF指令的来设置。
 * 当前版本，一旦执行SlaveOF， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
-* 作者在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
+* antirez在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
 * 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。只要有足够内存，master平时IO也不高的话，还是简化架构更好。
 
@@ -167,7 +169,7 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 
 如果要求更高，可以自己写程序读取AOF文件或MONITOR，把指令转发给远处的站点，反正里头的内容就是Redis协议。
 
-#### 5.6 Client的高可用性
+### 5.6 Client的高可用性
 基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
@@ -178,30 +180,31 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 ## 6. 维护
 
-**配置**
+### 6.1 配置
 
-可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以在cli中执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)， 可以达到不重启服务的修改配置参数的效果。
+可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[CONFIG GET](http://redis.readthedocs.org/en/latest/server/config_get.html)指令， 可以达到不重启服务的修改配置参数的效果。
 
-**监控**   
-[Redis监控技巧](http://blog.nosqlfan.com/html/4166.html) 有详细的介绍。     
-[INFO指令](http://redis.readthedocs.org/en/latest/server/info.html)将返回非常丰富的信息。
+### 6.2 监控与维护
+综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
+
+***指令***
+* [INFO](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
+* [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，可以用于debug。
 
-其他
+**其他**
 * SlowLog 检查慢操作(见2.性能)
 * 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
-* [MONITOR](http://redis.readthedocs.org/en/latest/server/monitor.html)可以显示Server收到的所有指令，可以用于debug。
-* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
-* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，使用MONITOR对指令进行统计分析.
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件，比如每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，还可以将RDB输出成JSON格式。
-* Redis作者自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，统计数据分布情况。
-
-**维护**
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件。
 * 在系统闲时调用 bgrewriteaof 重写AOF文件。
 
+**三方工具**
+* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
+* Instagram的[Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，使用MONITOR对指令进行统计分析.
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件，比如每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，还可以将RDB输出成JSON格式。
+* antirez自己写的[Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，统计数据分布情况。
 
 ## 7. 其他
 
