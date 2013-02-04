@@ -7,7 +7,7 @@
 * \<Redis in Action\> (Manning, 2013) MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
-* 非常非常的快，有测评说比Memcached还快。
+* 非常非常的快，有测评说比Memcached还快(在大家都是单CPU的时候)。
 * 丰富的数据结构，超越了一般的Key-Value数据库。组合使用各种结构，限制Redis用途的只会是你自己的想象力，入门提示：[\<Redis在互联网上的11种常见用例\>] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
 * 因为是个人作品，Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * 作者认为Redis 2.6版已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
