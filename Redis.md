@@ -84,7 +84,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
 * 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，SET 6M条左右(random)key是21字节长，value是128字节长的数据进去, 再GET出来。
-* 如果要一次发送多条指令，PipeLining模式能让性能更快，因为它在设计上正视了网络往返的时间。
+* 如果要一次发送多条指令，PipeLining模式会更快，因为它在设计上正视了网络往返的时间。
 * 更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的 (见2.8 Lua Script)。
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
