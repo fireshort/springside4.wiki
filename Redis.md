@@ -4,7 +4,7 @@
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
-* \<Redis Cookbook\> (O'Reilly, 2011) / \<Redis in Action\> (Manning, 2013) MEAP版，只有放出来的第一章。
+* \<Redis in Action\> (Manning, 2013) MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快。
@@ -104,6 +104,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 **内存占用**:
 * 测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了239个字节。
+* Redis内部用了ziplist/intset的结构优化hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
 **Sharding**:
