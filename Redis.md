@@ -34,20 +34,24 @@
 * [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set。
 * [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。
 * [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
-* [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[Bitop](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html) BitMap玩法，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位设为1。
+* [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位设为1。
 * [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)，对文本进行扩展、截取、替换，只对特定的数据格式比如字段定长的有用，json格式就没什么用。
 
-做Cache，做Counter，存Session都很好用，还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
+常用命令的复杂度都是O(1)，做Cache，做Counter，存Session都很好用，还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
 
 ### 2.3 Hash
 Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，有些属性超长就让它一边呆着不动。。
 
-另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin作为hash里的一个key，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的key里取出id。
+另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin是一个域，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的域里取出id。
+
+一般操作复杂度是O(1)，HMGet/HMSet操作多个域就是O(N)。
 
 ### 2.4 List
-Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
+Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，下标也是从左到右从0开始，下标负数则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
 
-还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+
+大多是O(1)的好孩子，O(N)中LSet、LInsert、LRem 的N是List长度，LRange是start的值+列出元素的个数、LIndex的N是下标的值，LTrim的N是被移除的元素个数。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
@@ -60,12 +64,14 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 ### 2.6 Sorted Set
 有序集，元素放入集合的时候要同时提供该元素的分数。
 * [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html)，按排名的上下限返回元素，正数与倒数。
-* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。
+* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。O(log(N)+M)
 * [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数删除元素。
 * [ZCount](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html)，统计分数上下限之间的元素个数。
 * [ZRank](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZRevRank](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) ，显示某个元素的正倒序的排名。
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
-* [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add)/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove)/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
+* [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
+
+连ZAdd/ZRem都要O(M*log(N))，M是set大小，N是添加的新元素个数，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果个数。
 
 ### 2.7 事务
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
@@ -81,10 +87,10 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 3. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以默认开50条线程，SET 6M条左右(random)key是21字节长，value是128字节长的数据进去, 再GET出来。
-* 如果要一次发送多条指令，PipeLining模式会更快，因为它在设计上正视了网络往返的时间。
-* 更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的 (见2.8 Lua Script)。
+* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事。
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以开50条线程(默认)，SET 随机6M条左右key是21字节长，value是128字节长的数据进去, 又再GET出来。
+* 如果要一次发送多条指令，PipeLining模式会更快，因为它在设计上正视了网络往返的时间。更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
 
 ## 4. 容量
@@ -110,7 +116,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 
 **RDB文件**:
-* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置写Snapshot的复合触发条件，默认是60秒内改了1万次或300秒内改了10次或900秒内改了1次。 
+* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置写Snapshot的复合触发条件，默认是1分钟内改了1万次或5分钟内改了10次或15分钟内改了1次。 
 * RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写RDB。
 * 先写到临时文件再Rename，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，方法是是字符串的LZF算法 和String形式的数字变回int形式存储。
@@ -126,7 +132,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **读写性能**:
 * AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
-* 2.4版以后，lpush可以一次push多个值了，使得AOF重写时可以将旧版本中的多个lpush指令合成一个。
+* 2.4版以后，lpush可以一次push/zadd多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个。
 * 有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
 
@@ -199,10 +205,10 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 在系统闲时调用 bgrewriteaof 重写AOF文件。
 
 **三方工具**
-* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)， 基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
+* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用INFO和MONITOR获得系统情况和指令统计分析。
 * [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，基于Monitor的输出进行统计分析。由于Monitor输出在版本间并不兼容，要去github下最新版。
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成文本文件然后进行比较，还可以将RDB输出成JSON格式。
-* [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的。统计数据分布情况。
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后进行比较两个库了，还可以将RDB输出成JSON格式。
+* [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
 
 ## 7. 其他
 
