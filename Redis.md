@@ -88,6 +88,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事。
+* [官方文档关于各种产生Latency的原因的分析] (http://www.redis.io/topics/latency)
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
 * 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以开50条线程(默认)，SET 随机6M条左右key是21字节长，value是128字节长的数据进去, 又再GET出来。
 * 如果要一次发送多条指令，PipeLining模式会更快，因为它在设计上正视了网络往返的时间。更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
@@ -133,9 +134,9 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 **读写性能**:
 * AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
-* 2.4版以后，lpush可以一次push/zadd多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个。
+* Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人放弃的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
 * 有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
-* Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
+* 2.4版以后，lpush可以一次push/zadd多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
