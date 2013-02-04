@@ -132,6 +132,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **读写性能**:
 * AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
+* NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * 2.4版以后，lpush可以一次push/zadd多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个。
 * 有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)
@@ -196,7 +197,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 着重监控检查内存使用，比如是否已接近上限，比如有无大量使用swap(used_memory - used_memory_rss)    
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
-* [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，生产环境慎用。
+* [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
