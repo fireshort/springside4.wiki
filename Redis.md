@@ -37,7 +37,7 @@
 * [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[Bitop](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html) BitMap玩法，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位设为1。
 * [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)，对文本进行扩展、截取、替换，只对特定的数据格式比如字段定长的有用，json格式就没什么用。
 
-Master选举算法：所以Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
+做Cache，做Counter，存Session都很好用，还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
 
 ### 2.3 Hash
 Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，有些属性超长就让它一边呆着不动。。
@@ -47,9 +47,7 @@ Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对�
 ### 2.4 List
 Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
 
-还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。
-
-另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRang](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
@@ -70,7 +68,7 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add)/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove)/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败，exec返回nil。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
 
 ### 2.8 Lua Script
 Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。
@@ -102,9 +100,9 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
 **Sharding**:
-* 其实，大内存加上垂直分区已经够了，不一定非要沙丁一把。
+* 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
-* 作者在Redis-Cluster还没出来之前，[推荐Twitter写的Proxy--Twemproxy](http://www.antirez.com/news/44)。
+* antirez在Redis-Cluster还没出来之前，[推荐Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy。
 * Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
 
 ## 5. 高可用性
