@@ -8,7 +8,7 @@
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快。
-* 丰富的数据结构，超越了一般的Key-Value数据库，组合使用各种结构，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
+* 丰富的数据结构，超越了一般的Key-Value数据库。组合使用各种结构，限制Redis用途的只会是你自己的想象力，入门提示有：[<Redis在互联网上的11种常见用例>] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
 * 因为是个人作品，Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * 作者认为Redis 2.6版已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
 
@@ -21,21 +21,23 @@
 ### 2.1 Key
 * Key 可以是任意类型，最后都存成byte[]。
 * Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好，作者建议用":"分隔表名，用"."作为单词间的连接。
-* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有匹配的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
-* [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回，或者存到另一个List，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
-* [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
-* 其他命令： EXISTS，DEL，RENAME/RENAMENX(仅当new key不存在时)，MOVE/MIGRATE(实例内从此db到彼db/从此实例到彼实例)，RANDOMKEY，TYPE/OBJECT(Key的类型/对象的Encoding、空置时间)，DUMP/RESTORE(value值的持久化)
+* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有匹配的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
+* [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回，或者存到另一个List，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
+* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
+* 其他命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(实例内从此db到彼db/从此实例到彼实例)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的Encoding、idle时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value值的持久化，可用于Server间同步某个key)
 
 ### 2.2 String
 最普通的key-value，除了支持最基本的get/set， Redis也很喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
-* incr/decr/incrby/incrbyfloat， 如果key还不存在时创建key并设原值为0。
-* setEx/pSetEx， Set + Expire 的简便写法,p字头以毫秒为单位。
-* setNx， key不存在时才put进去。
-* getset， 设置新值，返回旧值。
-* mget/mset/msetex， 一次get/set多个key。
-* getbit/setbit/bitop/bitcount bitmap玩法，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位为1。
-* append/setrange/getrange，只对特定的数据格式比如字段定长的有用，json格式就没用。
+* Incr/Decr/IncrBy/IncrByFloat/DecrBy， 如果key还不存在时创建key并设原值为0。
+* SetEX/pSetEx， Set + Expire 的简便写法,p字头以毫秒为单位。
+* [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， key不存在时才put进去。
+* [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。
+* MGet/MSet/MSetNx， 一次get/set多个key。
+* [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[Bitop](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html) BitMap玩法，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位为1。
+* [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)，Append及对指定范围的文本进行获取替换，只对特定的数据格式比如字段定长的有用，json格式就没用。
+
+Master选举算法：所以Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire/ExpireAt 刷新它的时间。如果Master倒掉，key失效了，又会发生新一轮抢夺。
 
 ### 2.3 Hash
 Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，有些属性超长就让它一边呆着不动。。
