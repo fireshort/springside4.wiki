@@ -44,14 +44,14 @@ Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对�
 
 另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin是一个域，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的域里取出id。
 
-一般操作复杂度是O(1)，HMGet/HMSet操作多个域就是O(N)。
+一般操作复杂度是O(1)，HMGet/HMSet操作多个域时就是O(N)。
 
 ### 2.4 List
 Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，下标也是从左到右从0开始，下标负数则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(从前一个队列的取出，返回给client的同时放入后一个队列)。
 
 还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
-大多是O(1)的好孩子，O(N)中LSet、LInsert、LRem 的N是List长度，LRange是start的值+列出元素的个数、LIndex的N是下标的值，LTrim的N是被移除的元素个数。
+大多是O(1)的好孩子，O(N)中LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。O(N)都是最贵的家伙了，要用得明明白白。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
@@ -64,14 +64,14 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 ### 2.6 Sorted Set
 有序集，元素放入集合的时候要同时提供该元素的分数。
 * [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html)，按排名的上下限返回元素，正数与倒数。
-* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。O(log(N)+M)
+* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。
 * [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数删除元素。
 * [ZCount](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html)，统计分数上下限之间的元素个数。
 * [ZRank](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZRevRank](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) ，显示某个元素的正倒序的排名。
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
-连ZAdd/ZRem都要O(M*log(N))，M是set大小，N是添加的新元素个数，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果个数。
+连ZAdd/ZRem要O(M*log(N))，N是set大小，M是添加的新元素个数，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果个数。还好Log了一下，1万大小的Set，N也就等于4而已。
 
 ### 2.7 事务
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
