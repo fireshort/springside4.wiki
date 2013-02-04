@@ -102,7 +102,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 **Sharding**:
 * 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
-* antirez在Redis-Cluster还没出来之前，[推荐Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy。
+* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在节点倒掉时，连集成Sentinel指向Slave都还没做到，更多用于做Cache的场景。
 * Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
 
 ## 5. 高可用性
