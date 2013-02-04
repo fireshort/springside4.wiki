@@ -4,11 +4,10 @@
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
-* \<Redis Cookbook\> (O'Reilly Media, 2011)
-* \<Redis in Action\> MEAP版，只有放出来的第一章。
+* \<Redis Cookbook\> (O'Reilly, 2011) / \<Redis in Action\> (Manning, 2013) MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
-* 非常非常的快, 有测评说比Memcached还快。
+* 非常非常的快，有测评说比Memcached还快。
 * 丰富的数据结构，超越了一般的Key-Value数据库，组合使用各种结构，限制Redis用途的只会是你自己的想象力， [Redis在互联网上的11种常见用例] (http://highscalability.com/blog/2011/7/6/11-common-web-use-cases-solved-in-redis.html)。
 * 因为是个人作品，Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * 作者认为Redis 2.6版已经成熟，2013年的精力会放在HA和Scalable上，也就是Redis-Sentinel和Redis-Cluster了。
@@ -20,12 +19,12 @@
 
 ## 2. 数据结构
 ### 2.1 Key
-* Key 可以是任意类型,最后都存成byte[]
+* Key 可以是任意类型，最后都存成byte[]。
 * Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好，作者建议用":"分隔表名，用"."作为单词间的连接。
-* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
+* [KEYS](http://redis.readthedocs.org/en/latest/key/keys.html)显示所有匹配的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
 * [SORT] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回，或者存到另一个List，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
-* [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/，关于Key超时的操作，默认以秒为单位，也有p字头的以毫秒为单位的版本。
-* 其他命令： EXISTS，DEL，RENAME/RENAMENX(仅当new key不存在时)，MOVE/MIGRATE(实例内从此db到彼db/从此实例到彼实例)，RANDOMKEY，TYPE/Object(Key的类型/对象编码类型，空置时间)，DUMP/RESTORE(value值的持久化)
+* [EXPIRE](http://redis.readthedocs.org/en/latest/key/expire.html)/[EXPREAT](http://redis.readthedocs.org/en/latest/key/expireat.html)/[PERSIST](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)/，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
+* 其他命令： EXISTS，DEL，RENAME/RENAMENX(仅当new key不存在时)，MOVE/MIGRATE(实例内从此db到彼db/从此实例到彼实例)，RANDOMKEY，TYPE/OBJECT(Key的类型/对象的Encoding、空置时间)，DUMP/RESTORE(value值的持久化)
 
 ### 2.2 String
 最普通的key-value，除了支持最基本的get/set， Redis也很喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
