@@ -21,7 +21,7 @@
 ### 2.1 Key
 * Key 可以是任意类型，最后都存成byte[]。
 * Key 不能太长，比如1024字节，但作者也不追求太短，要表达清楚意思才好。作者私人建议用":"分隔表名，用"."作为单词间的连接。
-* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)显示匹配的key，支持通配符 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
+* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，显示匹配的key，支持通配符如 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部Key等。因为会耗用CPU，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
 * [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时才rename)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(从此db到彼db/从此server到彼server)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的存储类型、闲置时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value的持久化，可用于Server间同步某个key)
@@ -58,25 +58,29 @@ Redis里可以当双向链表来用，还提供blocking版本的pop函数，可�
 ### 2.5 Set
 Set就是Set，还提供一些交集，并集，差集的集合操作。
 
+* SAdd/SRem/SIsMember/SCard/SMove，标准操作。
+* SInter/SInterStore/SUnion/SUnionStore/SDiff/SDiffStore，集合操作。
+* SMembers/SPop/SRandMember，不常用操作。
+
 ### 2.6 Sorted Set
 有序集，元素放入集合的时候要同时提供该元素的分数。
-* [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html) 按排名的上下限返回元素，正数与倒数。
-* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html) 按分数的上下限返回元素，正数与倒数。
-* [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html) 按排名/按分数删除元素。
-* [ZCount](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html) 统计分数上下限之间的元素个数。
-* [ZRank](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZRevRank](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) 显示某个元素的正倒序的排名。
-* [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html) 显示元素的分数/增加元素的分数。
-* [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add)/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove)/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)/[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集) 集合操作与Set相同，少了个差集的操作。
+* [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html)，按排名的上下限返回元素，正数与倒数。
+* [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。
+* [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数删除元素。
+* [ZCount](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html)，统计分数上下限之间的元素个数。
+* [ZRank](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZRevRank](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) ，显示某个元素的正倒序的排名。
+* [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
+* [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add)/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove)/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，与Set相比，少了IsMember和差集运算。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现， 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，起到CAS的效果，如果事务提交时，Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会被打断，exec返回nil。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败，exec返回nil。
 
 ### 2.8 Lua Script
 Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。
 
 * 整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
-* EVAL每次传输一整段Script比较费带宽，可以先用[SCRIPT LOAD](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EVALHASH](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
+* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
 
 ## 3. 性能
@@ -161,18 +165,19 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 
 另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
-#### 5.3.4 Client集成
-client中执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
+### 5.5 Geographic-Redundancy
+一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
+
+如果要求更高，可以自己写程序读取AOF文件或MONITOR，把指令转发给远处的站点，反正里头的内容就是Redis协议。
+
+#### 5.6 Client的高可用性
+基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？什么时候可以重新作为一个可选的master？)
 
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
-### 5.4 Geographic-Redundancy
-一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
-
-如果要求更高，可以自己写程序读取AOF文件或MONITOR，把指令转发给远处的站点，反正里头的内容就是Redis协议。
 
 ## 6. 维护
 
