@@ -60,8 +60,8 @@ Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端�
 ### 2.5 Set
 Set就是值唯一的集合，还提供一些交集，并集，差集的集合操作。
 
-* SAdd/SRem/SIsMember/SCard/SMove/SMembers，标准操作。
-* SInter/SInterStore/SUnion/SUnionStore/SDiff/SDiffStore，集合操作。
+* [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，标准操作，除了SMembers都是O(1)。
+* [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，集合操作, O(N)，并集和差集N是集合元素之和，交集时N是小的那个集合的大小*2。
 
 ### 2.6 Sorted Set
 有序集，元素放入集合的时候要同时提供该元素的分数。
@@ -73,7 +73,7 @@ Set就是值唯一的集合，还提供一些交集，并集，差集的集合�
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
-连ZAdd/ZRem要O(M*log(N))，N是set大小，M是添加的新元素个数，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果个数。还好Log了一下，1万大小的Set，复杂度也就等于4而已。
+ZAdd/ZRem要O(M*log(N))，N是set大小，M是添加的新元素个数，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果个数。N还好Log了一下，1万大小的Set，复杂度也就等于4而已，但M如果返回得多时就跑不掉了。
 
 ### 2.7 事务
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
@@ -112,7 +112,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 **Sharding**:
 * 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
-* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在节点倒掉时，连集成Sentinel指向Slave都还没做到，更多用于做Cache的场景。
+* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，所以更多用于做Cache的场景。
 * Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
 
 ## 5. 高可用性
@@ -139,14 +139,14 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人放弃的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * 有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
-* 2.4版以后，lpush可以一次push/zadd多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个。
+* 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
 * 执行指令[BgSave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
 
 ### 5.2 Master-Slave复制
-* 可以在配置文件、命令行参数、以及执行SlaveOf指令的来设置。
+* 可以在配置文件、命令行参数、以及执行SlaveOf指令来设置。
 * 当前版本，一旦执行SlaveOf， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * antirez在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
 * 测试表明同步延时非常小。
@@ -161,7 +161,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
 #### 5.3.2 master/slave 及 其他sentinels的发现
-master地址在sentinel的配置文件里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentiel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+master地址在sentinel的配置文件里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
 
 另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
 
@@ -173,6 +173,8 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 
 另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
+Sentinel有两个可提升的地方，一是如果master 主动shutdown，有办法通知sentinel主动promote新的master，减少服务中断时间。
+
 ### 5.5 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
@@ -183,6 +185,8 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？什么时候可以重新作为一个可选的master？)
+
+另外如Ruby写的[redis_failover](https://github.com/ryanlecompte/redis_failover)，也是抛开了Redis Sentinel，基于ZooKeeper的临时方案。
 
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
@@ -226,7 +230,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 **[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
 
 ## 8. Java Driver
-各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃。
+各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，也是Java里唯一的Redis官方推荐。
 
 不需要[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装，因为Jedis已足够简单，所以它没有像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。
 
