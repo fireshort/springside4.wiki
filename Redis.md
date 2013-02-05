@@ -37,26 +37,28 @@
 * [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位设为1。
 * [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)，对文本进行扩展、截取、替换，只对特定的数据格式比如字段定长的有用，json格式就没什么用。
 
-常用命令的复杂度都是O(1)，做Cache，做Counter，存Session都很好用，还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
+常用命令的复杂度都是O(1)，做Cache，做Counter，存Session都很好用。
+
+还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
 
 ### 2.3 Hash
-Key-HashMap结构，相比2.2中的JSON格式Value，可以只读取/更新对象的某些属性，有些属性超长就让它一边呆着不动。。
+Key-HashMap结构，相比String类型JSON格式的Value，可以只读取/更新对象的某些属性，有些属性超长就让它一边呆着不动，有时各自更新自己的属性还能避免冲突。
 
 另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条(hset user:index:name calvin 101)，这时calvin是一个域，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的域里取出id。
 
-一般操作复杂度是O(1)，要操作多个域时就是O(N)。
+一般操作复杂度是O(1)，要操作多个域时就是O(N)，N是域的数量。
 
 ### 2.4 List
-Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，下标也是从左到右从0开始，下标负数则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(才出狼穴，返回给client的同时把自己的影子留在另一个火坑里)。
+Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，下标也是从左到右从0开始，负数时则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(出来返回给client的同时，把自己的影子留在另一个火坑里)，大多是O(1)的好孩子。
 
-还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
+还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。 
 
-大多是O(1)的好孩子，O(N)中LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。O(N)都是贵家伙了，要用得明明白白。比如因为List的值不唯一，所以LREM是O(N)，而Set和Sorted Set只要O(log(N))。
+队列的直接操作多是O(N)的贵家伙，一定要用得清楚明白。LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。O(N)的一个原因是List的值不唯一，所以LREM是O(N)，而Set和Sorted Set只要O(log(N))。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
 ### 2.5 Set
-Set就是Set，还提供一些交集，并集，差集的集合操作。
+Set就是值唯一的集合，还提供一些交集，并集，差集的集合操作。
 
 * SAdd/SRem/SIsMember/SCard/SMove/SMembers，标准操作。
 * SInter/SInterStore/SUnion/SUnionStore/SDiff/SDiffStore，集合操作。
