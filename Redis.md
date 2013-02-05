@@ -209,7 +209,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 **三方工具**
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
-* [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但应该只适用于Key的数量不太多时。
+* [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但应该只适用于Key的数量不太多时，[Demo](http://dubbelboer.com/phpRedisAdmin/)。
 * [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，用户获得Monitor的输出后交给它进行统计分析。由于Monitor输出的格式在版本间有变化，要去github下最新版。
 * [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
