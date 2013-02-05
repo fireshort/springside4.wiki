@@ -51,7 +51,7 @@ Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端�
 
 还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
-大多是O(1)的好孩子，O(N)中LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。O(N)都是贵家伙了，要用得明明白白。
+大多是O(1)的好孩子，O(N)中LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。O(N)都是贵家伙了，要用得明明白白。比如因为List的值不唯一，所以LREM是O(N)，而Set和Sorted Set只要O(log(N))。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
