@@ -58,13 +58,13 @@ Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端�
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
 ### 2.5 Set
-Set就是值唯一的集合，还提供一些交集，并集，差集的集合操作。
+Set就是Set，还提供一些交集，并集，差集的集合操作。
 
 * [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，标准操作，除了SMembers都是O(1)。
-* [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，集合操作, O(N)，并集和差集N是集合元素之和，交集时N是小的那个集合的大小*2。
+* [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，集合操作。O(N)，并集和差集N是集合大小之和，交集N是小的那个集合的大小*2。
 
 ### 2.6 Sorted Set
-有序集，元素放入集合的时候要同时提供该元素的分数。
+有序集，元素放入集合时要提供该元素的分数。
 * [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html)，按排名的上下限返回元素，正数与倒数。
 * [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。
 * [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数删除元素。
