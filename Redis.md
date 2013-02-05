@@ -205,19 +205,19 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * SlowLog 检查慢操作(见2.性能)
 * 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
 * 用redis-check-aof/redis-check-dump 修复烂掉的文件。
-* 在系统闲时调用 BGRewriteAOF 重写AOF文件。
+* 在系统闲时调用 BgRewriteAOF 重写AOF文件。
 
 **三方工具**
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
 * [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但应该只适用于Key的数量不太多时。
-* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，用户自己获得Monitor的输出后交给它进行统计分析。由于Monitor输出的格式在版本间有变化，要去github下最新版。
+* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，用户获得Monitor的输出后交给它进行统计分析。由于Monitor输出的格式在版本间有变化，要去github下最新版。
 * [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
 
 ## 7. 其他
 
-**[过期数据清除](http://redis.io/commands/expire)** ,过期数据的清除从来不容易，Redis使用了一种相对务实的做法
-* 当client主动get的时候会先进行判断。
+**[过期数据清除](http://redis.io/commands/expire)** ,过期数据的清除从来不容易，Redis使用了一种相对务实的做法。
+* 当client主动访问的时候会先进行判断。
 * 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
 
