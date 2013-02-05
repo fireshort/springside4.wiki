@@ -196,7 +196,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 ***指令***
 * [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
-* 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的内存，两者的不同是碎片化的原因。
+* 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
 * STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
 * [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
@@ -208,10 +208,10 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 在系统闲时调用 BGRewriteAOF 重写AOF文件。
 
 **三方工具**
-* [Redis live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。
-* [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php，目标是MysqlAdmin那样的管理工具，可以管理每一条Key，但应该只适用于Key的数量不太多时。
-* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，基于Monitor的输出进行统计分析。由于Monitor输出在版本间并不兼容，要去github下最新版。
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后进行比较两个库了，还可以将RDB输出成JSON格式。
+* [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
+* [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但应该只适用于Key的数量不太多时。
+* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，用户自己获得Monitor的输出后交给它进行统计分析。由于Monitor输出的格式在版本间有变化，要去github下最新版。
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
 
 ## 7. 其他
