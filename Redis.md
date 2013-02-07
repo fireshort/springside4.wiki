@@ -76,7 +76,7 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 sorted set的实现是hash table(element->score)和skip list(score->element,按score排序)的混合体，所以ZAdd/ZRem是O(log(N))，hashTable只要O(1)，主要花在插入/删除skip list上。ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，M如果很大那谁也没办法了。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 Redis是单线程的，在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以进行任意的操作，get/set的都是老数据，等提交时，才批量的执行指令，单线程此时是不可能去同时执行其他客户端的请求的。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以进行任意的操作，get/set的都是当前的数据。在事务提交时，批量执行所有指令，因为是单线程架构，此时是不可能去同时执行其他客户端的请求的，所以很原子。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
 
 ### 2.8 Lua Script
 Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。 
