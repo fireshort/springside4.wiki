@@ -79,8 +79,9 @@ ZAdd/ZRem要O(M*log(N))，N是set大小，M是添加的新元素个数，ZRangeB
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
 
 ### 2.8 Lua Script
-Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。 [Lua](http://www.lua.org/)号称很快很快，互联网公司里的各路Proxy都用它来编写分发逻辑。
+Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。 
 
+* [Lua](http://www.lua.org/)自命在Script语言里是最快的。
 * 整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
 * Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
