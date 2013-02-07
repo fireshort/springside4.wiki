@@ -31,13 +31,13 @@
 
 * [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，如果key还不存在时创建key并设原值为0。IncrByFloat专门针对float，没有对应的decr版本？上负数。
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
-* [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set。
+* [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set，并发时的最爱。
 * [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。
 * [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
 * [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位设为1。
 * [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定的数据格式比如字段定长的有用，json格式就没什么用。
 
-常用命令的复杂度都是O(1)，做Cache，做Counter，存Session都很好用。
+常用命令的复杂度都是O(1)，做Cache，做Counter，做全局自增序列，存Session都很好用。
 
 还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
 
@@ -51,7 +51,7 @@ Key-HashMap结构，相比String类型JSON格式的Value，可以只读取/更�
 ### 2.4 List
 List是一个双向链表，支持双向的Pop/Push，一般从左端入列，右端出列，下标从0开始，也是从左到右，负数时则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(出来返回给client的同时，把自己的影子留在另一个火坑里)，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度，都是O(1)的好孩子。
 
-还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 
+还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，分页最爱。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 
 
 队列的直接操作多是O(N)的贵家伙。LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。想想它是个链表的数据结构，一切就很容易理解了。因为List的值不唯一，所以LREM要遍历全部元素，所以是O(N)，而Set和Sorted Set只要O(log(N))。因为是链表而不是数组，所以按下标访问的LIndex/LSet也是O(N)，这是POP/PUSH只要O(1)的代价。其余LTrim/LRange的N是按它要处理的元素数量来计算，很合理。
 
@@ -73,7 +73,7 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
-ZAdd/ZRem要O(M*log(N))，N是set大小，M是添加的新元素个数，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果个数。N还好Log了一下，1万大小的Set，复杂度也就等于4而已，但M如果返回得多时就跑不掉了。
+sorted set的实现是hash table(element->score)和skip list(score->element,按score排序)的混合体，所以ZAdd/ZRem是O(log(N))，hashTable只要O(1)，主要花在插入/删除skip list上。ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，M如果很大那谁也没办法了。
 
 ### 2.7 事务
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 隔离级别是这边事务一天不提交，那边另一个事务还是看到旧的值。 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务会失败。
