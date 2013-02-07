@@ -183,7 +183,7 @@ Sentinel有两个可提升的地方，一是如果master 主动shutdown，有办
 
 ### 5.6 Client的高可用性
 基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
-但是Jedis还没集成sentinel,只有一个热心网友提交了[pull request](https://github.com/xetorthio/jedis/pull/370)
+但Jedis正在集成sentinel，已经merge了热心网友的PullRequest。
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？什么时候可以重新作为一个可选的master？)
 
@@ -235,7 +235,11 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 不需要[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装，因为Jedis已足够简单，所以它没有像对MongoDB java driver的封装那样能简化代码，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。
 
-Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，一般需要重新设置。
+Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，要自行重新设置。
+
+Jedis当前实现里的blocking pop函数不能被executorService.shutdownNow()中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。
+
+有一段非正式的[JUniRedis](https://gist.github.com/ib84/1159990)，能从master读出slave的地址，把写操作发给master，读操作随机给slave。
 
 ## 9. Windows的版本
 Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个，暂时基于Redis 2.4版本。 https://github.com/MSOpenTech/redis
