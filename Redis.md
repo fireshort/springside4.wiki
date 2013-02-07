@@ -234,7 +234,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 ## 8. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，也是Java里唯一的Redis官方推荐。
 
-[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样能大幅简化代码，顶多就是加强了pipeline和transact状态下的coding和校验，所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。不过有空还是可以翻翻[它的代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
+[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样能大幅简化代码，顶多就是加强了pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。不过有空还是可以翻翻[它的代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
 
 Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，要自行重新设置。
 
