@@ -8,7 +8,7 @@
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快(在大家都是单CPU的时候)。
-* 丰富的数据结构，超越了一般的Key-Value数据库。组合使用各种结构，限制Redis用途的只会是你自己的想象力。
+* 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合使用各种结构，限制Redis用途的只会是你自己的想象力。
 * 因为是个人作品，Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * antirez认为2.6版已经成熟，2013年的精力会放在HA和Scalability上，也就是Redis-Sentinel和Redis-Cluster了。
 
@@ -19,15 +19,15 @@
 
 ## 2. 数据结构
 ### 2.1 Key
-* Key 可以是任意类型，最后都存成byte[]。
-* Key 不能太长，比如1024字节，但antirez也不追求太短，要表达清楚意思才好。他私人建议用":"分隔表名，用"."作为单词间的连接。
+* Key 可以是任意类型，最后都存成byte[]，最大512M。
+* Key 不能太长，比如1024字节，但antirez喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:1234:reply.to"。
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "KEYS a*" , "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
-* [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时才rename)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(从此db到彼db/从此server到彼server)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的存储类型、闲置时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value的持久化，可用于Server间同步某个key)
+* [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时才rename)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(从此db到彼db/从此server到彼server)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的存储类型如ziplist、闲置时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value的持久化，可用于Server间同步某个key)
 
 ### 2.2 String
-最普通的key-value类型，说是String，其实是任意的byte[]，除了最最基本的get/set， Redis也喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
+最普通的key-value类型，说是String，其实是任意的byte[]，比如图片。除了最最基本的get/set， Redis也喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
 * [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，如果key还不存在时创建key并设原值为0。IncrByFloat专门针对float，没有对应的decr版本？上负数。
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
@@ -49,11 +49,11 @@ Key-HashMap结构，相比String类型JSON格式的Value，可以只读取/更�
 一般操作复杂度是O(1)，要操作多个域时就是O(N)，N是域的数量。
 
 ### 2.4 List
-Redis里可以当双向链表来用，支持双向的Pop/Push，一般从左端入列，右端出列，下标也是从左到右从0开始，负数时则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(出来返回给client的同时，把自己的影子留在另一个火坑里)，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度，都是O(1)的好孩子。
+List是一个双向链表，支持双向的Pop/Push，一般从左端入列，右端出列，下标从0开始，也是从左到右，负数时则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(出来返回给client的同时，把自己的影子留在另一个火坑里)，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度，都是O(1)的好孩子。
 
 还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 
 
-队列的直接操作多是O(N)的贵家伙，一定要用得清楚明白。LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。O(N)的一个原因是List的值不唯一，所以LREM是O(N)，而Set和Sorted Set只要O(log(N))。
+队列的直接操作多是O(N)的贵家伙。LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。想想它是个链表的数据结构，一切就很容易理解了。因为List的值不唯一，所以LREM要遍历全部元素，所以是O(N)，而Set和Sorted Set只要O(log(N))。因为是链表而不是数组，所以按下标访问的LIndex/LSet也是O(N)，这是POP/PUSH只要O(1)的代价。其余LTrim/LRange的N是按它要处理的元素数量来计算，很合理。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 解决方法之一是加多一个sorted set，以分发时间为score，用户把job做完了之后要去消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
 
@@ -95,6 +95,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
 * 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以开50条线程(默认)，SET 随机6M条左右key是21字节长，value是128字节长的数据进去, 又再GET出来。
 * 如果要一次发送多条指令，PipeLining模式会更快，因为它在设计上正视了网络往返的时间。更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
+* SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
 
 ## 4. 容量
