@@ -138,7 +138,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 **AOF文件**:
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
-* 一般配置成每秒调用一次fsync将数据写到磁盘，坏处是操作系统非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* 一般配置成每秒调用一次fdatasync将数据写到磁盘，坏处是操作系统非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
 * AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后的大小的一倍时触发。
 * Redis协议的内容，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
@@ -151,6 +151,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * 有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
+* 2.4版以后，fdatasync是由另一条线程来执行了，因为它实在太影响主线程性能。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
