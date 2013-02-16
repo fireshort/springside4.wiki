@@ -259,7 +259,7 @@ Windows版本方便单机调测，但Redis并没有提供，好在微软提供�
 ## 10. 成功案例
 * Github,  flickr, 新浪微博
 * [Discourge](https://github.com/discourse/discourse) : We use Redis for our job queue, rate limiting, as a cache and for transient data.
-* [Instagram] (http://highscalability.com/blog/2011/12/6/instagram-architecture-14-million-users-terabytes-of-photos.html) Redis powers their main feed, activity feed, sessions system, and other services.
+* [Instagram] (http://highscalability.com/blog/2011/12/6/instagram-architecture-14-million-users-terabytes-of-photos.html) Redis powers their main feed, activity feed, sessions system, and [other services](http://highscalability.com/blog/2012/4/16/instagram-architecture-update-whats-new-with-instagram.html).
 * [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100% Redis，MySQL只用于创建新需求用到的sorted set, 300K QPS.
 * [Tumblr] (http://highscalability.com/blog/2012/2/13/tumblr-architecture-15-billion-page-views-a-month-and-harder.html),22 Redis servers. Each server has 8 - 32 instances so 100s of Redis instances are used for backend storage for dashboard notifications and other services. 正在替换另外30台memcached. Redis has been completely problem free and the community is great. 
 * [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase),混合使用MySQL、Membase与Redis作为存储。
