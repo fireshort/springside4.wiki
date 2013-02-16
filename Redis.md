@@ -81,8 +81,8 @@ sorted set的实现是hash table(element->score)和skip list(score->element,按s
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以进行任意的操作，get/set的都是原有数据。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
 
 * 它仅仅是保证事务里的操作会被连续独占的执行。
-* 它没有隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外的查询，返回的数据不一样的问题。
-* 它不保证指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对。在Exec前发现低级错误，全部指令都不会执行，但这种错在生产环境很少发生。另一种是相对隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。
+* 它没有隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
+* 它不保证指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，则全部指令都不会执行，但这种错在生产环境很少发生。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。
 
 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务就不会被执行。
 
