@@ -255,3 +255,7 @@ Jedis当前实现里的blocking pop函数不能被executorService.shutdownNow()�
 ## 9. Windows的版本
 Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个，暂时基于Redis 2.4版本。 https://github.com/MSOpenTech/redis
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里 https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
+
+## 10. 成功案例
+* Github, Stackoverflow,  flickr, 新浪微博
+* [Discourge](https://github.com/discourse/discourse) : We use Redis for our job queue, rate limiting, as a cache and for transient data.
