@@ -8,9 +8,10 @@
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快(在大家都是单CPU的时候)。
-* 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合使用各种结构，限制Redis用途的是你自己的想象力。
-* 因为是个人作品，Redis的代码量也就1万行左右，大多选择了比较Simple的做法，使得普通公司而不是文艺公司也可以吃透它。
-* antirez认为2.6版已经成熟，2013年的精力会放在HA和Scalability上，也就是Redis-Sentinel和Redis-Cluster了。
+* 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
+* 因为是个人作品，Redis的代码量也就1万行左右，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
+* [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者对上面三点的自白。
+* 作者认为2.6版的功能已经成熟，2013年的精力会放在HA与Scalability上，也就是Redis-Sentinel和Redis-Cluster。
 
 ### 1.3 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
@@ -19,23 +20,22 @@
 
 ## 2. 数据结构
 ### 2.1 Key
-* Key 可以是任意类型，最后都存成byte[]。
 * Key 不能太长，比如1024字节，但antirez也不喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:1234:reply.to"。
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "KEYS a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
-* [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)(仅当new key不存在时才rename)、[Move](http://redis.readthedocs.org/en/latest/key/move.html)/[Migrate](http://redis.readthedocs.org/en/latest/key/migrate.html)(从此db到彼db/从此server到彼server)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)/[Object](http://redis.readthedocs.org/en/latest/key/object.html)(Key的类型/对象的存储类型如ziplist、闲置时间)、[Dump](http://redis.readthedocs.org/en/latest/key/dump.html)/[Restore](http://redis.readthedocs.org/en/latest/key/restore.html)(value的持久化，可用于Server间同步某个key)
+*其他常用命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)。
 
 ### 2.2 String
 最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。除了最最基本的get/set， Redis也喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
-* [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，如果key还不存在时创建key并设原值为0。IncrByFloat专门针对float，没有对应的decr版本？上负数。
+* [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，如果key还不存在时创建key并设原值为0。IncrByFloat专门针对float，没有对应的decr版本？用负数。
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
 * [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set，并发时的最爱。
 * [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。
 * [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
 * [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的访问用户，每个用户有一个offset，今天进来的话就把那个位设为1。
-* [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定的数据格式比如字段定长的有用，json格式就没什么用。
+* [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定数据格式如字段定长的有用，json就没什么用。
 
 常用命令的复杂度都是O(1)，做Cache，做Counter，做全局自增序列，存Session都很好用。
 
@@ -49,11 +49,11 @@ Key-HashMap结构，相比String类型JSON格式的Value，可以只读取/更�
 一般操作复杂度是O(1)，要同时操作多个域时就是O(N)，N是域的数量。
 
 ### 2.4 List
-List是一个双向链表，支持双向的Pop/Push，一般从左端入列，右端出列，下标从0开始，也是从左到右，负数时则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(弹出来返回给client的同时，把自己的影子留在另一个火坑里)，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度，都是O(1)的好孩子。
+List是一个双向链表，支持双向的Pop/Push，一般从左端入列，右端出列，下标从0开始，也是从左到右，负数时则从右到左。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(X指List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(B指阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(弹出来返回给client的同时，把自己又推入另一个list)，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度，所有操作都是O(1)的好孩子。
 
 还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，分页最爱。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 
 
-队列的直接操作多是O(N)的贵家伙。LSet、LInsert、LRem 的N是List长度，LIndex的N是下标的值，LTrim的N是移除元素的个数，LRange的N是start的值+列出元素的个数。想想它是个链表的数据结构，一切就很容易理解了。因为List的值不唯一，所以LREM要遍历全部元素，所以是O(N)，而Set和Sorted Set只要O(log(N))。因为是链表而不是数组，所以按下标访问的LIndex/LSet也是O(N)，这是POP/PUSH只要O(1)的代价。其余LTrim/LRange的N是按它要处理的元素数量来计算，很合理。
+队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LREM要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表。LTrim的N是移除元素的个数。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
 * 解决方法之一是加多一个sorted set，分发的时候同时分发到list与sorted set，以分发时间为score，用户把job做完了之后要去ZREM消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
@@ -78,11 +78,11 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 sorted set的实现是hash table(element->score)和skip list(score->element,按score排序)的混合体，所以ZAdd/ZRem是O(log(N))，hashTable只要O(1)，主要花在插入/删除skip list上。ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，M如果很大那谁也没办法了。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以进行任意的操作，get/set的都是原有数据。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
 
 * 它仅仅是保证事务里的操作会被连续独占的执行。
-* 它没有隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
-* 它不保证指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，则全部指令都不会执行，但这种错在生产环境很少发生。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。
+* 它没有锁和隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
+* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，则全部指令都不会执行，但这种错在生产环境很少发生。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。
 
 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务就不会被执行。
 
@@ -160,7 +160,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 ### 5.2 Master-Slave复制
 * 可以在配置文件、命令行参数、以及执行SlaveOf指令来设置。
 * 当前版本，一旦执行SlaveOf， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
-* antirez在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)
+* antirez在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master中会拨出一小段内存来存放要发给slave的指令，如果salve短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
 * 测试表明同步延时非常小。
 * 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 
