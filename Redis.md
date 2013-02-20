@@ -253,8 +253,11 @@ Jedis当前实现里的blocking pop函数不能被executorService.shutdownNow()�
 有一段非正式的[JUniRedis](https://gist.github.com/ib84/1159990)，能从master读出slave的地址，把写操作发给master，读操作随机给slave。
 
 ## 9. Windows的版本
-Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个，暂时基于Redis 2.4版本。 https://github.com/MSOpenTech/redis
-因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里 https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
+Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个，https://github.com/MSOpenTech/redis 稳定版是Redis 2.4版本，如果要用Lua脚本，就要用它的2.6 alpha分支。
+ 
+因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里
+* https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
+* https://github.com/MSOpenTech/redis/tree/2.6_alpha/msvs/bin/release
 
 ## 10. 成功案例
 * Github,  flickr, 新浪微博
