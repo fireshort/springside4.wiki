@@ -55,13 +55,11 @@ List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastru
 还支持对队列内容的直接操作，按下标访问时从0开始，队列从左到右算，下标为负数时则从右到左。
 [LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，分页最爱。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 
 
-队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LRem要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表。LTrim的N是移除元素的个数。
+队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LRem要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表，除非下标正好是队头和队尾。LTrim的N是移除元素的个数。
 
-多个Client都被阻塞了，当有元素来时谁先被阻塞谁先被服务。
-
-因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
-* 解决方法之一是加多一个sorted set，分发的时候同时分发到list与sorted set，以分发时间为score，用户把job做完了之后要去ZREM消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
-* 另一个做法是多加一个worker自己的list，弹出改用RPushLPop放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
+因为有blocking版本的pop函数，可以当Message Queue来用。多个Client都被阻塞了，当有Element入列时谁先被阻塞谁先被服务。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
+* 解决方法之一是加多一个sorted set，分发的时候同时发到list与sorted set，以分发时间为score，用户把job做完了之后要用ZREM消掉sorted set里的job，并且定时从sorted set中取出超时没有完成的任务，重新放回list。
+* 另一个做法是为每个worker多加一个的list，弹出任务时改用RPushLPop，将job同时放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
 
 ### 2.5 Set
 Set就是Set，还提供一些交集，并集，差集的集合操作，底层实现也是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)。
