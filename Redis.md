@@ -197,13 +197,13 @@ Sentinel有两个可提升的地方，一是如果master 主动shutdown，有办
 ### 5.5 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
-如果要求更高，可以自己写程序读取AOF文件，把指令转发给远处的站点，反正里头的内容就是Redis协议。
+如果要求更高，可以自己写程序读取AOF文件(反正里头的内容就是Redis协议)，或者冒充一个Slave，把指令转发给远处的站点。
 
 ### 5.6 Client的高可用性
 基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
-但Jedis正在集成sentinel，已经merge了热心网友的PullRequest。
+Jedis正在集成sentinel，已经merge了热心网友的PullRequest。
 
-[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读，学术名词是ReadOne-WriteAll-tx(see [NoSQL数据库的分布式算法](http://blog.nosqlfan.com/html/4139.html)), 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但节点死掉重新起来后怎么重新同步？什么时候可以重新作为一个可选的master？)
+[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读， 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但有些节点成功有些节点失败如何处理? 节点死掉重新起来后怎么重新同步?什么时候可以重新Ready?)
 
 另外如Ruby写的[redis_failover](https://github.com/ryanlecompte/redis_failover)，也是抛开了Redis Sentinel，基于ZooKeeper的临时方案。
 
@@ -222,8 +222,8 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 ***指令***
 * [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
 * 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。
-* 还有AOF与RDB文件的保存情况，以及master-slave的关系也要重点监控。
-* Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
+* 还有重点监控 AOF与RDB文件的保存情况，以及master-slave的关系。
+* Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置为0。
 * [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
 
 **其他**
@@ -244,9 +244,9 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 有一个expires map专门放设了expire time的key及其expire时间戳。
 * 当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
 * 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉只有天知道。
-* 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
-* 如果Slave节点也要接客提供读服务，判断到key已过期时，返回Null给client，但不会主动删除。
-* 写RDB、或重写AOF时也会对Key进行超时判断，已超时的key不会写入文件。
+* 上述主动清理只会在master进行，删除时master的AOF文件插入一条DEL，slave们会收到从master发过来的DEL指令。
+* 如果Slave节点也要接客提供读服务，判断到key已过期时，返回null给client，但不会主动删除。
+* 写RDB或重写AOF时，已超时的key不会写入文件。
 * 《Redis设计与实现》中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
 
 **[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
