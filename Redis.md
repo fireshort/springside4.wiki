@@ -135,7 +135,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 5. 高可用性
 ### 5.1 持久化
 * 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
-* 《Redis设计与实现》: [RDB](http://www.redisbook.com/en/latest/internal/rdb.html)/[AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
+* 《Redis设计与实现》： [RDB](http://www.redisbook.com/en/latest/internal/rdb.html) 与 [AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
 
 **RDB文件**:
 * 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html)，可以配置复合的重写触发条件，默认是1分钟内改了1万次，或5分钟内改了10次，或15分钟内改了1次。 
@@ -162,8 +162,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 
 **其他**:
-* 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
-* 执行指令[BgSave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
+* 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就会丢失。
 
 ### 5.2 Master-Slave复制
 * 可以在配置文件、命令行参数、以及执行SlaveOf指令来设置Slave。
@@ -215,7 +214,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 ### 6.1 配置
 
-可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到不重启服务的修改配置参数的效果。
+可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到维护人员最爱的不重启服务而修改参数的效果。
 
 ### 6.2 监控与维护
 综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
@@ -230,8 +229,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 **其他**
 * SlowLog 检查慢操作(见2.性能)
 * 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
-* 用redis-check-aof/redis-check-dump 修复烂掉的文件。
-* 在系统闲时调用 BgRewriteAOF 重写AOF文件。
+* 在系统农闲时调用 [BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html) 重写AOF文件。
 
 **三方工具**
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
@@ -241,13 +239,14 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
 
 ## 7. 其他
-**[过期数据清除](http://redis.io/commands/expire)** ,过期数据的清除从来不容易，为每一条key设置timer到点立刻删除的消耗太大，Redis使用了一种相对务实的做法。
+**[过期数据清除](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法。
 
-* 有一个expires map专门放有expire time的key及其expire timestamp。
-* 当client主动访问key、或写RDB、或重写AOF时，会先进行超时判断。
-* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。
+* 有一个expires map专门放设了expire time的key及其expire时间戳。
+* 当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
+* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉是只有天知道的。
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
-* 只读的子节点会判断到key已过期，返回Null给client，但不会主动删除。
+* 如果Slave节点也要接客提供读服务，判断到key已过期时，返回Null给client，但不会主动删除。
+* 写RDB、或重写AOF时也会对Key进行超时判断，已超时的key不会写入文件。
 * <Redis设计与实现>中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
 
 **[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
@@ -255,23 +254,23 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 ## 8. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，也是Java里唯一的Redis官方推荐。
 
-[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样能大幅简化代码，顶多就是加强了一点点点pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。有兴趣的可以翻翻[它的代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
+[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样大幅简化代码，顶多就是加强了一点点点pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。有兴趣的可以翻翻[它的JedisConnection代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
 
-Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，要自行重新设置。
+Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，必须自行重新设置。
 
-Jedis当前实现里的blocking pop函数不能被executorService.shutdownNow()中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。
+Jedis当前实现里的blocking pop函数，应用执行ExecutorService.shutdownNow()中断线程时并不能把它中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。
 
 有一段非正式的[JUniRedis](https://gist.github.com/ib84/1159990)，能从master读出slave的地址，把写操作发给master，读操作随机给slave。
 
 ## 9. Windows的版本
-Windows版本方便单机调测，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁(但redis作者拒绝合并到master)，https://github.com/MSOpenTech/redis 稳定版是Redis 2.4版本，如果要用Lua脚本，就要用它的2.6 alpha分支。
+Windows版本方便应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，但redis作者拒绝合并到master中。https://github.com/MSOpenTech/redis 目前的稳定版是2.4版本，如果要用Lua脚本，就要用它的2.6 alpha分支。
  
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里：
 * https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
 * https://github.com/MSOpenTech/redis/tree/2.6_alpha/msvs/bin/release
 
 ## 10. 成功案例
-* 大户：Github,  flickr, 新浪微博。
+* 大户：Github, flickr, 新浪微博。
 * [Tumblr] (http://highscalability.com/blog/2012/2/13/tumblr-architecture-15-billion-page-views-a-month-and-harder.html),22 Redis servers. Each server has 8 - 32 instances so 100s of Redis instances are used for backend storage for dashboard notifications and other services. 正在替换另外30台memcached. Redis has been completely problem free and the community is great. 
 * [Instagram] (http://highscalability.com/blog/2011/12/6/instagram-architecture-14-million-users-terabytes-of-photos.html) Redis powers their main feed, activity feed, sessions system, and [other services](http://highscalability.com/blog/2012/4/16/instagram-architecture-update-whats-new-with-instagram.html).
 * [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) 2 Dell R610 Redis servers for distribute caching layer.
