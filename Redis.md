@@ -57,7 +57,7 @@ List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastru
 
 队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LRem要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表，除非下标正好是队头和队尾。LTrim的N是移除元素的个数。
 
-因为有blocking版本的pop函数，可以当Message Queue来用。多个Client都被阻塞了，当有Element入列时谁先被阻塞谁先被服务。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
+因为有blocking版本的pop函数，可以当Message Queue来用。多个Client都被阻塞，当有Element入列时谁先被阻塞谁先被服务。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
 * 解决方法之一是加多一个sorted set，分发的时候同时发到list与sorted set，以分发时间为score，用户把job做完了之后要用ZREM消掉sorted set里的job，并且定时从sorted set中取出超时没有完成的任务，重新放回list。
 * 另一个做法是为每个worker多加一个的list，弹出任务时改用RPushLPop，将job同时放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
 
@@ -77,23 +77,25 @@ Set就是Set，还提供一些交集，并集，差集的集合操作，底层�
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
-sorted set的实现是hash table(element->score,实现ZScore及判断element是否在集合内)和skip list(score->element,按score排序)的混合体。 [skip list](http://www.redisbook.com/en/latest/internal-datastruct/skiplist.html)，有点像平衡二叉树那样，不同范围的值被分成一层一层的。ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，如果一次命中很多元素M如果很大那谁也没办法了。
+sorted set的实现是hash table(element->score, 用于实现ZScore及判断element是否在集合内)，和skip list(score->element,按score排序)的混合体。 [skip list](http://www.redisbook.com/en/latest/internal-datastruct/skiplist.html)，有点像平衡二叉树那样，不同范围的score被分成一层一层，每层是一个按score排序的链表。
+
+ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可能很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，如果一次命中很多元素M很大那谁也没办法了。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到队列里。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到一个队列里。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的。 注意，Redis里的事务与我们平时的事务概念很不一样：
 
 * 它仅仅是保证事务里的操作会被连续独占的执行。
 * 它没有锁和隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
-* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，则全部指令都不会执行，但这种错在生产环境很少发生。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。如果事务执行到一半redis被KILL，已经执行的当然也不会被回滚。
+* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，在2.6版中全部指令都不会执行。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，这种错误只有在指令运行后才能发现，这时候第一句成功，第二句失败。如果事务执行到一半redis被KILL，已经执行的指令同样也不会被回滚。
 
 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的客户端改变，比如某个list已被别的客户端push/pop过了，整个事务队列都不会被执行。
 
-* 《Redis设计与实现》中的详述 http://www.redisbook.com/en/latest/feature/transaction.html
+《Redis设计与实现》中的详述 http://www.redisbook.com/en/latest/feature/transaction.html
 
 ### 2.8 Lua Script
 Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。 
 
-* [Lua](http://www.lua.org/)自命在Script语言里是最快的。
+* [Lua](http://www.lua.org/)自命在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
 * Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
