@@ -25,7 +25,7 @@
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "KEYS a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
-*其他常用命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)。
+* 其他常用命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)。
 
 ### 2.2 String
 最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。除了最最基本的get/set， Redis也喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
@@ -102,7 +102,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事。
 * [官方文档关于各种产生Latency的原因的分析] (http://www.redis.io/topics/latency)
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET 就可以开50条线程(默认)，SET 随机6M条左右key是21字节长，value是128字节长的数据进去, 又再GET出来。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET” 就可以开50条线程(默认)，SET 随机6M条左右(执行10万次，key在0-10万次间随机)，key是21字节长，value是128字节长的数据进去, 又再GET出来。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
@@ -116,9 +116,9 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
 
-**内存占用**:
+**内存占用**：
 * 测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了239个字节。
-* Redis内部用了ziplist/intset的结构优化hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用。
+* Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构优化hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
 **Sharding**:
@@ -132,14 +132,14 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 
 **RDB文件**:
-* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置写Snapshot的复合触发条件，默认是1分钟内改了1万次或5分钟内改了10次或15分钟内改了1次。 
+* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置复合的重写触发条件，默认是1分钟内改了1万次或5分钟内改了10次或15分钟内改了1次。 
 * RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写RDB。
 * 先写到临时文件再Rename，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，方法是是字符串的LZF算法 和String形式的数字变回int形式存储。
 
 **AOF文件**:
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
-* 一般配置成每秒调用一次fdatasync将数据写到磁盘，坏处是操作系统非正常关机时，可能会丢1秒的数据。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* 一般配置成每秒调用一次fdatasync将操作系统的缓存数据刷到磁盘，坏处是操作系统非正常关机时，可能会丢1秒的数据(Redis本身死掉不会丢)。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
 * AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后的大小的一倍时触发。
 * Redis协议的内容，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
