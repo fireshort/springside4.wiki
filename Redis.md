@@ -103,27 +103,27 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 ## 3. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
-* 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，多一次外部访问都心痛。
-* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事。
+* 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
+* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构的快了。
 * [官方文档关于各种产生Latency的原因的分析] (http://www.redis.io/topics/latency)
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET” 就可以开50条线程(默认)，SET 随机6M条左右(执行10万次，key在0-10万次间随机)，key是21字节长，value是128字节长的数据进去, 又再GET出来。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET” 就可以开50条线程(默认)，SET 随机6M条左右(执行10万次，key在0-10万间随机)，key长21字节，value长128字节的数据, 又再GET出来。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
-* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，某个请求占掉10毫秒是件大事情。
+* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
 * 其他小Tips: 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。与Redis在同一台机器时用本地Socket而不是TCP连接。
 
 ## 4. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
-* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程会自己创建那个Page的副本(每页4K)，不会影响到子进程，父爱如山)，留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
+* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程自己创建那个Page的副本-每页4K，不会影响到子进程，父爱如山)，留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
-* 原来2.0版的VM(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
+* 原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
 
 **内存占用**：
-* 测试表明，stirng类型需要90字节的额外代价，就是说key1个字节，value1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了239个字节。
-* Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构优化hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用。
+* 测试表明，string类型需要90字节的额外代价，就是说key 1个字节，value 1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了239个字节。
+* Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
 **Sharding**:
@@ -141,7 +141,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置复合的重写触发条件，默认是1分钟内改了1万次或5分钟内改了10次或15分钟内改了1次。 
 * RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写RDB。
 * 先写到临时文件再Rename，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
-* 可配置是否进行压缩，方法是是字符串的LZF算法 和String形式的数字变回int形式存储。
+* 可配置是否进行压缩，压缩方法是是字符串的LZF算法，以及将string形式的数字变回int形式存储。
 
 **AOF文件**:
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
