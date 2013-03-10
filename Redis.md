@@ -165,10 +165,10 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就会丢失。
 
 ### 5.2 Master-Slave复制
-* 可以在配置文件、命令行参数、以及执行SlaveOf指令来设置Slave。
-* 当前版本，一旦执行SlaveOf， slave会清掉自己的所有数据，执行一次全同步--Master要BgSave出自己的一个RDB Snapshot文件，发给Slave。然后再增量同步-- Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
-* 在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
-* 测试表明同步延时非常小。
+* slave可以在配置文件、启动命令行参数、以及执行SlaveOf指令来设置自己是奴隶。
+* 当前版本，slave一旦执行SlaveOf， 就会清掉自己的所有数据，然后执行一次全同步--master要BgSave出自己的一个RDB Snapshot文件发给slave。然后再进行增量同步-- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
+* 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
+* 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发。
 * 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 
 ### 5.3 Fail-Over
