@@ -1,6 +1,6 @@
 ## 1. Overview
 ### 1.1 资料
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学。
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学巨作，有时间看完它，后面整份文档都可以忽略了。
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
