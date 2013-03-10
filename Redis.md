@@ -5,7 +5,7 @@
 * [作者的微博] (http://antirez.com/)
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学巨作，深入了解内部实现机制。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
-* [\<Redis in Action\>](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章。
+* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快(在大家都是单CPU的时候)。
@@ -222,32 +222,32 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 ***指令***
 * [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
 * 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。
-* 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
+* 还有AOF与RDB文件的保存情况，以及master-slave的关系也要重点监控。
 * Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
 * [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
-* 配置sentinel的notify.sh脚本对所有事件告警或自己用PING/INFO监控节点状态(见5.3.3)
+* 监控节点并向监控系统告警：配置sentinel的notify.sh脚本，或自己用PING/INFO监控节点状态(见5.3.3)
 * 在系统农闲时调用 [BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html) 重写AOF文件。
 
 **三方工具**
-* [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的DashBoard，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
-* [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但应该只适用于Key的数量不太多时，[Demo](http://dubbelboer.com/phpRedisAdmin/)。
-* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python，Instagram出品，用户获得Monitor的输出后交给它进行统计分析。由于Monitor输出的格式在版本间有变化，要去github下最新版。
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
-* [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
+* [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的web应用，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor指令影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
+* [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php的Web应用，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但它的界面应该只适用于Key的数量不太多的情况，[Demo](http://dubbelboer.com/phpRedisAdmin/)。
+* [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python的命令行，Instagram出品，用户自行获得Monitor的输出后发给它进行统计分析。由于Monitor输出的格式在Redis版本间不一样，要去github下最新版。
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python的命令行，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
+* [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby的命令行，antirez自己写的，统计数据分布情况。
 
 ## 7. 其他
-**[过期数据清除](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法。
+**[过期数据清除](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法：
 
 * 有一个expires map专门放设了expire time的key及其expire时间戳。
 * 当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
-* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉是只有天知道的。
+* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉只有天知道。
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
 * 如果Slave节点也要接客提供读服务，判断到key已过期时，返回Null给client，但不会主动删除。
 * 写RDB、或重写AOF时也会对Key进行超时判断，已超时的key不会写入文件。
-* <Redis设计与实现>中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
+* 《Redis设计与实现》中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
 
 **[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
 
