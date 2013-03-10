@@ -138,17 +138,17 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 《Redis设计与实现》: [RDB](http://www.redisbook.com/en/latest/internal/rdb.html)/[AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
 
 **RDB文件**:
-* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置复合的重写触发条件，默认是1分钟内改了1万次或5分钟内改了10次或15分钟内改了1次。 
-* RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写RDB。
+* 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html)，可以配置复合的重写触发条件，默认是1分钟内改了1万次，或5分钟内改了10次，或15分钟内改了1次。 
+* RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写文件。
 * 先写到临时文件再Rename，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
-* 可配置是否进行压缩，压缩方法是是字符串的LZF算法，以及将string形式的数字变回int形式存储。
+* 可配置是否进行压缩，压缩方法是字符串的LZF算法，以及将string形式的数字变回int形式存储。
 
 **AOF文件**:
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
-* 一般配置成每秒调用一次fdatasync将操作系统的文件缓存刷到磁盘，当操作系统非正常关机时，可能会丢失不超过2秒的数据(Redis自己死掉不会丢)。 如果设为fsync always，性能只剩几百TPS，不用考虑。
-* 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
-* AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后的大小的一倍时触发。
-* Redis协议的内容，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
+* 一般配置成每秒调用一次fsync/fdatasync将操作系统的文件缓存刷到磁盘，当操作系统非正常关机时，可能会丢失不超过2秒的数据(Redis自己死掉不会丢)。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* 如果使用了AOF，重启时只会从AOF文件载入数据，不会再管RDB文件。 
+* AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后大小的一倍时触发。
+* [Redis协议](http://redis.io/topics/protocol)，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
 
 RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
@@ -157,18 +157,18 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
-* RDB默认触发规则1分钟1万次太容易了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB。
+* RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
-* 2.4版以后，写入AOF时的fdatasync是由另一条线程来执行，不会再阻塞主线程。
+* 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
 * 执行指令[BgSave](http://redis.readthedocs.org/en/latest/server/bgsave.html) 可触发rdb存盘，[BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html)可触发aof重写。
 
 ### 5.2 Master-Slave复制
-* 可以在配置文件、命令行参数、以及执行SlaveOf指令来设置。
-* 当前版本，一旦执行SlaveOf， slave会清掉自己的所有数据，执行一次全同步：Master要bgsave出自己的一个RDB文件，发给Slave。然后再增量同步: Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
-* antirez在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master中会拨出一小段内存来存放要发给slave的指令，如果salve短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
+* 可以在配置文件、命令行参数、以及执行SlaveOf指令来设置Slave。
+* 当前版本，一旦执行SlaveOf， slave会清掉自己的所有数据，执行一次全同步--Master要BgSave出自己的一个RDB Snapshot文件，发给Slave。然后再增量同步-- Master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
+* 在2.8版本中将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
 * 测试表明同步延时非常小。
 * 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 
@@ -224,7 +224,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
 * 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。
 * 还有AOF与RDB文件的保存情况，master-slave的关系也要重点监控。
-* STAT中信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
+* Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置。
 * [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
 
 **其他**
