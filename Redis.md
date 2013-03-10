@@ -157,7 +157,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
-* 2.4版以后，写AOF时的fdatasync是由另一条线程来执行，不会再阻塞主线程。
+* 2.4版以后，写入AOF时的fdatasync是由另一条线程来执行，不会再阻塞主线程。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
