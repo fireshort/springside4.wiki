@@ -56,7 +56,7 @@ List是一个双向链表，支持双向的Pop/Push，一般从左端入列，�
 
 队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LRem要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表。LTrim的N是移除元素的个数。
 
-一堆Client都被阻塞了，当有元素来时给谁？谁先被阻塞谁先被服务，其他继续阻塞。
+多个Client都被阻塞了，当有元素来时谁先被阻塞谁先被服务。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
 * 解决方法之一是加多一个sorted set，分发的时候同时分发到list与sorted set，以分发时间为score，用户把job做完了之后要去ZREM消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
@@ -78,16 +78,18 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
-sorted set的实现是hash table(element->score,实现ZScore及判断element是否在集合内)和skip list(score->element,按score排序)的混合体。 [skip list](http://www.redisbook.com/en/latest/internal-datastruct/skiplist.html)，有点像平衡二叉树那样，不同范围的值被分成一层一层的，使得ZAdd/ZRem是O(log(N))。ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，M如果很大那谁也没办法了。
+sorted set的实现是hash table(element->score,实现ZScore及判断element是否在集合内)和skip list(score->element,按score排序)的混合体。 [skip list](http://www.redisbook.com/en/latest/internal-datastruct/skiplist.html)，有点像平衡二叉树那样，不同范围的值被分成一层一层的。ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，如果一次命中很多元素M如果很大那谁也没办法了。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到队列里。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
 
 * 它仅仅是保证事务里的操作会被连续独占的执行。
 * 它没有锁和隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
-* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，则全部指令都不会执行，但这种错在生产环境很少发生。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。
+* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，则全部指令都不会执行，但这种错在生产环境很少发生。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，但只有在运行时才能发现，这时候第一句成功，第二句失败。如果事务执行到一半redis被KILL，已经执行的当然也不会被回滚。
 
-还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的事务改变，比如某个list已被别的线程push/pop了，事务就不会被执行。
+还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的客户端改变，比如某个list已被别的客户端push/pop过了，整个事务队列都不会被执行。
+
+* 《Redis设计与实现》中的详述 http://www.redisbook.com/en/latest/feature/transaction.html
 
 ### 2.8 Lua Script
 Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。 
@@ -131,7 +133,8 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 ## 5. 高可用性
 ### 5.1 持久化
-综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
+* 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
+* 《Redis设计与实现》: [RDB](http://www.redisbook.com/en/latest/internal/rdb.html)/[AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
 
 **RDB文件**:
 * 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html), 可以配置复合的重写触发条件，默认是1分钟内改了1万次或5分钟内改了10次或15分钟内改了1次。 
@@ -140,8 +143,8 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 可配置是否进行压缩，方法是是字符串的LZF算法 和String形式的数字变回int形式存储。
 
 **AOF文件**:
-* append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
-* 一般配置成每秒调用一次fdatasync将操作系统的缓存数据刷到磁盘，坏处是操作系统非正常关机时，可能会丢1秒的数据(Redis本身死掉不会丢)。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
+* 一般配置成每秒调用一次fdatasync将操作系统的文件缓存刷到磁盘，当操作系统非正常关机时，可能会丢失不超过2秒的数据(Redis自己死掉不会丢)。 如果设为fsync always，性能只剩几百TPS，不用考虑。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会管RDB文件。 
 * AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后的大小的一倍时触发。
 * Redis协议的内容，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
@@ -149,12 +152,12 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
 **读写性能**:
-* AOF重写和RDB写入都是在fork出进程后，遍历新进程内存顺序写的，既不影响主进程，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
+* AOF重写和RDB写入都是在fork出进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
-* 有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
+* bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
-* 2.4版以后，fdatasync是由另一条线程来执行了，因为它实在太影响主线程性能。
+* 2.4版以后，写AOF时的fdatasync是由另一条线程来执行，不会再阻塞主线程。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是Ctrl+C，或者kill -9 就会丢失数据。
@@ -236,11 +239,14 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby，antirez自己写的，统计数据分布情况。
 
 ## 7. 其他
+**[过期数据清除](http://redis.io/commands/expire)** ,过期数据的清除从来不容易，为每一条key设置timer到点立刻删除的消耗太大，Redis使用了一种相对务实的做法。
 
-**[过期数据清除](http://redis.io/commands/expire)** ,过期数据的清除从来不容易，Redis使用了一种相对务实的做法。
-* 当client主动访问的时候会先进行判断。
+* 有一个expires map专门放有expire time的key及其expire timestamp。
+* 当client主动访问key、或写RDB、或重写AOF时，会先进行超时判断。
 * 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key，可见如果数据不被主动get，它什么时候最终被清理掉是未知的。
 * 上述主动清理只会在master进行，slave们会收到从master发过来的DEL指令，master的AOF文件也会插入一条DEL。
+* 只读的子节点会判断到key已过期，返回Null给client，但不会主动删除。
+* <Redis设计与实现>中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
 
 **[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
 
