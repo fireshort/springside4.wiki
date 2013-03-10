@@ -1,9 +1,9 @@
 ## 1. Overview
 ### 1.1 资料
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学巨作，有时间看完它，后面整份文档都可以忽略了。
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学巨作，深入了解内部实现机制。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * \<Redis in Action\> (Manning, 2013) MEAP版，只有放出来的第一章。
 
@@ -54,7 +54,9 @@ List是一个双向链表，支持双向的Pop/Push，一般从左端入列，�
 
 还支持对队列内容的直接操作，[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，分页最爱。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 
 
-队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LREM要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表。LTrim的N是移除元素的个数。
+队列的直接操作多是O(N)的贵家伙。LRem，LInsert的N是List长度，因为List的值不唯一，所以LRem要遍历全部元素，而Set和Sorted Set只要O(log(N))。LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表。LTrim的N是移除元素的个数。
+
+一堆Client都被阻塞了，当有元素来时给谁？谁先被阻塞谁先被服务，其他继续阻塞。
 
 因为有blocking版本的pop函数，可以当Message Queue来用。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
 * 解决方法之一是加多一个sorted set，分发的时候同时分发到list与sorted set，以分发时间为score，用户把job做完了之后要去ZREM消掉它，定时从sorted set中取出超时没有完成的任务重新放回list。
@@ -76,7 +78,7 @@ Set就是Set，还提供一些交集，并集，差集的集合操作。
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
 * [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
-sorted set的实现是hash table(element->score)和skip list(score->element,按score排序)的混合体，所以ZAdd/ZRem是O(log(N))，hashTable只要O(1)，主要花在插入/删除skip list上。ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，M如果很大那谁也没办法了。
+sorted set的实现是hash table(element->score,实现ZScore及判断element是否在集合内)和skip list(score->element,按score排序)的混合体。 [skip list](http://www.redisbook.com/en/latest/internal-datastruct/skiplist.html)，有点像平衡二叉树那样，不同范围的值被分成一层一层的，使得ZAdd/ZRem是O(log(N))。ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可以很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，M如果很大那谁也没办法了。
 
 ### 2.7 事务
 用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存起来。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的，所以很原子。 所以，Redis里的事务与我们平时的事务概念很不一样。
