@@ -4,13 +4,14 @@
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学巨作，深入了解内部实现机制。
+* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) 继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快(在大家都是单CPU的时候)。
 * 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
-* 因为是个人作品，Redis的代码量也就1万行左右，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
+* 因为是个人作品，Redis的代码量也就2万行左右，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者对上面三点的自白。
 * 作者认为2.6版的功能已经成熟，2013年的精力会放在HA与Scalability上，也就是Redis-Sentinel和Redis-Cluster。
 
