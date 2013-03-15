@@ -111,7 +111,8 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
-* 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。。
+* 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。
+* 持久化的性能见5.1持久化。
 
 ## 4. 容量
 **最大内存**：
@@ -154,7 +155,9 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **读写性能**:
 * AOF重写和RDB写入都是在fork出进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快，在普通PC服务器上把刚才的11G数据写成一个746M的RDB文件大约60秒， 启动时载入一个16G的AOF文件大约100秒。
+* 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 * RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB，可以把每分钟的规则去掉。
+* AOF重写的基础大小默认值64M太小了，完全可以设大一点。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据，如果aof rewrite了30秒，此时操作系统倒掉，30秒数据丢失。
@@ -169,7 +172,6 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 当前版本，slave一旦执行SlaveOf， 就会清掉自己的所有数据，然后执行一次全同步--master要BgSave出自己的一个RDB Snapshot文件发给slave。然后再进行增量同步-- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 * 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
 * 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发。
-* 有建议只在Slave上写RDB和AOF文件，但这样master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 
 ### 5.3 Fail-Over
 #### 5.3.1 概述
