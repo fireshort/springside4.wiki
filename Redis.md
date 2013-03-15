@@ -104,19 +104,19 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 3. 性能
 * 速度太快了，用光了带宽也测不出极限。如果是本地socket直连，incr可以去到很吓人的几十万TPS。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
-* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构的快了。
+* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
 * [官方文档关于各种产生Latency的原因的分析] (http://www.redis.io/topics/latency)
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。实际测试时40K TPS Set的时候就可以把一个CPU占满了。
-* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET” 就可以开50条线程(默认)，SET 随机6M条左右(执行10万次，key在0-10万间随机)，key长21字节，value长128字节的数据, 又再GET出来。
+* 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET” 就可以开50条线程(默认)，SET 随机6M条左右(执行10万次，key在0-10万间随机)，key长21字节，value长128字节的数据。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
-* 其他小Tips: 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。与Redis在同一台机器时用本地Socket而不是TCP连接。
+* 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。。
 
 ## 4. 容量
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
-* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程自己创建那个Page的副本-每页4K，不会影响到子进程，父爱如山)，留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
+* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程自己创建那个Page的副本-每页4K，不会影响到子进程，父爱如山)。留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
@@ -129,7 +129,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 **Sharding**:
 * 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
-* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，所以更多用于做Cache的场景。
+* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，所以只适合做Cache的场景。
 * Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
 
 ## 5. 高可用性
@@ -153,11 +153,11 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
 **读写性能**:
-* AOF重写和RDB写入都是在fork出进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
+* AOF重写和RDB写入都是在fork出进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快，在普通PC服务器上把刚才的11G数据写成一个746M的RDB文件大约60秒， 启动时载入一个16G的AOF文件大约100秒。
+* RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB，可以把每分钟的规则去掉。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据，如果aof rewrite了30秒，此时操作系统倒掉，30秒数据丢失。
-* RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 
