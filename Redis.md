@@ -106,7 +106,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构的快了。
 * [官方文档关于各种产生Latency的原因的分析] (http://www.redis.io/topics/latency)
-* 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。
+* 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。实际测试时40K TPS Set的时候就可以把一个CPU占满了。
 * 自带的redis-benchmark默认只是基于一个很小的数据集进行测试，但可调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET,GET” 就可以开50条线程(默认)，SET 随机6M条左右(执行10万次，key在0-10万间随机)，key长21字节，value长128字节的数据, 又再GET出来。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
@@ -156,7 +156,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * AOF重写和RDB写入都是在fork出进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快，在普通PC服务器上把刚才的1.5G数据写成一个200M的RDB文件大约8秒， 启动时载入一个1.4G的AOF文件大约13秒。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
-* bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据。
+* bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据，如果aof rewrite了30秒，此时操作系统倒掉，30秒数据丢失。
 * RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
