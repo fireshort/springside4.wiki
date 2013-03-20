@@ -123,6 +123,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 **最大内存**：
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
 * 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程自己创建那个Page的副本-每页4K，不会影响到子进程，父爱如山)。留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
+* 同时还要考虑AOF rewrite过程中对新进写入命令的缓存(当aof rewrite结束后会merge进新的aof文件)，留意Background AOF buffer size: 80 MB字样。再考虑slave client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 * 原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
@@ -163,8 +164,8 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **读写性能**
 * AOF重写和RDB写入都是在fork出新进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快。
-* 测试把刚才benchmark的11G数据写成一个1.3的RDB文件，或者等大的AOF文件rewrite，需要80秒。
-* 测试启动时载入一个AOF或RDB文件的速度与上面写入时相同。
+* 测试把刚才benchmark的11G数据写成一个1.3的RDB文件，或者等大的AOF文件rewrite，需要80秒，在redis-info中可查看。
+* 测试启动时载入一个AOF或RDB文件的速度与上面写入时相同，在log中可查看。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
 * bgsave和bgaofrewrite不会被同时执行。
@@ -180,7 +181,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **Trouble Shooting —— 打开AOF导致整个Redis被Block住**
 
-现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令包括redis-cli info都不能被执行。
+现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令包括slave发到master的ping，master发给slave的指令，甚至redis-cli info都不能被执行。
 
 原因分析：
 
@@ -189,8 +190,10 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 打开AOF后， Redis在处理完每个事件后会调用write(2)将变化写入kernel buffer。
 * write(2)时，如果对同一个文件正在执行fdatasync将kernel buffer写入物理磁盘，或者系统级别的sync正在执行，write(2)会被block住，整个Redis会被block住。
 * 如果系统IO繁忙，比如有别的应用在IO，自己应用的AOF rewrite或RDB snapshot，就可能导致fdatasync迟迟未能完成从而block住write(2)，从而block住整个Redis。
+* 为了更清晰的看到fsync的执行时间，可以使用strace -p "pid of redis server"  -T -e trace=fdatasync -f，跟踪系统调用时间。
 * Redis提供了一个自救的方式，当发现文件在执行fdatasync时，不会调用write(2)，只记在应用的buffer里。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write（2），打印“Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。
 * 因此，对于fsync设为everysec时，丢失数据的可能性的严谨说法是：如果有fsync在长时间的执行，write不会被执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fsync运行正常，redis意外关闭没有影响，只有当操作系统crash时，才会造成少于1秒的数据丢失。
+
 
 解决方法：
 * 不写AOF文件，只靠RDB保存数据，如果你能接受几分钟的数据丢失。
