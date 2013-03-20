@@ -173,12 +173,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就会丢失。
 
 ### 5.2 Master-Slave复制
-
-**slaveof执行过程：** 
-* 先执行一次全同步 -- 请求master BgSave出自己的一个RDB Snapshot文件发给slave，slave接收完毕后，清除掉自己的旧数据，然后将RDB载入内存。
-* 再进行增量同步 -- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
-
-其他：
+**概述**
 * slave可以在配置文件、启动命令行参数、以及执行SlaveOf指令来设置自己是奴隶。
 * 比较蠢的是，即使在配置文件里设了slavof，slave启动时依然会先载入AOF文件载入一堆没用的数据，再去执行slaveof。
 * "Slaveof no one"，变成master。
@@ -187,7 +182,19 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 在master执行 redis-cli client list 能看到一个cmd=sync，flag=S的client，注意OMem的变化。
 * Slave可以接收Read-Only的请求。
 
+**slaveof执行过程** 
+* 先执行一次全同步 -- 请求master BgSave出自己的一个RDB Snapshot文件发给slave，slave接收完毕后，清除掉自己的旧数据，然后将RDB载入内存。
+* 再进行增量同步 -- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 
+**Trouble Shooting**
+有时候明明master/slave都活得好好的，突然间就说要重新进行全同步了：
+
+1.Slave显示：# MASTER time out: no data nor PING received...
+
+slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过repl-timeout(默认60秒)都没有收到响应，就会认为Master挂了。如果Master明明没挂但被阻塞住了也会报这个错。可以适当调大repl-timeout。
+
+2.Master显示：# Client addr=10.175.162.123:44670 fd=57 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
+当slave没挂但被阻塞住了，Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说slave型的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭。 有内存的话也可以设大一点。
 
 
 ### 5.3 Fail-Over
@@ -216,12 +223,12 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 * 一是如果master 主动shutdown，有办法通知sentinel主动promote新的master，减少服务中断时间。
 * 二是比起redis-server太原始了，要自己丑陋的以nohup sentinel > logfile 2>&1 & 启动，也不支持shutdown命令，要自己kill pid。
 
-### 5.5 Geographic-Redundancy
+### 5.4 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
 
 如果要求更高，可以自己写程序读取AOF文件(反正里头的内容就是Redis协议)，或者冒充一个Slave，把指令转发给远处的站点。
 
-### 5.6 Client的高可用性
+### 5.5 Client的高可用性
 基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 Jedis正在集成sentinel，已经merge了热心网友的PullRequest。
 
