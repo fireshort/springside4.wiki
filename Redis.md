@@ -140,19 +140,19 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 ## 5. 高可用性
 
-系统出错时，会丢失多少数据，要综合考虑所用的本地持久化配置及Master-Slave配置，fail-over配置及具体出错的情形(比如Master死了，但slave没死。只是Redis死了，操作系统没死等等)。
+系统出错时到底会丢失多少数据，要综合考虑持久化，Master-Slave及Fail-Over配置，以及具体Crash情形，比如Master死了，但slave没死。或者只是Redis死了，操作系统没死等等。
 
 ### 5.1 持久化
 * 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 * 《Redis设计与实现》： [RDB](http://www.redisbook.com/en/latest/internal/rdb.html) 与 [AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
 
-**RDB文件**:
+**RDB文件**
 * 整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html)，可以配置复合的重写触发条件，默认是1分钟内改了1万次，或5分钟内改了10次，或15分钟内改了1次。 
 * RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写文件。
 * 先写到临时文件再Rename，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，压缩方法是字符串的LZF算法，以及将string形式的数字变回int形式存储。
 
-**AOF文件**:
+**AOF文件**
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
 * 一般配置成每秒调用一次fdatasync将kernel的文件缓存刷到磁盘。当操作系统非正常关机时，文件可能会丢失不超过2秒的数据(更严谨的定义见后)。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果设为no，靠操作系统自己的sync，Linux系统一般30秒一次。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会再管RDB文件。 
@@ -161,7 +161,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
-** 读写性能 **:
+**读写性能**
 * AOF重写和RDB写入都是在fork出新进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快。
 * 测试把刚才benchmark的11G数据写成一个1.3的RDB文件，或者等大的AOF文件rewrite，需要80秒。
 * 测试启动时载入一个AOF或RDB文件的速度与上面写入时相同。
@@ -172,13 +172,13 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
 
-** 性能调整 **
+**性能调整**
 * 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 * RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB，可以把每分钟的规则去掉。
 * AOF重写的基础大小默认值64M太小了，完全可以设大一点。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
 * 设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，具体作用见后解释。
 
-** Trouble Shooting —— 打开AOF导致整个Redis被Block住 **
+**Trouble Shooting —— 打开AOF导致整个Redis被Block住**
 
 现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令包括redis-cli info都不能被执行。
 
@@ -192,7 +192,10 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * Redis提供了一个自救的方式，当发现文件在执行fdatasync时，不会调用write(2)，只记在应用的buffer里。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write（2），打印“Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。
 * 因此，对于fsync设为everysec时，丢失数据的可能性的严谨说法是：如果有fsync在长时间的执行，write不会被执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fsync运行正常，redis意外关闭没有影响，只有当操作系统crash时，才会造成少于1秒的数据丢失。
 
-
+解决方法：
+* 不写AOF文件，只靠RDB保存数据，如果你能接受几分钟的数据丢失。
+* 在Master不写AOF文件，只在Slave写。此时Slave也有可能block住了不接收Master的消息，Reboot/Failover等脚本也巨复杂。
+* 设置no-appendfsync-on-rewrite 为 yes，在aof rewrite的时候不执行fsync，也就不会因为fsync而block住write(2)了，只靠系统自己最多30秒一次的sync，如果此时系统Crash，最多丢失30秒数据。但设了之后也不能完全解决问题，比如系统sync时仍然有可能block住write(2)。
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就会丢失。
