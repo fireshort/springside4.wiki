@@ -197,6 +197,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 
 解决方法：
+* 首先降低IO发生争用时fsync的延时，比如Raid上的Cache，比如调节IO调度算法保证fsync的执行。
 * 不写AOF文件，只靠RDB保存数据，如果你能接受几分钟的数据丢失。
 * 在Master不写AOF文件，只在Slave写。此时Slave也有可能block住了不接收Master的消息，Reboot/Failover等脚本也巨复杂。
 * 设置no-appendfsync-on-rewrite 为 yes，在aof rewrite的时候不执行fsync，也就不会因为fsync而block住write(2)了，只靠系统自己最多30秒一次的sync，如果此时系统Crash，最多丢失30秒数据。但设了之后也不能完全解决问题，比如系统sync时仍然有可能block住write(2)，当然此时几率已减少，而且sync不会等待数据完全写入磁盘就会立刻返回，比fsync block的时间短。
