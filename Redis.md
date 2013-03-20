@@ -1,24 +1,25 @@
 ## 1. Overview
 ### 1.1 资料
-* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) 最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
+* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者的微博] (http://antirez.com/)
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) huangz同学巨作，深入了解内部实现机制。
-* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) 继续是huangz同学的大功德。
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，huangz同学巨作，深入了解内部实现机制。
+* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章。
 
 ### 1.2 优缺点
-* 非常非常的快，有测评说比Memcached还快(在大家都是单CPU的时候)。
+* 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)。
 * 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
 * 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者对上面三点的自白。
-* 作者认为2.6版的功能已经成熟，2013年的精力会放在HA与Scalability上，也就是Redis-Sentinel和Redis-Cluster。
+* 单请求处理线程的架构，使得代码不用管并发而大幅简化，但也带来CPU的瓶颈，而且线程阻塞时整个Redis都停止响应了。
 
 ### 1.3 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
 * antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
+* 作者认为2.6版的功能已经成熟，2013年的精力会放在HA与Scalability上，也就是Redis-Cluster。
 
 ## 2. 数据结构
 ### 2.1 Key
@@ -108,6 +109,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 测试结果(TPS)——SET：4万 / GET：6万 / INCR：6万/混合: 2.5万SET & 3万GET
 * 资源监控——网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，硬盘：15MB/s(AOF append), 100MB/s (AOF rewrite/AOF load)，100% CPU(但分在不同的core)。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
+* C 编写，不含任何第三方类库，微软的兼容Windows补丁就那样被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency)
 * 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。实际测试时并非如此。
@@ -171,10 +173,22 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就会丢失。
 
 ### 5.2 Master-Slave复制
+
+**slaveof执行过程：** 
+* 先执行一次全同步 -- 请求master BgSave出自己的一个RDB Snapshot文件发给slave，slave接收完毕后，清除掉自己的旧数据，然后将RDB载入内存。
+* 再进行增量同步 -- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
+
+其他：
 * slave可以在配置文件、启动命令行参数、以及执行SlaveOf指令来设置自己是奴隶。
-* 当前版本，slave一旦执行SlaveOf， 就会清掉自己的所有数据，然后执行一次全同步--master要BgSave出自己的一个RDB Snapshot文件发给slave。然后再进行增量同步-- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
+* 比较蠢的是，即使在配置文件里设了slavof，slave启动时依然会先载入AOF文件载入一堆没用的数据，再去执行slaveof。
+* "Slaveof no one"，变成master。
 * 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
 * 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发。
+* 在master执行 redis-cli client list 能看到一个cmd=sync，flag=S的client，注意OMem的变化。
+* Slave可以接收Read-Only的请求。
+
+
+
 
 ### 5.3 Fail-Over
 #### 5.3.1 概述
@@ -197,7 +211,10 @@ master地址在sentinel的配置文件里, sentinel会每10秒一次向master发
 
 另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
-Sentinel有两个可提升的地方，一是如果master 主动shutdown，有办法通知sentinel主动promote新的master，减少服务中断时间。
+觉得Sentinel有两个可提升的地方:
+
+* 一是如果master 主动shutdown，有办法通知sentinel主动promote新的master，减少服务中断时间。
+* 二是比起redis-server太原始了，要自己丑陋的以nohup sentinel > logfile 2>&1 & 启动，也不支持shutdown命令，要自己kill pid。
 
 ### 5.5 Geographic-Redundancy
 一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
@@ -224,7 +241,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 ### 6.2 监控与维护
 综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
 
-***指令***
+**指令**
 * [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
 * 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。
 * 还有重点监控 AOF与RDB文件的保存情况，以及master-slave的关系。
@@ -233,8 +250,8 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
-* 监控节点并向监控系统告警：配置sentinel的notify.sh脚本，或自己用PING/INFO监控节点状态(见5.3.3)
-* 在系统农闲时调用 [BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html) 重写AOF文件。
+* 在系统农闲时调用 [BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html) 重写AOF文件。当然，如果系统有40k TPS，一个小时就会涨40G大小，这可能就等不到闲时了。
+* 清理出错中断留下的临时RDB/AOF文件。
 
 **三方工具**
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的web应用，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor指令影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
@@ -242,6 +259,10 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python的命令行，Instagram出品，用户自行获得Monitor的输出后发给它进行统计分析。由于Monitor输出的格式在Redis版本间不一样，要去github下最新版。
 * [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python的命令行，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby的命令行，antirez自己写的，统计数据分布情况。
+
+**Trouble Shooting**
+* 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看。config set loglevel debug。
+* 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，但这几天trouble shooting毫无难度，一看就懂。
 
 ## 7. 其他
 **[过期数据清除](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法：
