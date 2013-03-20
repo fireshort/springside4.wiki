@@ -106,8 +106,8 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 3. 性能
 * 测试环境： 6 * Intel Xeon 2.00GHz (4 core) / 64G DDR3 memory / 1 master(with AOF), 1 slave(with AOF& RDB) / 预加载 两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 10万次(key在0-10万间随机)，key长21字节，value长256字节的数据。
-* 测试结果(TPS)——SET：4万 / GET：6万 / INCR：6万/混合: 2.5万SET & 3万GET
-* 资源监控——网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，硬盘：15MB/s(AOF append), 100MB/s (AOF rewrite/AOF load)，100% CPU(但分在不同的core)。
+* 测试结果(TPS)： 1.SET：4万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
+* 资源监控： 1.网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，2.硬盘：15MB/s(AOF append), 100MB/s (AOF rewrite/AOF load)，3. CPU 合共100% VCPU(但分在不同的core)。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * C 编写，不含任何第三方类库，微软的兼容Windows补丁就那样被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
@@ -139,6 +139,9 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
 
 ## 5. 高可用性
+
+系统出错时，会丢失多少数据，要综合考虑所用的本地持久化配置及Master-Slave配置，fail-over配置及具体出错的情形(比如Master死了，但slave没死。只是Redis死了，操作系统没死等等)。
+
 ### 5.1 持久化
 * 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 * 《Redis设计与实现》： [RDB](http://www.redisbook.com/en/latest/internal/rdb.html) 与 [AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
@@ -151,23 +154,45 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 **AOF文件**:
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
-* 一般配置成每秒调用一次fsync/fdatasync将操作系统的文件缓存刷到磁盘，当操作系统非正常关机时，可能会丢失不超过2秒的数据(Redis自己死掉不会丢)。 如果设为fsync always，性能只剩几百TPS，不用考虑。
+* 一般配置成每秒调用一次fdatasync将kernel的文件缓存刷到磁盘。当操作系统非正常关机时，文件可能会丢失不超过2秒的数据(更严谨的定义见后)。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果设为no，靠操作系统自己的sync，Linux系统一般30秒一次。
 * 如果使用了AOF，重启时只会从AOF文件载入数据，不会再管RDB文件。 
-* AOF文件过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后大小的一倍时触发。
+* AOF文件持续增长而过大时，会fork出一条新进程来将文件重写(也是先写临时文件再rename)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后大小的一倍，且文件大于64M时触发。
 * [Redis协议](http://redis.io/topics/protocol)，如set mykey hello， 将持久化成*3 $3 set $5 mykey $5 hello， 第一个数字代表这条语句有多少元，其他的数字代表后面字符串的长度。这样的设计，使得即使在写文件过程中突然关机导致文件不完整，也能自我修复，执行redis-check-aof即可。
 
 RDB不会实时写入数据，而且如果同时使用两者，但服务器重启只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
-**读写性能**:
-* AOF重写和RDB写入都是在fork出进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快，在普通PC服务器上把刚才的11G数据写成一个746M的RDB文件大约60秒， 启动时载入一个16G的AOF文件大约100秒。
+** 读写性能 **:
+* AOF重写和RDB写入都是在fork出新进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快。
+* 测试把刚才benchmark的11G数据写成一个1.3的RDB文件，或者等大的AOF文件rewrite，需要80秒。
+* 测试启动时载入一个AOF或RDB文件的速度与上面写入时相同。
+* Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
+* NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
+* bgsave和bgaofrewrite不会被同时执行。
+* 在bgrewriteaof过程中，所有写入请求会被写入旧的AOF文件，同时放到buffer中，当rewrite完成后，要把这部分内容合并到新文件中，所以此过程中会不断打印"Background AOF buffer size: 80 MB， Background AOF buffer size: 180 MB"，计算系统容量时要留意这部分的内存消耗。
+* 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
+* 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
+
+** 性能调整 **
 * 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 * RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB，可以把每分钟的规则去掉。
-* AOF重写的基础大小默认值64M太小了，完全可以设大一点。
-* NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
-* Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
-* bgsave和bgaofrewrite不会被同时执行, 而aof的写入时一直执行的。有人建议设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，先都存在内存里，减少IO资源争用。 当然这样会丢数据，如果aof rewrite了30秒，此时操作系统倒掉，30秒数据丢失。
-* 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
-* 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
+* AOF重写的基础大小默认值64M太小了，完全可以设大一点。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
+* 设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，具体作用见后解释。
+
+** Trouble Shooting —— 打开AOF导致整个Redis被Block住 **
+
+现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令包括redis-cli info都不能被执行。
+
+原因分析：
+
+* [官方文档，由IO产生的Latency详细分析] (http://www.redis.io/topics/latency)
+* Redis为求简单，采用了单线程处理结构。
+* 打开AOF后， Redis在处理完每个事件后会调用write(2)将变化写入kernel buffer。
+* write(2)时，如果对同一个文件正在执行fdatasync将kernel buffer写入物理磁盘，或者系统级别的sync正在执行，write(2)会被block住，整个Redis会被block住。
+* 如果系统IO繁忙，比如有别的应用在IO，自己应用的AOF rewrite或RDB snapshot，就可能导致fdatasync迟迟未能完成从而block住write(2)，从而block住整个Redis。
+* Redis提供了一个自救的方式，当发现文件在执行fdatasync时，不会调用write(2)，只记在应用的buffer里。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write（2），打印“Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。
+* 因此，对于fsync设为everysec时，丢失数据的可能性的严谨说法是：如果有fsync在长时间的执行，write不会被执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fsync运行正常，redis意外关闭没有影响，只有当操作系统crash时，才会造成少于1秒的数据丢失。
+
+
 
 **其他**:
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就会丢失。
@@ -178,8 +203,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 比较蠢的是，即使在配置文件里设了slavof，slave启动时依然会先载入AOF文件载入一堆没用的数据，再去执行slaveof。
 * "Slaveof no one"，变成master。
 * 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
-* 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发。
-* 在master执行 redis-cli client list 能看到一个cmd=sync，flag=S的client，注意OMem的变化。
+* 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发，除非Slave自己被阻塞住了。
 * Slave可以接收Read-Only的请求。
 
 **slaveof执行过程** 
@@ -187,15 +211,17 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 再进行增量同步 -- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 
 **Trouble Shooting**
+
 有时候明明master/slave都活得好好的，突然间就说要重新进行全同步了：
 
 1.Slave显示：# MASTER time out: no data nor PING received...
 
 slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过repl-timeout(默认60秒)都没有收到响应，就会认为Master挂了。如果Master明明没挂但被阻塞住了也会报这个错。可以适当调大repl-timeout。
 
-2.Master显示：# Client addr=10.175.162.123:44670 fd=57 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
+2.Master显示：# Client addr=10.175.162.123:44670 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
 当slave没挂但被阻塞住了，Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说slave型的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭。 有内存的话也可以设大一点。
 
+平时可以在master执行 redis-cli client list 找那个cmd=sync，flag=S的client，注意OMem的变化。
 
 ### 5.3 Fail-Over
 #### 5.3.1 概述
