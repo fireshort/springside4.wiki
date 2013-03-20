@@ -105,16 +105,17 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 ## 3. 性能
 * 测试环境： 6 * Intel Xeon 2.00GHz (4 core) / 64G DDR3 memory / 1 master(with AOF), 1 slave(with AOF& RDB) / 预加载 两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 10万次(key在0-10万间随机)，key长21字节，value长256字节的数据。
-* 测试过结果：SET：4万TPS / GET：6万TPS / INCR  混合 2.5万 SET & 2.5万 GET TPS
+* 测试结果(TPS)——SET：4万 / GET：6万 / INCR：6万/混合: 2.5万SET & 3万GET
+* 资源监控——网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，硬盘：15MB/s(AOF append), 100MB/s (AOF rewrite/AOF load)，100% CPU(但分在不同的core)。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
-* [官方文档关于各种产生Latency的原因的分析] (http://www.redis.io/topics/latency)
-* 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。实际测试时40K TPS Set的时候100% CPU，但分在不同的core。
+* [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency)
+* 单线程单CPU架构，但作者认为CPU不是瓶颈，内存与网络带宽才是。实际测试时并非如此。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
 * 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。
-* 持久化的性能见5.1持久化。
+* 持久化对性能的影响非常巨大，见5.1持久化。
 
 ## 4. 容量
 **最大内存**：
