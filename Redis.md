@@ -107,7 +107,8 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 测试环境： 6 * Intel Xeon 2.00GHz (4 core) / 64G DDR3 memory / 1 master(with AOF), 1 slave(with AOF& RDB) / 预加载 两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 10万次(key在0-10万间随机)，key长21字节，value长256字节的数据。
 * 测试结果(TPS)： 1.SET：4万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
-* 资源监控： 1.网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，2.硬盘：15MB/s(AOF append), 100MB/s (AOF rewrite/AOF load)，3. CPU 合共100% VCPU(但分在不同的core)。
+* 50与100条客户端线程差别不大，单条客户端线程时6千TPS。
+* 资源监控： 1.网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，2.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load)，3. CPU 合共100% vCPU(但分在不同的core)。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * C 编写，不含任何第三方类库，微软的兼容Windows补丁就那样被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
@@ -232,7 +233,7 @@ slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过
 2.Master显示：# Client addr=10.175.162.123:44670 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
 当slave没挂但被阻塞住了，Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说slave型的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭。 有内存的话也可以设大一点。
 
-平时可以在master执行 redis-cli client list 找那个cmd=sync，flag=S的client，注意OMem的变化。
+平时可以在master执行 [redis-cli client list](http://redis.io/commands/client-list) 找那个cmd=sync，flag=S的client，注意OMem的变化。
 
 ### 5.3 Fail-Over
 #### 5.3.1 概述
