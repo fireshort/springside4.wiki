@@ -180,7 +180,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * AOF重写的基础大小默认值64M太小了，完全可以设大一点。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
 * 设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，具体作用见后解释。
 
-####Redis的暗面 —— 打开AOF可能导致整个Redis被Block住
+####Trouble Shooting —— 打开AOF可能导致整个Redis被Block住
 
 现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令甚至包括slave发到master的ping，redis-cli info都不能被执行。
 
@@ -189,20 +189,21 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * [官方文档，由IO产生的Latency详细分析] (http://www.redis.io/topics/latency)
 * Redis为求简单，采用了单线程处理结构。
 * 打开AOF后， Redis在处理完每个事件后会调用write(2)将变化写入kernel buffer。
-* write(2)时，如果对同一个文件正在执行fdatasync将kernel buffer写入物理磁盘，或者系统级别的sync正在执行，write(2)会被block住，整个Redis会被block住。
-* 如果系统IO繁忙，比如有别的应用在IO，自己应用的AOF rewrite或RDB snapshot(此时写入的是另一个文件，AOF连续写的红利没有了，磁盘磁头的寻道时间加长），就可能导致fdatasync迟迟未能完成从而block住write(2)，从而block住整个Redis。
-* 为了更清晰的看到fdatasync的执行时间，可以使用strace -p "pid of redis server"  -T -e trace=fdatasync -f，跟踪系统调用时间。
-* Redis提供了一个自救的方式，当发现文件在执行fdatasync时，不会调用write(2)，只记在应用的buffer里。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write（2），打印“Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。如果之后用redis-cli INFO查看，可以看到aof_delayed_fsync的值加1。
-* 因此，对于fsync设为everysec时，丢失数据的可能性的严谨说法是：如果有fsync在长时间的执行，write不会被执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fsync运行正常，redis意外关闭没有影响，只有当操作系统crash时，才会造成少于1秒的数据丢失。
+* write(2)时，如果对同一个文件正在执行fdatasync(2)将kernel buffer写入物理磁盘，或者有system wide sync在执行，write(2)会被block住，整个Redis会被block住。
+* 如果系统IO繁忙，比如有别的应用在写盘，或者Redis自己在AOF rewrite或RDB snapshot(此时写入的是另一个文件，虽然各自都在连续写，但两个文件间的切换使得磁盘磁头的寻道时间加长），就可能导致fdatasync(2)迟迟未能完成从而block住write(2)，从而block住整个Redis。
+* 为了更清晰的看到fdatasync(2)的执行时间，可以使用strace -p "pid of redis server"  -T -e trace=fdatasync -f，跟踪系统调用时间(但会影响系统性能)。
+* Redis提供了一个自救的方式，当发现文件在执行fdatasync(2)时，就先不调用write(2)。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write（2），打印“Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。如果之后用redis-cli INFO查看，可以看到aof_delayed_fsync的值被加1。
+* 因此，对于fsync设为everysec时，丢失数据的可能性的严谨说法是：如果有fdatasync在长时间的执行，write不会被执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fdatasync运行正常，redis意外关闭没有影响，只有当操作系统crash时才会造成少于1秒的数据丢失。
 
 
 可选解决方法：
 * IO调优，想办法降低IO争用时fsync的延时。
 * 不写AOF文件，只靠RDB保存数据，如果你能接受几分钟的数据丢失。
 * 在Master不写AOF文件，只在Slave写。此时Slave也有可能block住了不接收Master的消息，Reboot/Failover等脚本也巨复杂。
-* 设置no-appendfsync-on-rewrite 为 yes，在aof rewrite的时候不执行fsync，也就不会因为fsync而block住write(2)了，只靠系统自己最多30秒一次的sync，如果此时系统Crash，最多丢失30秒数据。但设了之后也不能完全解决问题，比如系统sync时仍然有可能block住write(2)，当然此时几率已减少，而且sync不会等待数据完全写入磁盘就会立刻返回，比fsync block的时间短。
+* 设置no-appendfsync-on-rewrite 为 yes，在aof rewrite的时候不执行fsync，也就不会因为fsync而block住write(2)了，只靠系统自己最多30秒一次的sync，如果此时系统Crash，最多丢失30秒数据。但设了之后也不能完全解决问题，比如系统sync时仍然有可能block住write(2)，当然此时几率已减少，而且sync不会等待数据完全写入磁盘就会立刻返回，比fdatasync block的时间短。
 
 最终解决方法：
+
    幸运的是IO调优可以解决问题，AOF rewrite时一直埋头的调用write(2)，由系统自己去触发sync，在我的RedHat Enterprise 6测试服务器里，默认配置vm.dirty_background_ratio=10占用了10%的可用内存才会触发，我的服务器有64G内存，一次flush太多数据造成阻塞，所以最后果断设置了sysctl vm.dirty_background_bytes=33554432(32M)，问题解决。
 
    然后提了个issue，AOF rewrite时定时也执行一下fdatasync嘛， https://github.com/antirez/redis/issues/1019，antirez已经回复，而且milestone设了2.8。
