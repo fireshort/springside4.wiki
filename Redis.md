@@ -199,14 +199,14 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 可选解决方法：
 * IO调优，想办法降低IO争用时fsync的延时。
 * 不写AOF文件，只靠RDB保存数据，如果你能接受几分钟的数据丢失。
-* 在Master不写AOF文件，只在Slave写。此时Slave也有可能block住了不接收Master的消息，Reboot/Failover等脚本也巨复杂。
-* 设置no-appendfsync-on-rewrite 为 yes，在aof rewrite的时候不执行fsync，也就不会因为fsync而block住write(2)了，只靠系统自己最多30秒一次的sync，如果此时系统Crash，最多丢失30秒数据。但设了之后也不能完全解决问题，比如系统sync时仍然有可能block住write(2)，当然此时几率已减少，而且sync不会等待数据完全写入磁盘就会立刻返回，比fdatasync block的时间短。
+* 在Master不写AOF文件，只在Slave写。此时Slave也有可能被block住了不接收Master的消息，Reboot/Failover等脚本也巨复杂。
+* 设置no-appendfsync-on-rewrite 为 yes，在aof rewrite的时候不执行fsync，也就不会因为fsync而block住write(2)了。只靠系统自己最多30秒一次的sync，如果此时系统Crash，最多丢失30秒数据。但设了之后也不能完全解决问题，比如系统sync时仍然有可能block住write(2)，当然此时几率已减少，而且sync不需要等待数据完全写入磁盘才返回，比fdatasync所block的时间短。
 
 最终解决方法：
 
-   幸运的是IO调优可以解决问题，AOF rewrite时一直埋头的调用write(2)，由系统自己去触发sync，在我的RedHat Enterprise 6测试服务器里，默认配置vm.dirty_background_ratio=10占用了10%的可用内存才会触发，我的服务器有64G内存，一次flush太多数据造成阻塞，所以最后果断设置了sysctl vm.dirty_background_bytes=33554432(32M)，问题解决。
+   幸运的是通过IO调优可以解决问题，AOF rewrite时一直埋头的调用write(2)，由系统自己去触发sync。在RedHat Enterprise 6里，默认配置vm.dirty_background_ratio=10，也就是占用了10%的可用内存才会触发，而我的服务器有64G内存。很明显一次flush太多数据会造成阻塞，所以最后果断设置了sysctl vm.dirty_background_bytes=33554432(32M)，问题解决。
 
-   然后提了个issue，AOF rewrite时定时也执行一下fdatasync嘛， https://github.com/antirez/redis/issues/1019，antirez已经回复，而且milestone设了2.8。
+   然后提了个issue，AOF rewrite时定时也执行一下fdatasync嘛， https://github.com/antirez/redis/issues/1019 antirez已经回复，而且milestone设了2.8。
 
 ### 5.2 Master-Slave复制
 **概述**
