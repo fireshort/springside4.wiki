@@ -205,7 +205,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 最终解决方法：
 
-   幸运的是通过IO调优可以解决问题，AOF rewrite时一直埋头的调用write(2)，由系统自己去触发sync。在RedHat Enterprise 6里，默认配置vm.dirty_background_ratio=10，也就是占用了10%的可用内存才会触发，而我的服务器有64G内存。很明显一次flush太多数据会造成阻塞，所以最后果断设置了sysctl vm.dirty_background_bytes=33554432(32M)，问题解决。
+   幸运的是通过IO调优可以解决问题，AOF rewrite时一直埋头的调用write(2)，由系统自己去触发sync。在RedHat Enterprise 6里，默认配置vm.dirty_background_ratio=10，也就是占用了10%的可用内存才会开始后台flush，而我的服务器有64G内存。很明显一次flush太多数据会造成阻塞，所以最后果断设置了sysctl vm.dirty_bytes=33554432(32M)，问题解决。
 
    然后提了个issue，AOF rewrite时定时也执行一下fdatasync嘛， https://github.com/antirez/redis/issues/1019 antirez已经回复，而且milestone设了2.8。
 
