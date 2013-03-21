@@ -189,11 +189,11 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 * [官方文档，由IO产生的Latency详细分析] (http://www.redis.io/topics/latency)
 * Redis为求简单，采用了单请求处理线程结构。
-* 打开AOF后， Redis在处理完每个事件后会调用write(2)将变化写入kernel buffer。
-* 执行write(2)时，如果对同一个文件正在执行fdatasync(2)将kernel buffer写入物理磁盘，或者有system wide sync在执行，write(2)会被block住，导致整个单请求线程结构的Redis都被block住了。
+* 打开AOF持久化功能后， Redis处理完每个事件后会调用write(2)将变化写入kernel的buffer。
+* 执行write(2)时，如果对同一个文件正在执行fdatasync(2)将kernel buffer写入物理磁盘，或者有system wide sync在执行，write(2)会被block住，导致整个Redis都被block住了。
 * 如果系统IO繁忙，比如有别的应用在写盘，或者Redis自己在AOF rewrite或RDB snapshot(此时写入的是另一个临时文件，虽然各自都在连续写，但两个文件间的切换使得磁盘磁头的寻道时间加长），就可能导致fdatasync(2)迟迟未能完成从而block住write(2)block住整个Redis。
-* 为了更清晰的看到fdatasync(2)的执行时间，可以使用strace -p "pid of redis server"  -T -e trace=fdatasync -f，跟踪系统调用时间(但会影响系统性能)。
-* Redis提供了一个自救的方式，当发现文件在执行fdatasync(2)时，就先不调用write(2)。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write(2)，打印那句要命的 “Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。之后用redis-cli INFO查看，可以看到aof_delayed_fsync的值被加1。
+* 为了更清晰的看到fdatasync(2)的执行时长，可以使用strace -p "pid of redis server"  -T -e trace=fdatasync -f，但会影响系统性能。
+* Redis提供了一个自救的方式，当发现文件有在执行fdatasync(2)时，就先不调用write(2)。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write(2)，打印那句要命的 “Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 整个Redis被block住。之后用redis-cli INFO可以看到aof_delayed_fsync的值被加1。
 * 因此，对于fsync设为everysec时，丢失数据的可能性的严谨说法是：如果有fdatasync在长时间的执行，write不会被执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fdatasync运行正常，redis意外关闭没有影响，只有当操作系统crash时才会造成少于1秒的数据丢失。
 
 
