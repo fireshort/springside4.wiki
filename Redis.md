@@ -13,7 +13,7 @@
 * 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
 * 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者对上面三点的自白。
-* 单请求处理线程的架构，使得代码不用管并发而大幅简化，但也带来CPU的瓶颈，而且线程阻塞时整个Redis都停止响应了。
+* 单请求处理线程的架构，使得代码不用管理并发而大幅简化，但也带来CPU的瓶颈，而且线程被阻塞时整个Redis都停止响应了。
 
 ### 1.3 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
@@ -104,11 +104,14 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
 
 ## 3. 性能
-* 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz (6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
-* 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 10万次(key在0-10万间随机)，key长21字节，value长256字节的数据。
+* 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
+* 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
 * 测试结果(TPS)： 1.SET：4万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
 * 50与100条客户端线程差别不大，单条客户端线程时6千TPS。
-* 资源监控： 1.网卡：15-20  MB/s receive, 15-20 MB/s send or 3Mb/s send(no slave)，2.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load)，3. CPU 合共100% vCPU(但分在不同的core)。
+* 资源监控:    
+  1.CPU: 占了一个处理器的100%，总CPU数是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
+  2.网卡：15-20 MB/s receive, 15-20 MB/s(with slave) send or 3Mb/s send(no slave)。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
+  3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load)，
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * C 编写，不含任何第三方类库，微软的兼容Windows补丁就那样被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
