@@ -104,7 +104,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
 
 ## 3. 性能
-* 测试环境： Redhat Enterprise 6.3 / 8 * Intel Xeon 2.00GHz (4 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF& RDB) / 预加载 两千万条数据，占用10G内存。
+* 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz (6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 10万次(key在0-10万间随机)，key长21字节，value长256字节的数据。
 * 测试结果(TPS)： 1.SET：4万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
 * 50与100条客户端线程差别不大，单条客户端线程时6千TPS。
