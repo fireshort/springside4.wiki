@@ -95,8 +95,9 @@ ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set�
 《Redis设计与实现》中的详述 http://www.redisbook.com/en/latest/feature/transaction.html
 
 ### 2.8 Lua Script
-Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval.html)支持，可以在Redis的Server端一次过运行大量逻辑。 
+Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大量逻辑。 
 
+* [官方文档](http://redis.readthedocs.org/en/latest/script/eval.html)
 * [Lua](http://www.lua.org/)自命在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
@@ -134,6 +135,7 @@ Redis2.6内置的[Lua Script](http://redis.readthedocs.org/en/latest/script/eval
 
 ###4.2 内存占用
 * 测试表明，string类型需要90字节的额外代价，就是说key 1个字节，value 1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了367个字节。
+* 使用jemalloc分配内存，用Delete,SRemove删除数据后，内存并不会返回给操作系统而会被重用，直到重启。因此进程实际占用内存是看INFO里返回的used_memory_peak_human
 * Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
@@ -240,8 +242,9 @@ slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过
 
 ### 5.3 Fail-Over
 #### 5.3.1 Sentinel概述
-[Redis-sentinel](http://redis.io/topics/sentinel)是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
+Redis-sentinel是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
 
+* [官方文档](http://redis.io/topics/sentinel)
 * [Redis核心解读–集群管理工具(Redis-sentinel)](http://www.wzxue.com/redis%E6%A0%B8%E5%BF%83%E8%A7%A3%E8%AF%BB-%E9%9B%86%E7%BE%A4%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7redis-sentinel/)
 * 每秒钟对所有master，slave和其他sentinel执行Ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置得短一些哦)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
