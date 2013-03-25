@@ -180,9 +180,9 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **性能调整**
 * 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
-* RDB默认触发规则1分钟1万次太容易达到了，只要写入操作高于166 TPS，就会几乎每分钟都要写一次RDB，可以把每分钟的规则去掉。
-* AOF重写的基础大小默认值64M太小了，完全可以设大一点。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
-* 设置no-appendfsync-on-rewrite 为 yes，aof rewrite时就不执行fsync了，具体作用见后解释。
+* RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
+* 将AOF重写的频率尽量降到最小，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
+* 设置
 
 ####Trouble Shooting —— 打开AOF可能导致整个Redis被Block住
 
@@ -363,7 +363,7 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * maxmemory，设置为可用内存/2.
 * appendonly no->yes，打开AOF文件.
 * auto-aof-rewrite-percentage 100, 综合考虑硬盘大小，可接受重启加载延时等尽量的大，减少AOF rewrite频率.
-* auto-aof-rewrite-min-size 64mb，同上，起码设为1G.
+* auto-aof-rewrite-min-size 64mb，同上，起码设为5G.
 * client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新同步。
 
 ### Slave
@@ -371,3 +371,7 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * slaveof 设置master地址
 * repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
 
+## 附录2： 内核参数的修改
+* sysctl vm.overcommit_memory=1，fork时采用COW策略，不一定需要有1倍的空闲内存。
+* sysctl vm.dirty_bytes=33554432，加快flush速度，如内核buffer达到32M就必须flush。
+* 修改/etc/sysctl.conf 持久化修改。
