@@ -13,7 +13,7 @@
 * 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
 * 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
 * [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者对上面三点的自白。
-* 单请求处理线程的架构，使得代码不用管理并发而大幅简化，但也带来CPU的瓶颈，而且线程被阻塞时整个Redis都停止响应了。
+* 单请求处理线程的架构，使得代码不用管理并发而大幅简化，但也带来CPU的瓶颈，而且单线程被阻塞时整个Redis都停止响应了。
 
 ### 1.3 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
@@ -234,24 +234,26 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过repl-timeout(默认60秒)都没有收到响应，就会认为Master挂了。如果Master明明没挂但被阻塞住了也会报这个错。可以适当调大repl-timeout。
 
 2.Master显示：# Client addr=10.175.162.123:44670 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
-当slave没挂但被阻塞住了，Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说slave型的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭。 有内存的话也可以设大一点。
+当slave没挂但被阻塞住了，比如正在loading Master发过来的RDB， Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说slave型的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭。 Traffic大的话一定要设大一点。否则就会出现一个很悲剧的循环，Master传输一个大的RDB给Slave，Slave努力的装载，但还没装载完，Master对client的缓存满了，再来一次。
 
 平时可以在master执行 [redis-cli client list](http://redis.io/commands/client-list) 找那个cmd=sync，flag=S的client，注意OMem的变化。
 
 ### 5.3 Fail-Over
-#### 5.3.1 概述
+#### 5.3.1 Sentinel概述
 [Redis-sentinel](http://redis.io/topics/sentinel)是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
+
+* [Redis核心解读–集群管理工具(Redis-sentinel)](http://www.wzxue.com/redis%E6%A0%B8%E5%BF%83%E8%A7%A3%E8%AF%BB-%E9%9B%86%E7%BE%A4%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7redis-sentinel/)
 * 每秒钟对所有master，slave和其他sentinel执行Ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置得短一些哦)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
-* 它向其他sentinel询问是否也认为master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinels在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
-* 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof none)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
+* 它向其他sentinel询问是否也认为该master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinel在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
+* 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof no one)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
 #### 5.3.2 master/slave 及 其他sentinels的发现
-master地址在sentinel的配置文件里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生。
+master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生，最好通过reconfig脚本把它也改了。
 
-另外，sentinel会在master上建一个pub/sub channel，通告各种信息，比如+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次__sentinel__:hello，宣告自己的存在。
+另外，sentinel会在master上建一个pub/sub channel，名为"sentinel:hello"，通告各种信息，比如+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次自己的host信息，宣告自己的存在。
 
-#### 5.3.3 自定义脚本
+#### 5.3.3 自定义reconfig脚本
 * sentinel在failover时还会执行配置文件里指定的用户reconfig脚本，让master变为slave并指向新的master。
 * 脚本在如下时机被调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
 * 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
@@ -351,3 +353,21 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase),混合使用MySQL、Membase与Redis作为存储。
 * [Discourge](https://github.com/discourse/discourse) : We use Redis for our job queue, rate limiting, as a cache and for transient data.
 * [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100% Redis，MySQL只用于创建新需求用到的sorted set, 300K QPS.
+
+## 附录1： 对redis.conf默认配置的修改
+### Master
+* daemonize no ->  yes ，启动daemonize模式.
+* logfile stdout -> /var/log/redis/redis.log ，指定日志文件
+* 注释RDB的所有触发规则如save 900 1，在Master不保存RDB文件.
+* dir ./ -> /var/data/redis，指定AOF文件及临时文件目录.
+* maxmemory，设置为可用内存/2.
+* appendonly no->yes，打开AOF文件.
+* auto-aof-rewrite-percentage 100, 综合考虑硬盘大小，可接受重启加载延时等尽量的大，减少AOF rewrite频率.
+* auto-aof-rewrite-min-size 64mb，同上，起码设为1G.
+* client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新同步。
+
+### Slave
+* 设置RDB保存频率，因为RDB只作为Backup工具，只保留15分钟的规则，设置为15分钟保存一次就够了save 900 1。 
+* slaveof 设置master地址
+* repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
+
