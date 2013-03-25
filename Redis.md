@@ -182,7 +182,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 * RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
 * 将AOF重写的频率尽量降到最小，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
-* 设置
+* 设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
 
 ####Trouble Shooting —— 打开AOF可能导致整个Redis被Block住
 
