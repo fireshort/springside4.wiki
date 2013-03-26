@@ -289,7 +289,8 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 ### 6.1 安装与部署
 
-* 安装包制作：可参考utils中的install_server.sh与redis_init_script可作为参考
+* 安装包制作：可参考utils中的install_server.sh与redis_init_script可作为参考。RHEL下设定runlevel的方式不一样，redis_init_script中要增加一句 "# chkconfig:   345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
+
 * 云服务：http://garantiadata.com/ , http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
 * Redis只能使用单线程，为了提高CPU利用率，有提议在同一台服务器上启动多个Redis实例，但这会带来严重的IO争用，最低限度要保证多个实例不会在同一个时间重写AOF。
