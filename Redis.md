@@ -298,6 +298,11 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到维护人员最爱的不重启服务而修改参数的效果。
 
+安全配置：在配置文件里设置密码 requirepass foobared， 还可以配置禁止某些危险命令，rename成""， rename-command FLUSHDB ""
+
+对redif.conf默认配置的修改见附录A。
+
+
 ### 6.3 监控与维护
 综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
 
@@ -310,7 +315,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
-* 清理出错中断留下的临时RDB/AOF文件。
+* 定时清理出错中断留下的临时RDB/AOF文件。
 
 **三方工具**
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的web应用，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor指令影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
@@ -320,7 +325,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby的命令行，antirez自己写的，统计数据分布情况。
 
 **Trouble Shooting**
-* 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看。config set loglevel debug。
+* 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看,verbose还会很烦的每5秒打印当前的key情况和client情况。指令为config set loglevel verbose。
 * 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，但这几天trouble shooting毫无难度，一看就懂。
 
 ## 7. 其他
@@ -374,6 +379,7 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * auto-aof-rewrite-percentage 100, 综合考虑硬盘大小，可接受重启加载延时等尽量的大，减少AOF rewrite频率.
 * auto-aof-rewrite-min-size 64mb，同上，起码设为5G.
 * client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新同步。
+* 安全配置，可选。
 
 ### Slave
 * 设置RDB保存频率，因为RDB只作为Backup工具，只保留15分钟的规则，设置为15分钟保存一次就够了save 900 1。 
