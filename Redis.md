@@ -99,8 +99,8 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 
 * [官方文档](http://redis.readthedocs.org/en/latest/script/eval.html)
 * [Lua](http://www.lua.org/)自命在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
-* 整个Script默认是在一个事务里的。 
-* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。
+* 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
+* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
 * Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
 
@@ -287,11 +287,18 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 ## 6. 维护
 
-### 6.1 配置
+### 6.1 安装与部署
+
+* 安装包制作：可参考utils中的install_server.sh与redis_init_script可作为参考
+* 云服务：http://garantiadata.com/ , http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
+* Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
+* Redis只能使用单线程，为了提高CPU利用率，有提议在同一台服务器上启动多个Redis实例，但这会带来严重的IO争用，最低限度要保证多个实例不会在同一个时间重写AOF。
+
+### 6.2 配置
 
 可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到维护人员最爱的不重启服务而修改参数的效果。
 
-### 6.2 监控与维护
+### 6.3 监控与维护
 综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
 
 **指令**
@@ -303,7 +310,6 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 **其他**
 * SlowLog 检查慢操作(见2.性能)
-* 在系统农闲时调用 [BgRewriteAof](http://redis.readthedocs.org/en/latest/server/bgrewriteaof.html) 重写AOF文件。当然，如果系统有40k TPS，一个小时就会涨40G大小，这可能就等不到闲时了。
 * 清理出错中断留下的临时RDB/AOF文件。
 
 **三方工具**
