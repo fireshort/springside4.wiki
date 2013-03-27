@@ -139,7 +139,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
-###4.3 Sharding
+###4.4 水平分区，Sharding
 * 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
 * antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，所以只适合做Cache的场景。
@@ -152,6 +152,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 ### 5.1 持久化
 * 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)
 * 《Redis设计与实现》： [RDB](http://www.redisbook.com/en/latest/internal/rdb.html) 与 [AOF] (http://www.redisbook.com/en/latest/internal/aof.html)
+* 很多人开始会想象两者是互相结合的，即dump出一个snapshot到rdb文件，然后在此基础上记录变化日志到aof文件。实际上两者毫无关系，完全独立运行，因为作者认为简单才不会出错。
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就可能丢失。
 
 **RDB文件**
@@ -179,6 +180,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 在bgrewriteaof过程中，所有写入请求会被写入旧的AOF文件，同时放到buffer中，当rewrite完成后，要把这部分内容合并到新文件中，所以此过程中会不断打印"Background AOF buffer size: 80 MB， Background AOF buffer size: 180 MB"，计算系统容量时要留意这部分的内存消耗。
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
+* 前面benchmark的数据结构，10G的内存，大概持久化出7G多的AOF和未压缩的RDB文件。因为数据雷同，RDB文件压缩后只有900M。
 
 **性能调整**
 * 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
@@ -294,6 +296,8 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 云服务：http://garantiadata.com/ , http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
 * Redis只能使用单线程，为了提高CPU利用率，有提议在同一台服务器上启动多个Redis实例，但这会带来严重的IO争用，最低限度要保证多个实例不会在同一个时间重写AOF。
+* sentinel能同时监控多个Master。
+* 有提议说环形的slave结构，即master只连一个slave，然后slave再连slave，此部署有两个前提，一是有大量的只读需求需要在slave完成，二是对slave传递时的数据不一致性不敏感。
 
 ### 6.2 配置
 
@@ -371,7 +375,7 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 
 ## 附录1： 对redis.conf默认配置的修改
 ### Master
-* daemonize no ->  yes ，启动daemonize模式.
+* daemonize no ->  yes ，启动daemonize模式，注意如果用daemon工具启动redis-server时设回false。
 * logfile stdout -> /var/log/redis/redis.log ，指定日志文件
 * 注释RDB的所有触发规则如save 900 1，在Master不保存RDB文件.
 * dir ./ -> /var/data/redis，指定AOF文件及临时文件目录.
