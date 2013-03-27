@@ -160,6 +160,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * RDB在写入过程中，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写文件。
 * 先写到临时文件再Rename，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，压缩方法是字符串的LZF算法，以及将string形式的数字变回int形式存储。
+* 动态所有停止RDB保存：redis-cli config set save ""
 
 **AOF文件**
 * append only的操作日志，等于mysql的binlog，记录所有有效的写操作，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
@@ -263,6 +264,7 @@ master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，
 * 脚本在如下时机被调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
 * 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
 * 脚本返回0是正常，如果返回1会被重新执行，如果返回2或以上不会。 如果超过60秒没返回会被强制终止。
+* 脚本最起码要用redis-cli config set save "" 停止slave的rdb保存，另外最好修改所有sentinel.conf文件修改master地址。
 
 另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
