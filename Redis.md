@@ -374,6 +374,7 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase),混合使用MySQL、Membase与Redis作为存储。
 * [Discourge](https://github.com/discourse/discourse) : We use Redis for our job queue, rate limiting, as a cache and for transient data.
 * [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100% Redis，MySQL只用于创建新需求用到的sorted set, 300K QPS.
+* [日本微信](http://tech.naver.jp/blog/?p=1420) Redis在前，HBase在后。
 
 ## 附录1： 对redis.conf默认配置的修改
 ### Master
