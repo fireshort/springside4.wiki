@@ -116,7 +116,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * C 编写，不含任何第三方类库，微软的兼容Windows补丁就那样被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
-* [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency)
+* [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
 * 单线程单CPU架构，为了减少控制并发的代码和减少出错的机会吧，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
