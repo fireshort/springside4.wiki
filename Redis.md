@@ -189,7 +189,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 将AOF重写的频率尽量降到最小，一是带来IO，二是最后的将rewrite过程中产生的数据写到新文件造成的阻塞几乎是不可避免的。比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。最好是将该值设到无穷大，而主动用cron在系统闲时才调度bgaofrewrite，如果你的硬盘能撑住。
 * 在2.8版本之前，设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
 
-####Trouble Shooting —— 打开AOF可能导致整个Redis被Block住
+####Trouble Shooting —— Enable AOF可能导致整个Redis被Block住
 
 现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令甚至包括slave发到master的ping，redis-cli info都不能被执行。
 
