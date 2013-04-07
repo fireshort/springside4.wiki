@@ -107,8 +107,8 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 ## 3. 性能
 * 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
-* 测试结果(TPS)： 1.SET：4万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
-* 50与100条客户端线程差别不大，单条客户端线程时6千TPS。
+* 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
+* 50与100条客户端线程差别不大，200条线程时会略多，单条客户端线程时6千TPS。
 * 资源监控:    
   1.CPU: 占了一个处理器的100%，总CPU数是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
   2.网卡：15-20 MB/s receive, 15-20 MB/s(with slave) send or 3Mb/s send(no slave)。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
@@ -185,8 +185,8 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **性能调整**
 * 目前建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
-* 如果Enalbe AOF，好处是数据可靠性较高，启动脚本较简单。一是带来持续的IO，二是最后的将rewrite过程中产生的数据写到新文件造成的阻塞几乎是不可避免的，需要尽量减少频率。
-* 如果不Enable AOF 仅靠Master-Slave保证，仅靠Master-Slave Replication 实现高可用性也可以，能省掉一大笔IO。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。
+* 如果Enalbe AOF，好处是在最恶劣情况下也只会丢失不超过两秒数据，启动脚本较简单只load自己的AOF文件就可以了。代价一是带来了持续的IO，二是AOF rewrite的最后将rewrite过程中产生的新数据写到新文件造成的阻塞几乎是不可避免的，需要尽量减少频率，在闲时才做rewrite(见后)。
+* 如果不Enable AOF ，仅靠Master-Slave Replication 实现高可用性也可以。能省掉一大笔IO也减少了rewrite时带来的系统波动。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。
 * 如果Enable AOF，将AOF重写的频率尽量降到最小，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值，比如之前的beanchmark每个小时会产生40G大小的AOF文件，如果硬盘有够大，可以将值设到无穷大，而主动用cron等到半夜系统闲时才调度bgaofrewrite。
 * 如果Enable AOF，在2.8版本之前，设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
 
