@@ -185,7 +185,8 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 
 **性能调整**
 * 目前建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
-* 不要Enable AOF，仅靠Master-Slave Replication 实现高可用性，当然这种做法的代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据。AOF一是带来持续的IO，二是最后的将rewrite过程中产生的数据写到新文件造成的阻塞几乎是不可避免的。如果实际流量不太大或者硬盘足够大而且几乎不允许数据丢失，才Enable它。
+* 如果Enalbe AOF，好处是数据可靠性较高，启动脚本较简单。一是带来持续的IO，二是最后的将rewrite过程中产生的数据写到新文件造成的阻塞几乎是不可避免的，需要尽量减少频率。
+* 如果不Enable AOF 仅靠Master-Slave保证，仅靠Master-Slave Replication 实现高可用性也可以，能省掉一大笔IO。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。
 * 如果Enable AOF，将AOF重写的频率尽量降到最小，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值，比如之前的beanchmark每个小时会产生40G大小的AOF文件，如果硬盘有够大，可以将值设到无穷大，而主动用cron等到半夜系统闲时才调度bgaofrewrite。
 * 如果Enable AOF，在2.8版本之前，设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
 
