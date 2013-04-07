@@ -114,7 +114,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
   2.网卡：15-20 MB/s receive, 15-20 MB/s(with slave) send or 3Mb/s send(no slave)。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
   3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load)，
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
-* C 编写，不含任何第三方类库，微软的兼容Windows补丁就那样被拒了。
+* 纯ANSI C编写，不含任何第三方类库，没有像memcached那样使用libevent,因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
 * 单线程单CPU架构，为了减少控制并发的代码和减少出错的机会吧，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此。
@@ -177,8 +177,8 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * 测试启动时载入一个AOF或RDB文件的速度与上面写入时相同，在log中可查看。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
 * NFS或者Amazon上的EBS都不推荐，因为它们也要消耗带宽。
-* bgsave和bgaofrewrite不会被同时执行。
-* 在bgrewriteaof过程中，所有写入请求会被写入旧的AOF文件，同时放到buffer中，当rewrite完成后，要把这部分内容合并到新文件中，所以此过程中会不断打印"Background AOF buffer size: 80 MB， Background AOF buffer size: 180 MB"，计算系统容量时要留意这部分的内存消耗。
+* bgsave和bgaofrewrite不会被同时执行，如果bgsave正在执行，bgaofrewrite会自动延后。
+* 在bgrewriteaof过程中，所有写入请求会被写入旧的AOF文件，同时放到buffer中，当rewrite完成后，会在主线程把这部分内容合并到临时文件中之后才rename成新的AOF文件，所以此过程中会不断打印"Background AOF buffer size: 80 MB， Background AOF buffer size: 180 MB"，计算系统容量时要留意这部分的内存消耗。而且，这个合并的过程是阻塞的，如果你产生了280MB的buffer，在100MB/s的传统硬盘上，Redis就要阻塞2.8秒！！！
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
 * 前面benchmark的数据结构，10G的内存，大概持久化出7G多的AOF和未压缩的RDB文件。因为数据雷同，RDB文件压缩后只有900M。
@@ -186,8 +186,8 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 **性能调整**
 * 建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。而AOF则建议Master/Slave都持久化，否则master启动时就需要从slave copy文件，fail-over脚本也更复杂。
 * RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
-* 将AOF重写的频率尽量降到最小，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。
-* 设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
+* 将AOF重写的频率尽量降到最小，一是带来IO，二是最后的将rewrite过程中产生的数据写到新文件造成的阻塞几乎是不可避免的。比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。最好是将该值设到无穷大，而主动用cron在系统闲时才调度bgaofrewrite，如果你的硬盘能撑住。
+* 在2.8版本之前，设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
 
 ####Trouble Shooting —— 打开AOF可能导致整个Redis被Block住
 
