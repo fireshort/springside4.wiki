@@ -188,6 +188,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 * RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
 * 将AOF重写的频率尽量降到最小，一是带来IO，二是最后的将rewrite过程中产生的数据写到新文件造成的阻塞几乎是不可避免的。比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值。最好是将该值设到无穷大，而主动用cron在系统闲时才调度bgaofrewrite，如果你的硬盘能撑住。
 * 在2.8版本之前，设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
+* 最最最后，还有一种做法，就是完全屏蔽AOF，只在Slave打开RDB, 只靠Master-Slave来实现高可用性，如果Master-Slave一起死了这种最恶劣的情形发生了，就load 几分钟前的Snapshot.
 
 ####Trouble Shooting —— Enable AOF可能导致整个Redis被Block住
 
