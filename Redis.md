@@ -7,6 +7,7 @@
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章。
+* [Redis的几个认识误区 by Tim](http://timyang.net/data/redis-misunderstanding/)
 
 ### 1.2 优缺点
 * 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)。
@@ -117,7 +118,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * 纯ANSI C编写，不含任何第三方类库，没有像memcached那样使用libevent,因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
-* 单线程单CPU架构，为了减少控制并发的代码和减少出错的机会吧，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此。
+* 单线程架构，为了减少控制并发的代码和减少出错的机会吧，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此，见上。
 * 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
@@ -186,7 +187,7 @@ RDB不会实时写入数据，而且如果同时使用两者，但服务器重�
 **性能调整**
 * 目前建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途。RDB作为备份用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
 * 如果Enalbe AOF，好处是在最恶劣情况下也只会丢失不超过两秒数据，启动脚本较简单只load自己的AOF文件就可以了。代价一是带来了持续的IO，二是AOF rewrite的最后将rewrite过程中产生的新数据写到新文件造成的阻塞几乎是不可避免的，需要尽量减少频率，在闲时才做rewrite(见后)。
-* 如果不Enable AOF ，仅靠Master-Slave Replication 实现高可用性也可以。能省掉一大笔IO也减少了rewrite时带来的系统波动。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。
+* 如果不Enable AOF ，仅靠Master-Slave Replication 实现高可用性也可以。能省掉一大笔IO也减少了rewrite时带来的系统波动。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。新浪微博就选用了这种架构，见[Tim的博客](http://timyang.net/data/redis-misunderstanding/)
 * 如果Enable AOF，将AOF重写的频率尽量降到最小，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。只要硬盘许可，应该减少AOF rewrite的次数，将超过原大小100%设为适当的数值，比如之前的beanchmark每个小时会产生40G大小的AOF文件，如果硬盘有够大，可以将值设到无穷大，而主动用cron等到半夜系统闲时才调度bgaofrewrite。
 * 如果Enable AOF，在2.8版本之前，设置sysctl vm.dirty_bytes=33554432，见trboule shooting。
 
@@ -375,7 +376,7 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase),混合使用MySQL、Membase与Redis作为存储。
 * [Discourge](https://github.com/discourse/discourse) : We use Redis for our job queue, rate limiting, as a cache and for transient data.
 * [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100% Redis，MySQL只用于创建新需求用到的sorted set, 300K QPS.
-* [日本微信](http://tech.naver.jp/blog/?p=1420) Redis在前，HBase在后。
+* [日本微信](http://tech.naver.jp/blog/?p=1420) Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
 
 ## 附录1： 对redis.conf默认配置的修改
 ### Master
