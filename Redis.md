@@ -106,37 +106,51 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
 * Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以相同的Script在任何Redis任何时间执行的返回值都是一样的。
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
+* 一段用Redis做Timer的示例代码，下面的script被定期调用，从以触发时间为score的sorted set中取出已到期的Job，放到list中给Client们blocking popup。
 ```
+-- KEYS: [1]job:sleeping, [2]job:ready, [3]job:ack
+-- ARGS: [1]currentTime
 -- Comments: result is a array, one element is job id, next element is score, next element is job id....
 local jobWithScores=redis.call('zrangebyscore', KEYS[1], '-inf', ARGV[1], 'withscores')
 local arraySize = table.maxn(jobWithScores)
 
 if arraySize>0  then
--- Comments: remove from Sleeping job 
+-- Comments: remove from Sleeping job sorted set
   redis.call('zremrangebyscore', KEYS[1], '-inf', ARGV[1])
   
-  -- Comments: add to the Ready job
+  -- Comments: add to the Ready job list
   for i=1,arraySize,2 do 
     redis.call('lpush', KEYS[2], jobWithScores[i])
+  end
+
+  -- Comments: add to the Ack job sorted set
+  for i=1,arraySize,2 do
+    redis.call('zadd', KEYS[3], jobWithScores[i+1], jobWithScores[i])
   end
 end
 ```
 
 ## 3. 性能
 * 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
-* 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如 “redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100” 就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
-* 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.混合: 2.5万SET & 3万GET
+* 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如下，就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
+```
+redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
+```
+* 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.混合场景: 2.5万SET & 3万GET
 * 50与100条客户端线程差别不大，200条线程时会略多，单条客户端线程时6千TPS。
 * 资源监控:    
   1.CPU: 占了一个处理器的100%，总CPU数是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
-  2.网卡：15-20 MB/s receive, 15-20 MB/s(with slave) send or 3Mb/s send(no slave)。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
-  3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load)，
+  2.网卡：15-20 MB/s receive, 3Mb/s send(no slave) or 15-20 MB/s send (with slave) 。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
+  3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load，普通硬盘的瓶颈)，
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
-* 纯ANSI C编写，不含任何第三方类库，没有像memcached那样使用libevent,因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
+* 纯ANSI C编写，不含任何第三方类库，没有像memcached那样使用libevent，因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
 * 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
 * 单线程架构，为了减少控制并发的代码和减少出错的机会吧，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此，见上。
-* 正视网络往返时间，1.MSet/LPush/ZAdd等都支持一次输入多个Key，2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令，3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
+* 正视网络往返时间：    
+  1.MSet/LPush/ZAdd等都支持一次输入多个Key，    
+  2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令    
+  3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
 * 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。
@@ -153,7 +167,7 @@ end
 
 ###4.2 内存占用
 * 测试表明，string类型需要90字节的额外代价，就是说key 1个字节，value 1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了367个字节。
-* 使用jemalloc分配内存，用Delete,SRemove删除数据后，内存并不会返回给操作系统而会被重用，直到重启。因此进程实际占用内存是看INFO里返回的used_memory_peak_human
+* 使用jemalloc分配内存，用Delete,Remove删除数据后，内存并不会返回给操作系统而会被Redis继续重用，直到Redis重启。因此进程实际占用内存是看INFO里返回的used_memory_peak_human。
 * Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
