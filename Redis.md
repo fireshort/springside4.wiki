@@ -61,35 +61,36 @@ List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastru
 按下标的操作：下标从0开始，队列从左到右算，下标为负数时则从右到左。
 、[LSet](http://redis.readthedocs.org/en/latest/list/lset.html) (按下标设置元素值)、[LIndex](http://redis.readthedocs.org/en/latest/list/lindex.html)(按下标返回元素)、[LRange](http://redis.readthedocs.org/en/latest/list/lrange.html)不同于POP直接弹走元素，只是返回列表内一段下标的元素，分页最爱。另外经常用[LTrim](http://redis.readthedocs.org/en/latest/list/ltrim.html)限制List的大小，比如只保留最新的20条消息。 复杂度也是O(N)，其中LSet的N是List长度，LIndex的N是下标的值，LRange的N是start的值+列出元素的个数，因为是链表而不是数组，所以按下标访问其实要遍历链表，除非下标正好是队头和队尾。LTrim的N是移除元素的个数。
 
-因为有blocking版本的pop函数，可以当Message Queue来用。多个Client都被阻塞，当有Element入列时谁先被阻塞谁先被服务。不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
+因为有blocking版本的pop函数，可以当Message Queue来用。当多个Client并发阻塞等待，有Element入列时谁先被阻塞谁先被服务。    
+不过List并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
 * 解决方法之一是加多一个sorted set，分发的时候同时发到list与sorted set，以分发时间为score，用户把job做完了之后要用ZREM消掉sorted set里的job，并且定时从sorted set中取出超时没有完成的任务，重新放回list。
 * 另一个做法是为每个worker多加一个的list，弹出任务时改用RPushLPop，将job同时放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
 
 ### 2.5 Set
 Set就是Set，还提供一些交集，并集，差集的集合操作，底层实现也是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)。
 
-* [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，标准操作，除了SMembers都是O(1)。
+* [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，标准操作。除了SMembers都是O(1)。
 * [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，集合操作。O(N)，并集和差集N是集合大小之和，交集N是小的那个集合的大小*2。
 
 ### 2.6 Sorted Set
 有序集，元素放入集合时要提供该元素的分数。
 * [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html)，按排名的上下限返回元素，正数与倒数。
 * [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。
-* [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数删除元素。
+* [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数的上下限删除元素。
 * [ZCount](http://redis.readthedocs.org/en/latest/sorted_set/zcount.html)，统计分数上下限之间的元素个数。
 * [ZRank](http://redis.readthedocs.org/en/latest/sorted_set/zrank.html)/[ZRevRank](http://redis.readthedocs.org/en/latest/sorted_set/zrevrank.html) ，显示某个元素的正倒序的排名。
 * [ZScore](http://redis.readthedocs.org/en/latest/sorted_set/zscore.html)/[ZIncrby](http://redis.readthedocs.org/en/latest/sorted_set/zincrby.html)，显示元素的分数/增加元素的分数。
-* [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add))/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove))/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
+* [ZAdd](http://redis.readthedocs.org/en/latest/sorted_set/zadd.html)(Add)/[ZRem](http://redis.readthedocs.org/en/latest/sorted_set/zrem.html)(Remove)/[ZCard](http://redis.readthedocs.org/en/latest/sorted_set/zcard.html)(Count)，[ZInsertStore](http://redis.readthedocs.org/en/latest/sorted_set/zinterstore.html)(交集)/[ZUnionStore](http://redis.readthedocs.org/en/latest/sorted_set/zunionstore.html)(并集)，Set操作，与正牌Set相比，少了IsMember和差集运算。
 
 sorted set的实现是hash table(element->score, 用于实现ZScore及判断element是否在集合内)，和skip list(score->element,按score排序)的混合体。 [skip list](http://www.redisbook.com/en/latest/internal-datastruct/skiplist.html)，有点像平衡二叉树那样，不同范围的score被分成一层一层，每层是一个按score排序的链表。
 
 ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可能很大的N被很关键的Log了一下，1万大小的Set，复杂度也就等于4而已。当然，如果一次命中很多元素M很大那谁也没办法了。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到一个队列里。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行外事务内所有指令前是不可能再去同时执行其他客户端的请求的。 注意，Redis里的事务与我们平时的事务概念很不一样：
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到一个队列里。此时其他客户端可以对当前数据进行任意的操作。在事务提交时，批量执行所有指令，因为是单线程架构，在执行完事务内所有指令前是不可能再去同时执行其他客户端的请求的。 注意，Redis里的事务与我们平时的事务概念很不一样：
 
 * 它仅仅是保证事务里的操作会被连续独占的执行。
-* 它没有锁和隔离级别的概念，因为事务过程中任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
+* 它没有锁和隔离级别的概念，因为事务提交前任何指令都不会被实际执行，也就不存在在事务内的查询以及在事务外查询的问题。
 * 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，在2.6版中全部指令都不会执行。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，这种错误只有在指令运行后才能发现，这时候第一句成功，第二句失败。如果事务执行到一半redis被KILL，已经执行的指令同样也不会被回滚。
 
 还有个[Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，事务提交时，如果Key的值已被别的客户端改变，比如某个list已被别的客户端push/pop过了，整个事务队列都不会被执行。
@@ -103,8 +104,23 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * [Lua](http://www.lua.org/)自命在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
-* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。
+* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以相同的Script在任何Redis任何时间执行的返回值都是一样的。
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
+`
+-- Comments: result is a array, one element is job id, next element is score, next element is job id....
+local jobWithScores=redis.call('zrangebyscore', KEYS[1], '-inf', ARGV[1], 'withscores')
+local arraySize = table.maxn(jobWithScores)
+
+if arraySize>0  then
+-- Comments: remove from Sleeping job 
+  redis.call('zremrangebyscore', KEYS[1], '-inf', ARGV[1])
+  
+  -- Comments: add to the Ready job
+  for i=1,arraySize,2 do 
+    redis.call('lpush', KEYS[2], jobWithScores[i])
+  end
+end
+`
 
 ## 3. 性能
 * 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
