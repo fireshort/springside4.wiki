@@ -106,7 +106,7 @@ Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
 * Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以相同的Script在任何Redis任何时间执行的返回值都是一样的。
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
-`
+```
 -- Comments: result is a array, one element is job id, next element is score, next element is job id....
 local jobWithScores=redis.call('zrangebyscore', KEYS[1], '-inf', ARGV[1], 'withscores')
 local arraySize = table.maxn(jobWithScores)
@@ -120,7 +120,7 @@ if arraySize>0  then
     redis.call('lpush', KEYS[2], jobWithScores[i])
   end
 end
-`
+```
 
 ## 3. 性能
 * 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
