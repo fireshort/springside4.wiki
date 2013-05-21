@@ -330,15 +330,15 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 * 云服务：http://garantiadata.com/ , http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
-* Redis只能使用单线程，为了提高CPU利用率，有提议在同一台服务器上启动多个Redis实例，但这会带来严重的IO争用，最低限度要保证多个实例不会在同一个时间重写AOF。
-* sentinel能同时监控多个Master。
+* Redis只能使用单线程，为了提高CPU利用率，有提议在同一台服务器上启动多个Redis实例，但这会带来严重的IO争用，除非Redis不需要持久化，或者有某种方式保证多个实例不会在同一个时间重写AOF。
+* 一组sentinel能同时监控多个Master。
 * 有提议说环形的slave结构，即master只连一个slave，然后slave再连slave，此部署有两个前提，一是有大量的只读需求需要在slave完成，二是对slave传递时的数据不一致性不敏感。
 
 ### 6.2 配置
 
 可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到维护人员最爱的不重启服务而修改参数的效果。
 
-安全配置：在配置文件里设置密码 requirepass foobared， 还可以配置禁止某些危险命令，rename成""， rename-command FLUSHDB ""
+安全配置：1. 在配置文件里设置密码 requirepass foobar， 2.禁止某些危险命令，将它rename成""， 如 rename-command FLUSHDB ""
 
 对redif.conf默认配置的修改见附录A。
 
@@ -393,11 +393,10 @@ Jedis当前实现里的blocking pop函数，应用执行ExecutorService.shutdown
 有一段非正式的[JUniRedis](https://gist.github.com/ib84/1159990)，能从master读出slave的地址，把写操作发给master，读操作随机给slave。
 
 ## 9. Windows的版本
-Windows版本方便应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，但redis作者拒绝合并到master中。https://github.com/MSOpenTech/redis 目前的稳定版是2.4版本，如果要用Lua脚本，就要用它的2.6 alpha分支。
+Windows版本方便应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，但redis作者拒绝合并到master中。https://github.com/MSOpenTech/redis 目前的稳定版是2.6版本，支持Lua脚本
  
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里：
-* https://github.com/MSOpenTech/redis/tree/2.4/msvs/bin/release
-* https://github.com/MSOpenTech/redis/tree/2.6_alpha/msvs/bin/release
+* https://github.com/MSOpenTech/redis/tree/2.6/bin/release
 
 ## 10. 成功案例
 * 大户：Github, flickr, 新浪微博。
