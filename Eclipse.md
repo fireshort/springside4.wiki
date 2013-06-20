@@ -1,5 +1,5 @@
 ##1. 设置
-每次新装Eclipse，都要设半天......可以设置好之后Export一个整体配置文件(File->Export->General->Preferences)，以后直接Import这个文件，不过此文件会有点乱，需要再自己整理一下，SpringSide整理了一个基于Eclipse 4.2(Juno) + M2e插件 + SpringIDE插件的版本，在support/eclipse目录。
+每次新装Eclipse，都要设半天......可以设置好之后Export一个整体配置文件(File->Export->General->Preferences,Export All)，以后直接Import这个文件，不过此文件会有点乱，需要再自己整理一下，SpringSide整理了一个基于Eclipse 4.2(Juno) + M2e插件 + SpringIDE插件的版本，在support/eclipse目录。
 
 ###必选设置
 1.Enable Save Action ，自动格式化代码和整理Import  
