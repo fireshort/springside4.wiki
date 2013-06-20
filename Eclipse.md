@@ -8,7 +8,7 @@
 2.设置智能内容辅助的热键  
   因为默认的热键原来是Ctrl+Space与输入法切换的热键冲突，Eclipse Juno默认为Alt+/，修改方法为General->Keys, 找到Content Assist，个人喜欢多加一个Shift + Space。
 
-3.设置使用JDK 而不是 JRE， Java->Install JREs，选择JDK的目录为默认，否则看不到JDK自己的源码，而且Jetty编译JSP失败.
+3.(手工)设置使用JDK 而不是 JRE， Java->Install JREs，选择JDK的目录为默认，否则看不到JDK自己的源码，而且Jetty编译JSP失败.
 
 ###可选设置
 1.调整Java和XML的宽度到120  
@@ -25,13 +25,13 @@
 4.设置Actions    
 Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，勾选For Loop Enhanced，勾选Use parenthese，always。勾掉Use Final Modifer when posibble。
 
-5.设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
+5.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
 
-6.设置Console， 取消Limit Console Output.
+6.(手工)设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
 
-7.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
+7.(手工)设置Console， 取消Limit Console Output.
 
-8.设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler, snippets等。
+8.(手工)设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler, snippets等。
 
 ##2. 插件
 
