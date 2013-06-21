@@ -25,6 +25,17 @@
 4.设置Actions    
 Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，勾选For Loop Enhanced，勾选Use parenthese，always。勾掉Use Final Modifer when posibble。
 
+5.设置代码Warning
+Java-> Compiler -> Errors/Warning
+* Code Style，选Parameter Assignment
+* Potential programming problems，选Possible boolean assignment/Empty Statement/Unused object alllocation/  Missing synchronizied modifyer on inherited method / Class override equals not hashcode
+* Name shadowing and conflicts, 全选剩下的两项。
+* Unnessary Code, Value of parameter is not use / Unnecessary cast or instanceof
+* Generic Type，全部取消。
+
+
+
+
 5.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
 
 6.(手工)设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
