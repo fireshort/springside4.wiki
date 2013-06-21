@@ -1,5 +1,5 @@
 ##1. 设置
-每次新装Eclipse，都要设半天......可以设置好之后Export一个整体配置文件(File->Export->General->Preferences,Export All)，以后直接Import这个文件。不过文件导出时又乱又多，需要排序，然后整理出修改过的部分。SpringSide整理了一个基于Eclipse 4.2(Juno) 的版本，在support/eclipse目录中。
+每次新装Eclipse，都要设半天......可以设置好之后Export一个整体配置文件(File->Export->General->Preferences,Export All)，以后直接Import这个文件。不过文件导出时又多又乱，需要排序，然后整理出修改过的部分。SpringSide整理了一个基于Eclipse 4.2(Juno) 的版本，在support/eclipse目录中。
 
 ###必选设置
 1.Enable Save Action ，勾选自动格式化代码和整理Import  
@@ -23,7 +23,7 @@
 单元测试中不愿意写Assert.equals()/Assert.isTrue(), 又不想一个个的import所有可能用到的assert函数时有用.
 
 4.设置Actions    
-Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，钩选For Loop Enhanced，钩选Use parenthese，always，取消Use Final Modifer when posibble。
+Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，钩选Convert For Loop to enhanced，钩选Use parenthese，取消Use Final Modifer where posibble。
 
 5.设置代码Warning
 Java-> Compiler -> Errors/Warning
@@ -46,7 +46,9 @@ Java-> Compiler -> Errors/Warning
 
 新版Eclipse的Eclipse　Markets太好用了。下载安装插件及其依赖终于不是件太麻烦的事情，知道插件的名字，直接搜索然后安装就是了。
 
-1.M2Eclipse, Maven插件终于成熟了，可以取代用mvn eclipse:eclipse生成项目。因为它可以在pom文件改变时自动装载Jar包，可以更好观察依赖关系，而且在Package View里那些Jar包不会密密麻麻的显示在外面。
+1.M2Eclipse, Maven插件终于成熟了，可以取代用mvn eclipse:eclipse生成项目。因为它可以在pom文件改变时自动装载Jar包，可以更好观察依赖关系，而且在Package View里那些Jar包不会密密麻麻的显示在外面。    
+在market place中搜索m2e, 插件有两个，一个是基本的M2E，一个是Maven Integration for Eclipse，另有一个Maven Integration for Eclipse WTP。只要装后者的最小组合，会自动装前者。    
+另外，因为Springside用到了maven的buildHelper项目添加functional test代码目录，在第一次打开项目时M2E会安装buildHelper plugin的connector。
 
 2.EasyShell, 在Eclipse左边的目录管理树里选easyshell，就可以打开文件夹，或者打开该目录下的dos shell窗口。
 
