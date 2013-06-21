@@ -27,22 +27,20 @@ Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，勾
 
 5.设置代码Warning
 Java-> Compiler -> Errors/Warning
-* Code Style，选Parameter Assignment
-* Potential programming problems，选Possible boolean assignment/Empty Statement/Unused object alllocation/  Missing synchronizied modifyer on inherited method / Class override equals not hashcode
+* Code Style，选Parameter Assignment/Undocument empty block
+* Potential programming problems，选Possible boolean assignment/Empty Statement/Unused object alllocation/  Switch case fall through/ Missing synchronizied modifier on inherited method / Class override equals not hashcode
 * Name shadowing and conflicts, 全选剩下的两项。
-* Unnessary Code, Value of parameter is not use / Unnecessary cast or instanceof
+* Unnessary Code, 选Value of parameter is not use / Unnecessary cast or instanceof
 * Generic Type，全部取消。
+* Null analysis, 选potential null access/redudant null check
 
+6.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
 
+7.(手工)设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
 
+8.(手工)设置Console， 取消Limit Console Output.
 
-5.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
-
-6.(手工)设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
-
-7.(手工)设置Console， 取消Limit Console Output.
-
-8.(手工)设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler, snippets等。
+9.(手工)设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler, snippets等。
 
 ##2. 插件
 
