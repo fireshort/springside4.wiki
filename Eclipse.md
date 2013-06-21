@@ -1,5 +1,5 @@
 ##1. 设置
-每次新装Eclipse，都要设半天......可以设置好之后Export一个整体配置文件(File->Export->General->Preferences,Export All)，以后直接Import这个文件。不过文件导出时又乱又多，需要排序，然后整理出修改过的部分，SpringSide整理了一个基于Eclipse 4.2(Juno) 的版本，在support/eclipse目录。
+每次新装Eclipse，都要设半天......可以设置好之后Export一个整体配置文件(File->Export->General->Preferences,Export All)，以后直接Import这个文件。不过文件导出时又乱又多，需要排序，然后整理出修改过的部分。SpringSide整理了一个基于Eclipse 4.2(Juno) 的版本，在support/eclipse目录中。
 
 ###必选设置
 1.Enable Save Action ，勾选自动格式化代码和整理Import  
@@ -23,7 +23,7 @@
 单元测试中不愿意写Assert.equals()/Assert.isTrue(), 又不想一个个的import所有可能用到的assert函数时有用.
 
 4.设置Actions    
-Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，勾选For Loop Enhanced，勾选Use parenthese，always。勾掉Use Final Modifer when posibble。
+Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，钩选For Loop Enhanced，钩选Use parenthese，always，取消Use Final Modifer when posibble。
 
 5.设置代码Warning
 Java-> Compiler -> Errors/Warning
