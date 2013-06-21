@@ -47,10 +47,10 @@ Java-> Compiler -> Errors/Warning
 新版Eclipse的Eclipse　Markets太好用了。下载安装插件及其依赖终于不是件太麻烦的事情，知道插件的名字，直接搜索然后安装就是了。
 
 1.M2Eclipse, Maven插件终于成熟了，可以取代用mvn eclipse:eclipse生成项目。因为它可以在pom文件改变时自动装载Jar包，可以更好观察依赖关系，而且在Package View里那些Jar包不会密密麻麻的显示在外面。    
-在market place中搜索m2e, 插件有两个，一个是基本的M2E，一个是Maven Integration for Eclipse，另有一个Maven Integration for Eclipse WTP。只要装后者的最小组合，会自动装前者。    
+在market place中搜索m2e, 插件有两个，一个是基本Maven Integration for Eclipse，另有一个Maven Integration for Eclipse WTP。只要装后者的最小组合，会自动装前者。    
 另外，因为Springside用到了maven的buildHelper项目添加functional test代码目录，在第一次打开项目时M2E会安装buildHelper plugin的connector。
 
-2.EasyShell, 在Eclipse左边的目录管理树里选easyshell，就可以打开文件夹，或者打开该目录下的dos shell窗口。
+2.EasyShell, 在Eclipse左边的目录管理树里右键选easyshell，就可以打开文件夹，或者打开该目录下的dos shell窗口。
 
 3.SpringIDE, 其实用途只是看application*.xml 文件时，写错类名会有提示，点中Class名会跳到相应的实现类。需要将所有applicationContxt-*.xml都加入其管理。安装最小的组合就行。
 
