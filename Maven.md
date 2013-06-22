@@ -95,22 +95,7 @@ TestCase中的testSlow()将不会被执行。
    另外，未免意外惊喜不断，quickstart里还用enforcer插件硬性规定了JDK6的版本和Maven 3.0.3的小版本。
 
 ##6. Maven与Eclipse
-   SpringSide喜欢用mvn eclipse:eclipse -Declipse.workspace=C:\Users\myname\workspace， 这里用参数指明了eclipse的workspace，这样子如果发现依赖包也在workspace里就会进行项目依赖而不是jar包依赖。
-
-   [Eclipse插件文档](http://maven.apache.org/plugins/maven-eclipse-plugin/eclipse-mojo.html)介绍了很多参数可以让生成的项目文件符合你的特殊需求，如支持SpringIDE，又比如生成一个规定项目encoding的配置文件
-
-```xml
-<additionalConfig>
-	<file>
-		<name>.settings/org.eclipse.core.resources.prefs</name>
-		<content>
-<![CDATA[eclipse.preferences.version=1${line.separator}encoding/<project>=${project.build.sourceEncoding}${line.separator}]]>
-		</content>
-	</file>
-</additionalConfig>
-```
-    
-   另外sonatype还提供了m2eclipse插件，但不想太依赖插件，而且这插件也不是总是灵光。所以只是用这个插件来看pom.xml文件中的依赖关系。
+   相见[Maven2Eclipse](https://github.com/springside/springside4/wiki/Eclipse#21-m2eclipse) 插件。
 
 ##7. Archetype插件生成项目
 详见[基于SpringSide创建项目](CreateNewProject)
