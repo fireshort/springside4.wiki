@@ -30,6 +30,7 @@ Multiple Variable Declarations
 * Change "Redundant Throws" allow uncheked=true -- 在throws里把可能抛出来的unchecked exception也列出来绝对是个很Nice的行为，不应该被惩罚。
 * Disable "Visibility Modifier"  -- 成员变量只能是private/protected，这条规则的唯一作用是提醒那些忘记写private，变成了package share level的变量，但其实也无关痛痒。而且个人更喜欢在POJO里直接public field，取消掉getter/setter。
 * Disable "Final Class" -- "class which has only private constructors is declared as final", 作用不大干脆不要了。
+* Disable "Trailing Comment" -- 在同一样里用//写注释，有时也不是问题。
 
 ###PMD changes
 * Disable "Avoid Throwing Raw Exception Types" -- 不允许直接throw Exception/RunTimeException，只能throw它们的子类，特烦Java这些exception设计，所以取消掉。
