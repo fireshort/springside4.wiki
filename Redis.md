@@ -50,9 +50,7 @@
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9.
 
 ### 2.2 String
-最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。除了最最基本的get/set， Redis也喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
-
-所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session。 
+最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。 所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session。 
 
 [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，可以用来做计数器，做自增序列。如果key还不存在时创建并贴心设原值为0。IncrByFloat专门针对float，没有对应的decrByFloat版本？用负数啊。
 
@@ -61,7 +59,7 @@
 其他Set指令：
 * 2.6.12版开始，Set命令已融合了Set/SetNx/SetEx三者，SetNx与SetEx可能会被废弃。
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
-* [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。比如一个按小时为单位的计数器，可以用GetSet获取技术器并重置为0。
+* [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。比如一个按小时为单位的计数器，可以用GetSet获取技术器并重置为0。这种指令在服务端做起来是举手之劳，客户端便方便很多。
 * [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
 
 
@@ -70,15 +68,16 @@
 [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定数据格式如字段定长的有用，json就没什么用。
 
 ### 2.3 Hash
-Key-HashMap结构，相比String类型JSON格式的Value，可以只读取/更新对象的某些属性。这样有些属性超长就让它一边呆着不动，另外不同的模块可以只更新自己关心的属性而不会互相覆盖冲突。
+Key-HashMap结构，相比String类型将这整个对象持久化成JSON格式，Hash将对象的各个属性存入Map里，可以只读取/更新对象的某些属性。这样有些属性超长就让它一边呆着不动，另外不同的模块可以只更新自己关心的属性而不会互相覆盖冲突。
 
-另一个用法是建索引。比如User对象，除了id有时还要按name来查询，可以建一个Key为user:index:name的Hash，在插入User对象时(set user:101 {"id":101,"name":"calvin"})， 顺便往这个hash插入一条索引(hset user:index:name calvin 101)，这时calvin是一个域，值为101。按name查询的时候，用hget user:index:name calvin 就能从名为calvin的域里取出id。
+另一个用法是土法建索引。比如User对象，除了id有时还要按name来查询。可以有如下的数据记录:
+* user:101 ->(String) {"id":101,"name":"calvin"}
+* user:index->(Hash) "calvin"->101, "kevin" -> 102
 
-底层实现是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)，一般操作复杂度是O(1)，要同时操作多个域时就是O(N)，N是域的数量。
+底层实现是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)，一般操作复杂度是O(1)，要同时操作多个field时就是O(N)，N是field的数量。
 
 ### 2.4 List
 List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastruct/adlist.html)，支持双向的Pop/Push，一般从左端Push，右端Pop。[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[LPushX](http://redis.readthedocs.org/en/latest/list/lpushx.html)/[RPush](http://redis.readthedocs.org/en/latest/list/rpush.html)/[RPushX](http://redis.readthedocs.org/en/latest/list/rpushx.html)(X指List存在时才执行Push)，[LPop](http://redis.readthedocs.org/en/latest/list/lpop.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)/[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)(B指阻塞版本)，[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/[BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)(弹出来返回给client的同时，把自己又推入另一个list)，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度，所有操作都是O(1)的好孩子。
-
 
 按值的操作：[LRem](http://redis.readthedocs.org/en/latest/list/lrem.html)(按值删除元素)、[LInsert](http://redis.readthedocs.org/en/latest/list/linsert.html)(插在某个值的元素的前后)，复杂度是O(N)，N是List长度，因为List的值不唯一，所以要遍历全部元素，而Set只要O(log(N))。
 
