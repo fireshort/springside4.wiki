@@ -238,14 +238,14 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就可能丢失。
 
 
-**RDB文件**
+#### 5.1.1 RDB文件
 * RDB是整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html)，可以配置复合的重写触发条件，默认是1分钟内改了1万次，或5分钟内改了10次，或15分钟内改了1次。 
 * RDB写入时，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写文件，这样就解决了些Snapshot过程中又有新的写入请求进来的问题。 Fork的细节见4.1最大内存。
 * RDB会先写到临时文件，完了再Rename成，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，压缩方法是字符串的LZF算法，以及将string形式的数字变回int形式存储。
 * 动态所有停止RDB保存规则的方法：redis-cli config set save ""
 
-**AOF文件**
+#### 5.1.2 AOF文件
 * 操作日志，记录所有有效的写操作，等于mysql的binlog，格式就是明文的[Redis协议](http://redis.io/topics/protocol)的纯文本文件。
 * 一般配置成每秒调用一次fdatasync将kernel的文件缓存刷到磁盘。当操作系统非正常关机时，文件可能会丢失不超过2秒的数据(更严谨的定义见后)。 如果设为fsync always，性能只剩几百TPS，不用考虑。如果设为no，靠操作系统自己的sync，Linux系统一般30秒一次。
 * AOF文件持续增长而过大时，会fork出一条新进程来将文件重写(也是先写临时文件，最后再rename，)， 遍历新进程的内存中数据，每条记录有一条的Set语句。默认配置是当AOF文件大小是上次rewrite后大小的一倍，且文件大于64M时触发。
@@ -253,7 +253,7 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 
 综上所述，RDB的数据不实时，同时使用两者时服务器重启也只会找AOF文件。那要不要只使用AOF呢？作者建议不要，因为RDB更适合用于备份数据库(AOF在不断变化不好备份)，快速重启，而且不会有AOF可能潜在的bug，留着作为一个万一的手段。
 
-**读写性能**
+#### 5.1.3 读写性能
 * AOF重写和RDB写入都是在fork出新进程后，遍历新进程的内存顺序写的，既不阻塞主进程继续处理客户端请求，顺序写的速度也比随机写快。
 * 测试把刚才benchmark的11G数据写成一个1.3的RDB文件，或者等大的AOF文件rewrite，需要80秒，在redis-cli info中可查看。启动时载入一个AOF或RDB文件的速度与上面写入时相同，在log中可查看。
 * Fork一个使用了大量内存的进程也要时间，大约10ms per GB的样子，但Xen在EC2上是让人郁闷的239ms，[各种系统的对比](http://blog.nosqlfan.com/html/3903.html)，Info指令里的latest_fork_usec显示上次花费的时间。
@@ -263,7 +263,7 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 * 2.4版以后，写入AOF时的fdatasync由另一条线程来执行，不会再阻塞主线程。
 * 2.4版以后，lpush/zadd可以输入一次多个值了，使得AOF重写时可以将旧版本中的多个lpush/zadd指令合成一个，每64个key串一串。
 
-**性能调整**
+#### 5.1.4 性能调整
 
   目前建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
 
@@ -271,7 +271,7 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 
   如果不Enable AOF ，仅靠Master-Slave Replication 实现高可用性也可以。能省掉一大笔IO也减少了rewrite时带来的系统波动。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。新浪微博就选用了这种架构，见[Tim的博客](http://timyang.net/data/redis-misunderstanding/)
 
-####Trouble Shooting —— Enable AOF可能导致整个Redis被Block住，在2.6.12版之前
+#### 5.1.5 Trouble Shooting —— Enable AOF可能导致整个Redis被Block住，在2.6.12版之前
 
 现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令甚至包括slave发到master的ping，redis-cli info都不能被执行。
 
@@ -292,7 +292,7 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
   然后提了个issue，[AOF rewrite时定时也执行一下fdatasync嘛](https://github.com/antirez/redis/issues/1019)，  antirez三分钟后就回复了，新版中，AOF rewrite时32M就会重写主动调用fdatasync。
 
 ### 5.2 Master-Slave复制
-**概述**
+#### 5.2.1 概述
 * slave可以在配置文件、启动命令行参数、以及redis-cli执行SlaveOf指令来设置自己是奴隶。
 * 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发，除非Slave自己被阻塞住了。
 * 比较蠢的是，即使在配置文件里设了slavof，slave启动时依然会先从数据文件载入一堆没用的数据，再去执行slaveof。
@@ -300,13 +300,11 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 * 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
 * Slave也可以接收Read-Only的请求。
 
-**slaveof执行过程** 
+#### 5.2.2 slaveof执行过程，完全重用已有功能，非常经济
 * 先执行一次全同步 -- 请求master BgSave出自己的一个RDB Snapshot文件发给slave，slave接收完毕后，清除掉自己的旧数据，然后将RDB载入内存。
 * 再进行增量同步 -- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 
-整个过程完全重用已有功能，非常经济。
-
-**Trouble Shooting again**
+#### 5.2.3 Trouble Shooting again
 
 有时候明明master/slave都活得好好的，突然间就说要重新进行全同步了：
 
@@ -314,29 +312,31 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 
 slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过repl-timeout(默认60秒)都没有收到响应，就会认为Master挂了。如果Master明明没挂但被阻塞住了也会报这个错。可以适当调大repl-timeout。
 
-2.Master显示：# Client addr=10.175.162.123:44670 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
+2.Master显示：# Client addr=10.175.162.123:44670 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.
+ 
 当slave没挂但被阻塞住了，比如正在loading Master发过来的RDB， Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说负责发数据给slave的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭！！！ Traffic大的话一定要设大一点。否则就会出现一个很悲剧的循环，Master传输一个大的RDB给Slave，Slave努力的装载，但还没装载完，Master对client的缓存满了，再来一次。
 
 平时可以在master执行 [redis-cli client list](http://redis.io/commands/client-list) 找那个cmd=sync，flag=S的client，注意OMem的变化。
 
 ### 5.3 Fail-Over
-#### 5.3.1 Sentinel概述
 Redis-sentinel是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
 
-* [官方文档](http://redis.io/topics/sentinel)
-* [Redis核心解读–集群管理工具(Redis-sentinel)](http://www.wzxue.com/redis%E6%A0%B8%E5%BF%83%E8%A7%A3%E8%AF%BB-%E9%9B%86%E7%BE%A4%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7redis-sentinel/)
-* 每秒钟对所有master，slave和其他sentinel执行Ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
+* [官方文档](http://redis.io/topics/sentinel) 与 [Redis核心解读–集群管理工具(Redis-sentinel)](http://www.wzxue.com/redis%E6%A0%B8%E5%BF%83%E8%A7%A3%E8%AF%BB-%E9%9B%86%E7%BE%A4%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7redis-sentinel/)
+* [antirez 对 Sentinel的反驳](http://www.antirez.com/news/55)，与[下篇](http://www.antirez.com/news/56)
+
+#### 5.3.1 主要执行过程
+* Sentinel每秒钟对所有master，slave和其他sentinel执行Ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置得短一些哦)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
 * 它向其他sentinel询问是否也认为该master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinel在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
 * 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof no one)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
 
-#### 5.3.2 master/slave 及 其他sentinels的发现
-master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。所以当sentiel重启时，它的配置文件里master的地址并没变，那它仍然会去找old master，然后被redirect到新的master。但如果old master还没起来，或者old master没把自己变成slave，悲剧就可能发生，最好通过reconfig脚本把它也改了。
+#### 5.3.2 master/slave 及 其他sentinel的发现
+master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。以前，sentinel重启时，如果master已经切换过了，但sentinel.conf里master的地址并没有变，很可能有悲剧发生。另外master重启后如果没有切换成slave，也可能有悲剧发生。新版好像修复了一点这个问题，待研究。
 
-另外，sentinel会在master上建一个pub/sub channel，名为"sentinel:hello"，通告各种信息，比如+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次自己的host信息，宣告自己的存在。
+另外，sentinel会在master上建一个pub/sub channel，名为"sentinel:hello"，通告各种信息，比如master的+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次自己的host信息，宣告自己的存在。
 
 #### 5.3.3 自定义reconfig脚本
-* sentinel在failover时还会执行配置文件里指定的用户reconfig脚本，让master变为slave并指向新的master。
+* sentinel在failover时还会执行配置文件里指定的用户reconfig脚本，做用户自己想做的事情，比如让master变为slave并指向新的master。
 * 脚本在如下时机被调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
 * 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
 * 脚本返回0是正常，如果返回1会被重新执行，如果返回2或以上不会。 如果超过60秒没返回会被强制终止。
@@ -344,21 +344,16 @@ master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，
 
 另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
-觉得Sentinel有两个可提升的地方:
+觉得Sentinel至少有两个可提升的地方:
 
-* 一是如果master 主动shutdown，有办法通知sentinel主动promote新的master，减少服务中断时间。
+* 一是如果master 主动shutdown，比如系统升级，有办法主动通知sentinel提升新的master，减少服务中断时间。
 * 二是比起redis-server太原始了，要自己丑陋的以nohup sentinel > logfile 2>&1 & 启动，也不支持shutdown命令，要自己kill pid。
 
-### 5.4 Geographic-Redundancy
-一个方法是用rsync等工具同步RDB文件，但RDB文件是非常不实时的。
-
-如果要求更高，可以自己写程序读取AOF文件(反正里头的内容就是Redis协议)，或者冒充一个Slave，把指令转发给远处的站点。
-
-### 5.5 Client的高可用性
+### 5.4 Client的高可用性
 基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
-Jedis正在集成sentinel，已经merge了热心网友的PullRequest。
+Jedis正在集成sentinel，已经支持了sentinel的一些指令，但还没发布，但sentinel版的连接池则暂时完全没有，在公司的项目里我参考[网友的项目](https://github.com/hamsterready/jedis-sentinel-pool)自己写了一个。
 
-[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读， 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。(但有些节点成功有些节点失败如何处理? 节点死掉重新起来后怎么重新同步?什么时候可以重新Ready?)
+[淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读， 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。但有些节点成功有些节点失败如何处理? 节点死掉重新起来后怎么重新同步?什么时候可以重新Ready? 所以不是很敢用。
 
 另外如Ruby写的[redis_failover](https://github.com/ryanlecompte/redis_failover)，也是抛开了Redis Sentinel，基于ZooKeeper的临时方案。
 
