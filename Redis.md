@@ -392,12 +392,12 @@ RHEL下设定runlevel(将脚本放入rc3.d)的方式不一样，redis_init_scrip
 
 SlowLog 检查慢操作(见2.性能)。还应该定时清理出错中断留下的临时RDB/AOF文件。
 
-#### 6.4.3 Trouble Shooting支持
+#### 6.4.2 Trouble Shooting支持
 * 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看,verbose还会很烦的每5秒打印当前的key情况和client情况。指令为config set loglevel verbose。
 * 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，虽然有十年没看过C代码，但这几天trouble shooting毫无难度，一看就懂。
-* trobule shotting的经历证明antirez处理issue的速度非常快(如果你的issue言之有物的话)，比Weblogic之类的商业支持还好。
+* Trobule shotting的经历证明antirez处理issue的速度非常快(如果你的issue言之有物的话)，比Weblogic之类的商业支持还好。
 
-#### 6.4.4 三方工具
+#### 6.4.3 三方工具
 网上列出了如下产品，暂时没发现会直接用在公司产品里的：
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的web应用，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor指令影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
 * [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php的Web应用，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但它的界面应该只适用于Key的数量不太多的情况，[Demo](http://dubbelboer.com/phpRedisAdmin/)。
@@ -406,15 +406,19 @@ SlowLog 检查慢操作(见2.性能)。还应该定时清理出错中断留下�
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby的命令行，antirez自己写的，统计数据分布情况。
 
 ## 7. Java Driver
-各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，也是Java里唯一的Redis官方推荐。
+###7.1 Driver选择
+各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃(但也5个月没提交了)，也是Java里唯一的Redis官方推荐。
 
 [Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样大幅简化代码，顶多就是加强了一点点点pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。有兴趣的可以翻翻[它的JedisConnection代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
 
+所以，SpringSide直接在Jedis的基础上，按Spring的风格封装了一个JedisTemplate，负责从池中获取与归还Jedis实例，处理异常。
+
+### 7.2 Jedis的细节
 Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，必须自行重新设置。
 
-Jedis当前实现里的blocking pop函数，应用执行ExecutorService.shutdownNow()中断线程时并不能把它中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。
-
-有一段非正式的[JUniRedis](https://gist.github.com/ib84/1159990)，能从master读出slave的地址，把写操作发给master，读操作随机给slave。
+Jedis的blocking pop函数，应用执行ExecutorService.shutdownNow()中断线程时并不能把它中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。两个解决方法：    
+* 不要用不限时的blocking popup，传多一个超时时间参数，如5秒。
+* 找地方将调用blocking popup的jedis保存起来，shutdown时主动调用它的close。
 
 ## 8. Windows的版本
 Windows版本方便应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，但redis作者拒绝合并到master中。https://github.com/MSOpenTech/redis 目前的稳定版是2.6版本，支持Lua脚本
@@ -423,34 +427,45 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * https://github.com/MSOpenTech/redis/tree/2.6/bin/release
 
 ## 9. 成功案例
-* 大户：Github, flickr, 新浪微博。
-* [Tumblr] (http://highscalability.com/blog/2012/2/13/tumblr-architecture-15-billion-page-views-a-month-and-harder.html),22 Redis servers. Each server has 8 - 32 instances so 100s of Redis instances are used for backend storage for dashboard notifications and other services. 正在替换另外30台memcached. Redis has been completely problem free and the community is great. 
-* [Instagram] (http://highscalability.com/blog/2011/12/6/instagram-architecture-14-million-users-terabytes-of-photos.html) Redis powers their main feed, activity feed, sessions system, and [other services](http://highscalability.com/blog/2012/4/16/instagram-architecture-update-whats-new-with-instagram.html).
-* [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) 2 Dell R610 Redis servers for distribute caching layer.
-* [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase),混合使用MySQL、Membase与Redis作为存储。
-* [Discourge](https://github.com/discourse/discourse) : We use Redis for our job queue, rate limiting, as a cache and for transient data.
-* [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100% Redis，MySQL只用于创建新需求用到的sorted set, 300K QPS.
-* [日本微信](http://tech.naver.jp/blog/?p=1420) Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
+下文中的链接都是各大网站的架构描述。
+
+[Twitter](http://www.infoq.com/presentations/Real-Time-Delivery-Twitter)和[新浪微博](http://www.infoq.com/cn/presentations/tfl-sina-weibo-platform-redis-practice)， 都属于将Redis各种数据结构用得出神入化的那种，如何发布大V如奥巴马的消息是它们最头痛的问题。
+
+[Tumblr](http://highscalability.com/blog/2013/5/20/the-tumblr-architecture-yahoo-bought-for-a-cool-billion-doll.html)： 11亿卖给yahoo的图片日志网站，22 台Redis server，每台运行8 - 32个实例，总共100多个Redis实例在跑。有着Redis has been completely problem free and the community is great的崇高评价。Redis在里面扮演了八爪鱼多面手的角色。
+
+* Dashboard的海量通知的存储。
+* Dashboard的二级索引secondary index。
+* 用Hbase存储的shorten link前面的缓存。
+* Gearman Job Queue的存储。
+* 正在替换另外30台memcached。
+
+
+[Instagram](http://highscalability.com/blog/2011/12/6/instagram-architecture-14-million-users-terabytes-of-photos.html) ，曾经，Redis powers their main feed, activity feed, sessions system, and [other services](http://highscalability.com/blog/2012/4/16/instagram-architecture-update-whats-new-with-instagram.html)。但目前Instagram[已迁往Cassandra](http://planetcassandra.org/blog/post/instagram-making-the-switch-to-cassandra-from-redis-75-instasavings
+)，说只要1/4硬件费用，是的，就是那个导致Digg CTO辞职的Canssandra。
+
+[Flickr](http://code.flickr.net/2011/10/11/talk-real-time-updates-on-the-cheap-for-fun-and-profit/) , 依然是asynchronous task system and rudimentary queueing system。之前任务放在mysql innodb,根本撑不住。
+
+**其他网站：**
+* [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase)，混合使用MySQL、Membase与Redis作为存储。
+* [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Dell R610 Redis servers for distribute caching layer，好轻量。
+* [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100%的Redis，MySQL只用于创建新需求用到的sorted set，300K QPS。
+* [日本微信](http://tech.naver.jp/blog/?p=1420) ，Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
+* [Discourge](https://github.com/discourse/discourse)，号称是下一代的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 
 ## 附录1： 对redis.conf默认配置的修改
 ### Master
 * daemonize no ->  yes ，启动daemonize模式，注意如果用daemon工具启动redis-server时设回false。
 * logfile stdout -> /var/log/redis/redis.log ，指定日志文件
-* 注释RDB的所有触发规则如save 900 1，在Master不保存RDB文件.
+* 注释掉RDB的所有触发规则，在Master不保存RDB文件。
 * dir ./ -> /var/data/redis，指定AOF文件及临时文件目录.
 * maxmemory，设置为可用内存/2.
 * (可选)appendonly no->yes，打开AOF文件.
 * auto-aof-rewrite-percentage 100, 综合考虑硬盘大小，可接受重启加载延时等尽量的大，减少AOF rewrite频率.
 * auto-aof-rewrite-min-size 64mb，同上，起码设为5G.
-* client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新同步。
+* client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新进行全同步。
 * 安全配置，可选。
 
 ### Slave
 * 设置RDB保存频率，因为RDB只作为Backup工具，只保留15分钟的规则，设置为15分钟保存一次就够了save 900 1。 
-* slaveof 设置master地址
+* (可选)slaveof 设置master地址，也可动态设定。
 * repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
-
-## 附录2： 内核参数的修改
-* sysctl vm.overcommit_memory=1，fork时采用COW策略，不一定需要有1倍的空闲内存。
-* sysctl vm.dirty_bytes=33554432，加快flush速度，如内核buffer达到32M就必须flush。
-* 修改/etc/sysctl.conf 持久化修改。
