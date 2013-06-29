@@ -1,20 +1,22 @@
+版本：V3.0 2013-6-29
+
 ## 1. Overview
 ### 1.1 资料
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
-* [作者的微博] (http://antirez.com/)
+* [作者Antirez的博客] (http://antirez.com/)
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) ，huangz同学巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
-* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章。
-* [Redis的几个认识误区 by Tim](http://timyang.net/data/redis-misunderstanding/)
+* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章，看目录似乎很实战。
+* [Redis的几个认识误区 by Tim yang](http://timyang.net/data/redis-misunderstanding/)
 
 ### 1.2 优缺点
-* 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)。
+* 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)，而且是无短板的快，读写都一般的快，所有API都差不多快，也没有MySQL Cluster、MongoDB那样更新同一条记录如Counter时就慢下去的毛病。
 * 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
-* 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的做法，使得普通公司而不是文艺公司也可以吃透它。
-* [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者对上面三点的自白。
-* 单请求处理线程的架构，使得代码不用管理并发而大幅简化，但也带来CPU的瓶颈，而且单线程被阻塞时整个Redis都停止响应了。
+* 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的做法，使得普通公司而不需淘宝那个级别的文艺公司也可以吃透它。
+* [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者的自白，我最欣赏其中的“代码是首诗”，”设计是一场与复杂性的战斗“，“Coding是一件辛苦的事情，唯一的方法享受它。如果已不能带来快乐，最好就是停止它。为了防止这一天的出现，我们要尽量避免把Redis往乏味的路上带。”
+* 让人又爱又恨的单请求处理线程的架构，使得代码不用关心平时最让人头痛的高速下的并发而大幅简化，但也带来CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
 
 ### 1.3 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
