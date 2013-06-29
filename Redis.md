@@ -2,14 +2,14 @@
 
 ## 1. Overview
 ### 1.1 资料
-* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
-* [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
+* [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费。
 * [作者Antirez的博客] (http://antirez.com/)
+* [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学翻译。
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) ，[huangz](http://weibo.com/huangz1990)同学巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是[huangz](http://weibo.com/huangz1990)同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章，看目录挺实战，亚马逊中国预售250元人民币。
-* [Redis的几个认识误区 by Tim yang](http://timyang.net/data/redis-misunderstanding/)
+* [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
 
 ### 1.2 优缺点
 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)，而且是无短板的快，读写都一般的快，所有API都差不多快，也没有MySQL Cluster、MongoDB那样更新同一条记录如Counter时慢下去的毛病。
@@ -32,7 +32,7 @@
 * 数据过期时间支持。
 * 不完全的事务支持。
 * 服务端脚本：使用Lua Script编写，类似存储过程的作用。
-* PubSub: 捞过界的消息一对多发布订阅功能，起码Redis-Sentinel使用了它。
+* PubSub：捞过界的消息一对多发布订阅功能，起码Redis-Sentinel使用了它。
 * 持久化：支持定期导出内存的Snapshot 与 写入操作日志的Append Only File两种模式。
 * Replication：Master-Slave模式，Master可连接多个只读Slave，暂无专门的Geographic Replication支持。
 * Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，独立的仲裁节点模式能有效防止脑裂。
@@ -54,16 +54,15 @@
 ### 2.2 String
 最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。 所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session。 
 
-[Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，可以用来做计数器，做自增序列。如果key还不存在时创建并贴心设原值为0。IncrByFloat专门针对float，没有对应的decrByFloat版本？用负数啊。
+[Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，可以用来做计数器，做自增序列。key不存在时会创建并贴心的设原值为0。IncrByFloat专门针对float，没有对应的decrByFloat版本？用负数啊。
 
 [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set，并发时的最爱。可以用来选举Master或做分布式锁：所有Client不断尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉了key就会失效，剩下的节点又会发生新一轮抢夺。
 
 其他Set指令：
-* 2.6.12版开始，Set命令已融合了Set/SetNx/SetEx三者，SetNx与SetEx可能会被废弃。
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
 * [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。比如一个按小时计算的计数器，可以用GetSet获取计数并重置为0。这种指令在服务端做起来是举手之劳，客户端便方便很多。
 * [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
-
+* 2.6.12版开始，Set命令已融合了Set/SetNx/SetEx三者，SetNx与SetEx可能会被废弃。
 
 [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp,与或非](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的独立访问用户数时，每个注册用户都有一个offset，他今天进来的话就把他那个位设为1，用BitCount就可以得出今天的总人数。
 
