@@ -98,9 +98,9 @@ List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastru
 * 另一个做法是为每个worker多加一个的list，弹出任务时改用RPushLPop，将job同时放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
 
 ### 2.5 Set
-Set就是Set，底层实现也是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)。
+Set就是Set，以将可能重复的元素随便放入而Set会自动去重，底层实现也是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)。
 
-* [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，各种标准操作，可以将可能重复的元素随便放入而Set会自动去重。除了SMembers都是O(1)。
+* [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，各种标准操作。除了SMembers都是O(1)。
 * [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，各种集合操作。交集运算可以用来显示在线好友(在线用户 交集 好友列表)，共同关注(两个用户的关注列表的交集)。O(N)，并集和差集的N是集合大小之和，交集的N是小的那个集合的大小*2。
 
 ### 2.6 Sorted Set
@@ -129,13 +129,13 @@ ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set�
 [Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，类似乐观锁，事务提交时，如果Key的值已被别的客户端改变，比如某个list已被别的客户端push/pop过了，整个事务队列都不会被执行。
 
 ### 2.8 Lua Script
-Redis2.6内置的[Lua Script支持](http://redis.readthedocs.org/en/latest/script/eval.html)，可以在Redis的Server端一次过运行大量逻辑，就像存储过程一样，减少了海量中间数据在网路上的传输。 
+Redis2.6内置的[Lua Script支持](http://redis.readthedocs.org/en/latest/script/eval.html)，可以在Redis的Server端一次过运行大量逻辑，就像存储过程一样，避免了海量中间数据在网路上的传输。 
 
 * [Lua](http://www.lua.org/)自称是在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
-* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以相同的Script在任何Redis任何时间执行返回的哈希值都是一样的。
-* 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
+* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以任何时候执行返回的哈希值都是一样的。
+* 内置的Lua库里还很贴心的带了CJSON，可以处理json字符串。
 * 一段用Redis做Timer的示例代码，下面的script被定期调用，从以触发时间为score的sorted set中取出已到期的Job，放到list中给Client们blocking popup。
 ```
 -- KEYS: [1]job:sleeping, [2]job:ready
@@ -145,10 +145,10 @@ local jobs=redis.call('zrangebyscore', KEYS[1], '-inf', ARGV[1])
 local count = table.maxn(jobs)
 
 if count>0  then
-  -- Comments: remove from Sleeping job sorted set
+  -- Comments: remove from Sleeping Job sorted set
   redis.call('zremrangebyscore', KEYS[1], '-inf', ARGV[1])
   
-  -- Comments: add to the Ready job list
+  -- Comments: add to the Ready Job list
   -- Comments: can optimize to use lpush id1,id2,... for better performance
   for i=1,count do 
     redis.call('lpush', KEYS[2], jobs[i])
@@ -171,45 +171,45 @@ end
 
 ## 3. 性能
 ### 3.1 测试结果
-* 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
+* 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB)
+* 数据准备： 预加载两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如下，就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
 ```
 redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
 ```
-* 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.混合场景: 2.5万SET & 3万GET
-* 50与100条客户端线程差别不大，200条线程时会略多，单条客户端线程时6千TPS。
+* 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.真实混合场景: 2.5万SET & 3万GET
+* 单条客户端线程时6千TPS，50与100条客户端线程差别不大，200条线程时会略多。
 * 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * 资源监控:    
   1.CPU: 占了一个处理器的100%，总CPU数是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
   2.网卡：15-20 MB/s receive, 3Mb/s send(no slave) or 15-20 MB/s send (with slave) 。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
   3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load，普通硬盘的瓶颈)，
 
-
 ### 3.2 为什么快
-* 纯ANSI C编写
-* 不依赖第三方类库，没有像memcached那样使用libevent，因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
-* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有数据库只有 Table，MongogoDB只有JSON一种结构快了。
-* 单线程架构，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此，见上。
+* 纯ANSI C编写。
+* 不依赖第三方类库，没有像memcached那样使用libevent，因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒了。
+* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比数据库只有Table，MongogoDB只有JSON一种结构快了。
+* 可惜单线程架构，虽然作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此，见上。
 
 ### 3.3 性能调优
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
 * 正视网络往返时间：    
-  1.MSet/LPush/ZAdd等都支持一次输入多个Key，    
-  2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令    
+  1.MSet/LPush/ZAdd等都支持一次输入多个Key。    
+  2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令。    
   3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
 * 持久化对性能的影响很大，见5.1持久化。
-* 要熟悉各指令的复杂度，但也不要太担心，所以只要不是O(N)一个超大集合，都不用太担心。
+* 要熟悉各指令的复杂度，不过只要不是O(N)一个超大集合，都不用太担心。
 
 ## 4. 容量
 ###4.1 最大内存
-* 所有的数据都必须在内存中，原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后嫌又不支持了。
+* 所有的数据都必须在内存中，原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后嫌麻烦又不支持了。
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
-* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程自己创建那个Page的副本-每页4K，不会影响到子进程，父爱如山)。留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
+* 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page-每页4K有修改，父进程自己创建那个Page的副本，不会影响到子进程，父爱如山)。留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
 * 其他需要考虑的内存包括：    
-  1.AOF rewrite过程中对新进写入命令的缓存(当aof rewrite结束后会merge进新的aof文件)，留意Background AOF buffer size: 80 MB字样。    
-  2.Slave client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)
+  1.AOF rewrite过程中对新写入命令的缓存(当aof rewrite结束后会merge回新的aof文件)，留意"Background AOF buffer size: 80 MB"的字样。    
+  2.Slave同步的client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认策略为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 
 ###4.2 内存占用
