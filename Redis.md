@@ -5,18 +5,23 @@
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费版，会不时更新。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)
 * [作者Antirez的博客] (http://antirez.com/)
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，huangz同学巨作，深入了解内部实现机制。
-* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，[huangz](http://weibo.com/huangz1990)同学巨作，深入了解内部实现机制。
+* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是[huangz](http://weibo.com/huangz1990)同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章，看目录似乎很实战。
 * [Redis的几个认识误区 by Tim yang](http://timyang.net/data/redis-misunderstanding/)
 
 ### 1.2 优缺点
-* 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)，而且是无短板的快，读写都一般的快，所有API都差不多快，也没有MySQL Cluster、MongoDB那样更新同一条记录如Counter时慢下去的毛病。
-* 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
-* 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的做法，使得普通公司而不需淘宝那个级别的文艺公司也可以吃透它。
-* [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)，就是作者的自白，我最欣赏其中的“代码是首诗”，”设计是一场与复杂性的战斗“，“Coding是一件辛苦的事情，唯一的方法是享受它。如果它已不能带来快乐，最好就是停止它。为了防止这一天的出现，我们要尽量避免把Redis往乏味的路上带。”
-* 让人又爱又恨的单请求处理线程的架构，使得代码不用处理平时最让人头痛的高速下的并发而大幅简化，但也带来CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
+非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)，而且是无短板的快，读写都一般的快，所有API都差不多快，也没有MySQL Cluster、MongoDB那样更新同一条记录如Counter时慢下去的毛病。
+
+丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
+
+因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的死硬做法，使得普通公司而不需淘宝那个级别的文艺公司也可以吃透它。
+[Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)就是作者的自白，我最喜欢其中的“代码像首诗”，”设计是一场与复杂性的战斗“，“Coding是一件艰苦的事情，唯一的方法是享受它。如果它已不能带来快乐，就停止它。为了防止这一天的出现，我们要尽量避免把Redis往乏味的路上带。”
+
+让人又爱又恨的单请求处理线程的架构，使得代码不用处理平时最让人头痛的高速下的并发而大幅简化，但也带来CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
+
+那Redis不是什么？
 * Redis 不是Big Data，数据都在内存中，无法以T为单位，。
 * 在Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力，只能垂直扩展或者依赖客户端的不完全水平分区能力。
 * Redis 不支持Ad-Hoc Query，提供的只是数据结构的API，没有SQL一样的查询能力。
@@ -29,36 +34,40 @@
 * 持久化：内存定期导出的Snapshot 与 写入操作日志的Append Only File两种模式。
 * Replication：Master-Slave模式，Master可连接多个只读Slave，暂无专门的Geographic Replication支持。
 * Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，第三方仲裁节点模式能有效防止脑裂。
-* Sharding: 开发中的Redis-Cluser
-* 动态配置，所有命令参数可用命令行不重启动态配置，并重新写入配置文件中，对云上的大规模部署非常有利。
+* Sharding：开发中的Redis-Cluser。
+* 动态配置：所有命令参数可用命令行不重启动态配置，并重新写入配置文件中，对云上的大规模部署非常有利。
 
 ### 1.4 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
-* antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了，不过最近VMWare和父公司EMC成立的Pivotal开始招聘Redis Commericial  Engineer。
+* antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了，不过最近VMWare和父公司EMC联合成立的Pivotal开始招聘Redis Commericial  Engineer。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
 
 ## 2. 数据结构
 ### 2.1 Key
 * Key 不能太长，比如1024字节，但antirez也不喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:1234:reply.to"。
-* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "KEYS a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
+* [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "keys a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
-* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本。
-* 其他常用命令： [Exists](http://redis.readthedocs.org/en/latest/key/exists.html)、[Del](http://redis.readthedocs.org/en/latest/key/del.html)、[RandomKey](http://redis.readthedocs.org/en/latest/key/randomkey.html)、[Rename](http://redis.readthedocs.org/en/latest/key/rename.html)/[RenameNx](http://redis.readthedocs.org/en/latest/key/renamenx.html)、[Type](http://redis.readthedocs.org/en/latest/key/type.html)。
+* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9.
 
 ### 2.2 String
 最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。除了最最基本的get/set， Redis也喜欢添加一些简便的指令，在服务端做起来是举手之劳，客户端便方便很多。
 
-* [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，如果key还不存在时创建key并设原值为0。IncrByFloat专门针对float，没有对应的decr版本？用负数。
+所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session。 
+
+[Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，可以用来做计数器，做自增序列。如果key还不存在时创建并贴心设原值为0。IncrByFloat专门针对float，没有对应的decrByFloat版本？用负数啊。
+
+[SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set，并发时的最爱。可以用来选举Master或做分布式锁：所有Client不断尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉了key就会失效，剩下的节点又会发生新一轮抢夺。
+
+其他Set指令：
+* 2.6.12版开始，Set命令已融合了Set/SetNx/SetEx三者，SetNx与SetEx可能会被废弃。
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
-* [SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set，并发时的最爱。
-* [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。
+* [GetSet](http://redis.readthedocs.org/en/latest/string/getset.html)， 设置新值，返回旧值。比如一个按小时为单位的计数器，可以用GetSet获取技术器并重置为0。
 * [MGet](http://redis.readthedocs.org/en/latest/string/mget.html)/[MSet](http://redis.readthedocs.org/en/latest/string/mset.html)/[MSetNx](http://redis.readthedocs.org/en/latest/string/msetnx.html)， 一次get/set多个key。
-* [GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的访问用户数时，每个注册用户都有一个offset，他今天进来的话就把他那个位设为1。
-* [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定数据格式如字段定长的有用，json就没什么用。
 
-常用命令的复杂度都是O(1)，做Cache，做Counter，做全局自增序列，存Session都很好用。
 
-还可以用来选举Master：所有Client尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉key就会失效，又会发生新一轮抢夺。
+[GetBit](http://redis.readthedocs.org/en/latest/string/getbit.html)/[SetBit](http://redis.readthedocs.org/en/latest/string/Setbit.html)/[BitOp,与或非](http://redis.readthedocs.org/en/latest/string/bitop.html)/[BitCount](http://redis.readthedocs.org/en/latest/string/bitcount.html)， [BitMap的玩法](http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/)，比如统计今天的访问用户数时，每个注册用户都有一个offset，他今天进来的话就把他那个位设为1，用BitCount就可以得出总值。
+
+[Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定数据格式如字段定长的有用，json就没什么用。
 
 ### 2.3 Hash
 Key-HashMap结构，相比String类型JSON格式的Value，可以只读取/更新对象的某些属性。这样有些属性超长就让它一边呆着不动，另外不同的模块可以只更新自己关心的属性而不会互相覆盖冲突。
