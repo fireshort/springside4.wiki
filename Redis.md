@@ -26,7 +26,8 @@
 * 在Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力，只能垂直扩展或者依赖客户端的不完全水平分区能力。
 * Redis 不支持Ad-Hoc Query，提供的只是数据结构的API，没有SQL一样的查询能力。
 
-### 1.3 功能速览
+### 1.3 Feature速览
+* 所有数据都在内存中。
 * 五种数据结构：String / Hash / List / Set / Ordered Set
 * 数据过期时间支持。
 * 不完全的事务支持。
@@ -129,7 +130,7 @@ ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set�
 《Redis设计与实现》中的详述 http://www.redisbook.com/en/latest/feature/transaction.html
 
 ### 2.8 Lua Script
-Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大量逻辑。 
+Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大量逻辑，就像存储过程一样，减少了海量中间数据在网路上的传输。 
 
 * [官方文档](http://redis.readthedocs.org/en/latest/script/eval.html)
 * [Lua](http://www.lua.org/)自称是在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
@@ -199,30 +200,33 @@ redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
   2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令    
   3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
+* 持久化对性能的影响很大，见5.1持久化。
 * 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。
-* 持久化对性能的影响非常巨大，见5.1持久化。
-* 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
+* 要熟悉各指令的复杂度，但也不要太担心，所以只要不是O(N)一个超大集合，都不用太担心。
 
 ## 4. 容量
 ###4.1 最大内存
+* 所有的数据都必须在内存中，原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后嫌又不支持了。
 * 一定要设置最大内存，否则物理内存用爆了就会大量使用Swap，写RDB文件时的速度慢得你想死。
 * 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page有修改，父进程自己创建那个Page的副本-每页4K，不会影响到子进程，父爱如山)。留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
-* 同时还要考虑AOF rewrite过程中对新进写入命令的缓存(当aof rewrite结束后会merge进新的aof文件)，留意Background AOF buffer size: 80 MB字样。再考虑slave client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
-* 当最大内存到达时，按照配置的Policy进行处理， 默认policy为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
-* 原来2.0版的VM策略(将Value放到磁盘，Key仍然放在内存)，2.4版后又不支持了。
+* 其他需要考虑的内存包括：    
+  1.AOF rewrite过程中对新进写入命令的缓存(当aof rewrite结束后会merge进新的aof文件)，留意Background AOF buffer size: 80 MB字样。    
+  2.Slave client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)
+* 当最大内存到达时，按照配置的Policy进行处理， 默认策略为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 
 ###4.2 内存占用
-* 测试表明，string类型需要90字节的额外代价，就是说key 1个字节，value 1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了367个字节。
-* 使用jemalloc分配内存，用Delete,Remove删除数据后，内存并不会返回给操作系统而会被Redis继续重用，直到Redis重启。因此进程实际占用内存是看INFO里返回的used_memory_peak_human。
-* Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)的结构减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
+* 测试表明，string类型需要90字节的额外代价，就是说key 1个字节，value 1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了367个字节。其他类型可根据文档自行计算或实际测试一下。
+* 使用jemalloc分配内存，删除数据后，内存并不会返回给操作系统而会被Redis继续重用，直到Redis重启。因此进程实际占用内存是看INFO里返回的used_memory_peak_human。
+* Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)这样的压缩结构来减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
 ###4.4 水平分区，Sharding
 * 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
-* Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上。要增加分区的话，呃.....
-* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，所以只适合做Cache的场景。
-* Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区，每台Server负责若干个分区。客户端先hash出key 属于哪个分区，然后发给负责这个分区的Server。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，原server对于已经迁移走的数据的get请求，会回一个临时转向的应答。
+* Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，必须用slave顶上而不能减少分区。要增加分区的话，呃.....
+* antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，像Memcached一样的做法也只适合做Cache的场景。
+
+Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区(eg.N=1024)，每台Server负责若干个分区。在客户端先hash出key 属于哪个分区，随便发给一台server，server会告诉它真正哪个Server负责这个分区，缓存下来，下次还有该分区的请求就直接发到地儿了。Re-sharding时，会将某些分区的数据移到新的Server上，然后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，客户端可能记录的依然是旧的分区Mapping信息，原server对于已经迁移走的数据的get请求，会返回一个临时转向的应答，等迁移完成了，就会像前面那样返回一条永久转向信息，客户端更新Cache。
 
 ## 5. 高可用性
 
