@@ -118,7 +118,7 @@ Sorted Set的实现是hash table(element->score, 用于实现ZScore及判断elem
 ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set大小，M是结果/操作元素的个数。可见，原本可能很大的N被很关键的Log了一下，1000万大小的Set，复杂度也只是几十不到。当然，如果一次命中很多元素M很大那谁也没办法了。
 
 ### 2.7 事务
-用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到一个队列里，不影响其他客户端的操作。在事务提交时，批量执行所有指令。
+用[Multi](http://redis.readthedocs.org/en/latest/transaction/multi.html)(Start Transaction)、[Exec](http://redis.readthedocs.org/en/latest/transaction/exec.html)(Commit)、[Discard](http://redis.readthedocs.org/en/latest/transaction/discard.html)(Rollback)实现。 在事务提交前，不会执行任何指令，只会把它们存到一个队列里，不影响其他客户端的操作。在事务提交时，批量执行所有指令。[《Redis设计与实现》中的详述] (http://www.redisbook.com/en/latest/feature/transaction.html)。
 
 注意，Redis里的事务，与我们平时的事务概念很不一样：
 
@@ -128,12 +128,9 @@ ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set�
 
 [Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，类似乐观锁，事务提交时，如果Key的值已被别的客户端改变，比如某个list已被别的客户端push/pop过了，整个事务队列都不会被执行。
 
-[《Redis设计与实现》中的详述] (http://www.redisbook.com/en/latest/feature/transaction.html)
-
 ### 2.8 Lua Script
-Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大量逻辑，就像存储过程一样，减少了海量中间数据在网路上的传输。 
+Redis2.6内置的[Lua Script支持](http://redis.readthedocs.org/en/latest/script/eval.html)，可以在Redis的Server端一次过运行大量逻辑，就像存储过程一样，减少了海量中间数据在网路上的传输。 
 
-* [官方文档](http://redis.readthedocs.org/en/latest/script/eval.html)
 * [Lua](http://www.lua.org/)自称是在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
