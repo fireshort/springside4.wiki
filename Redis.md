@@ -122,7 +122,7 @@ ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set�
 
 * 它仅仅是保证事务里的操作会被连续独占的执行。因为是单线程架构，在执行完事务内所有指令前是不可能再去同时执行其他客户端的请求的。 
 * 它没有隔离级别的概念，因为事务提交前任何指令都不会被实际执行，也就不存在在事务内的查询要看到事务里的Update，而在事务外查询不能看到这个让人万分头痛的问题。
-* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，在2.6版中全部指令都不会执行。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，第二句对一个String类型的key执行LLEN会失败，这种错误只有在指令运行后才能发现，这时候第一句成功，第二句失败。如果事务执行到一半redis被KILL，已经执行的指令同样也不会被回滚。
+* 它不保证所有指令同时成功或同时失败，只有决定是否开始执行全部指令的能力，没有执行到一半进行回滚的能力。在redis里失败两种，一种是明显的指令错误，比如指令名拼错，指令参数个数不对，在2.6版中全部指令都不会执行。另一种是隐含的，比如在事务里，第一句是SET foo bar， 第二句是LLEN foo，对第一句产生的String类型的key执行LLEN会失败，这种错误只有在指令运行后才能发现，这时候第一句成功，第二句失败。如果事务执行到一半redis被KILL，已经执行的指令同样也不会被回滚。
 
 [Watch](http://redis.readthedocs.org/en/latest/transaction/watch.html)指令，类似乐观锁，事务提交时，如果Key的值已被别的客户端改变，比如某个list已被别的客户端push/pop过了，整个事务队列都不会被执行。
 
@@ -132,47 +132,46 @@ ZAdd/ZRem是O(log(N))，ZRangeByScore/ZRemRangeByScore是O(log(N)+M)，N是Set�
 Redis2.6内置的Lua Script支持，可以在Redis的Server端一次过运行大量逻辑。 
 
 * [官方文档](http://redis.readthedocs.org/en/latest/script/eval.html)
-* [Lua](http://www.lua.org/)自命在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
+* [Lua](http://www.lua.org/)自称是在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
-* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以相同的Script在任何Redis任何时间执行的返回值都是一样的。
+* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以相同的Script在任何Redis任何时间执行返回的哈希值都是一样的。
 * 内置的LUA库里还很贴心的带了CJSON，可以处理JSON字符串。
 * 一段用Redis做Timer的示例代码，下面的script被定期调用，从以触发时间为score的sorted set中取出已到期的Job，放到list中给Client们blocking popup。
 ```
--- KEYS: [1]job:sleeping, [2]job:ready, [3]job:ack
+-- KEYS: [1]job:sleeping, [2]job:ready
 -- ARGS: [1]currentTime
--- Comments: result is a array, one element is job id, next element is score, next element is job id....
-local jobWithScores=redis.call('zrangebyscore', KEYS[1], '-inf', ARGV[1], 'withscores')
-local arraySize = table.maxn(jobWithScores)
+-- Comments: result is the  job id
+local jobs=redis.call('zrangebyscore', KEYS[1], '-inf', ARGV[1])
+local count = table.maxn(jobs)
 
-if arraySize>0  then
--- Comments: remove from Sleeping job sorted set
+if count>0  then
+  -- Comments: remove from Sleeping job sorted set
   redis.call('zremrangebyscore', KEYS[1], '-inf', ARGV[1])
   
   -- Comments: add to the Ready job list
-  for i=1,arraySize,2 do 
-    redis.call('lpush', KEYS[2], jobWithScores[i])
-  end
-
-  -- Comments: add to the Ack job sorted set
-  for i=1,arraySize,2 do
-    redis.call('zadd', KEYS[3], jobWithScores[i+1], jobWithScores[i])
+  -- Comments: can optimize to use lpush id1,id2,... for better performance
+  for i=1,count do 
+    redis.call('lpush', KEYS[2], jobs[i])
   end
 end
 ```
 
-2.9 过期数据清除
-[官方文档](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法：
+### 2.9 过期数据清除
+[官方文档](http://redis.io/commands/expire) 与 [《Redis设计与实现》中的详述](http://www.redisbook.com/en/latest/internal/db.html#id15)，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，每秒遍历所有数据消耗也大，Redis使用了一种相对务实的做法：
 
+当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
+
+如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻额外随机选取下100个key(不计算在10次之内)。可见，如果过期的key不多，它最多每秒回收200条左右，如果有超过25%的key过期了，它就会做得更多，但只要key不被主动get，它占用的内存什么时候最终被清理掉只有天知道。
+
+其他设计点：
 * 有一个expires map专门放设了expire time的key及其expire时间戳。
-* 当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
-* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉只有天知道。
 * 上述主动清理只会在master进行，删除时master的AOF文件插入一条DEL，slave们会收到从master发过来的DEL指令。
-* 如果Slave节点也要接客提供读服务，判断到key已过期时，返回null给client，但不会主动删除。
+* 如果Slave节点也要提供只读服务，判断到key已过期时，返回null给client，但不会主动删除。
 * 写RDB或重写AOF时，已超时的key不会写入文件。
-* 《Redis设计与实现》中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
 
 ## 3. 性能
+### 3.1 测试结果
 * 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如下，就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
 ```
@@ -180,23 +179,29 @@ redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
 ```
 * 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.混合场景: 2.5万SET & 3万GET
 * 50与100条客户端线程差别不大，200条线程时会略多，单条客户端线程时6千TPS。
+* 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * 资源监控:    
   1.CPU: 占了一个处理器的100%，总CPU数是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
   2.网卡：15-20 MB/s receive, 3Mb/s send(no slave) or 15-20 MB/s send (with slave) 。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
   3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load，普通硬盘的瓶颈)，
-* 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
-* 纯ANSI C编写，不含任何第三方类库，没有像memcached那样使用libevent，因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
-* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有Table/JSON一种结构快了。
+
+
+### 3.2 为什么快
+* 纯ANSI C编写
+* 不依赖第三方类库，没有像memcached那样使用libevent，因为libevent迎合通用性而造成代码庞大，所以作者用libevent中两个文件修改实现了自己的epoll event loop。微软的兼容Windows补丁也因为同样原因被拒被拒了。
+* 快，原因之一是Redis多样的数据结构，每种结构只做自己爱做的事，当然比那些只有数据库只有 Table，MongogoDB只有JSON一种结构快了。
+* 单线程架构，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此，见上。
+
+### 3.3 性能调优
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
-* 单线程架构，为了减少控制并发的代码和减少出错的机会吧，作者认为CPU不是瓶颈，内存与网络带宽才是。但实际测试时并非如此，见上。
 * 正视网络往返时间：    
   1.MSet/LPush/ZAdd等都支持一次输入多个Key，    
   2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令    
   3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
-* 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
 * 尽量用物理机而不是虚拟机，如Fork时Xen的表现很差。
 * 持久化对性能的影响非常巨大，见5.1持久化。
+* 要熟悉各指令的复杂度，但SessionTimer示例里计算出来7500的复杂度，用Lua script执行也就12ms左右，所以只要不是O(N)一个超大集合，都不用太担心。
 
 ## 4. 容量
 ###4.1 最大内存
