@@ -17,31 +17,31 @@
 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力。
 
 因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的死硬做法，使得普通公司而不需淘宝那个级别的文艺公司也可以吃透它。
-[Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)就是作者的自白，我最喜欢其中的“代码像首诗”，”设计是一场与复杂性的战斗“，“Coding是一件艰苦的事情，唯一的方法是享受它。如果它已不能带来快乐，就停止它。为了防止这一天的出现，我们要尽量避免把Redis往乏味的路上带。”
+[Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)就是作者的自白，我最喜欢其中的“代码像首诗”，”设计是一场与复杂性的战斗“，“Coding是一件艰苦的事情，唯一的办法是享受它。如果它已不能带来快乐就停止它。为了防止这一天的出现，我们要尽量避免把Redis往乏味的路上带。”
 
-让人又爱又恨的单请求处理线程的架构，使得代码不用处理平时最让人头痛的高速下的并发而大幅简化，但也带来CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
+让人又爱又恨的单线程架构，使得代码不用处理平时最让人头痛的并发而大幅简化，但也带来CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
 
 那Redis不是什么？
-* Redis 不是Big Data，数据都在内存中，无法以T为单位，。
-* 在Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力，只能垂直扩展或者依赖客户端的不完全水平分区能力。
+* Redis 不是Big Data，数据都在内存中，无法以T为单位。
+* 在Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力。
 * Redis 不支持Ad-Hoc Query，提供的只是数据结构的API，没有SQL一样的查询能力。
 
 ### 1.3 Feature速览
-* 所有数据都在内存中
+* 所有数据都在内存中。
 * 五种数据结构：String / Hash / List / Set / Ordered Set。
 * 数据过期时间支持。
 * 不完全的事务支持。
 * 服务端脚本：使用Lua Script编写，类似存储过程的作用。
 * PubSub: 捞过界的消息一对多发布订阅功能，起码Redis-Sentinel使用了它。
-* 持久化：内存定期导出的Snapshot 与 写入操作日志的Append Only File两种模式。
+* 持久化：支持定期导出内存的Snapshot 与 写入操作日志的Append Only File两种模式。
 * Replication：Master-Slave模式，Master可连接多个只读Slave，暂无专门的Geographic Replication支持。
-* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，第三方仲裁节点模式能有效防止脑裂。
+* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，独立的仲裁节点模式能有效防止脑裂。
 * Sharding：开发中的Redis-Cluser。
-* 动态配置：所有命令参数可用命令行不重启动态配置，并重新写入配置文件中，对云上的大规模部署非常有利。
+* 动态配置：所有参数可用命令行不重启动态配置，并重新写回配置文件中，对云上的大规模部署非常合适。
 
 ### 1.4 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
-* antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了，不过最近VMWare和父公司EMC联合成立的Pivotal开始招聘Redis Commericial  Engineer。
+* antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了，不过最近VMWare旗下的Pivotal开始招聘Redis Commericial Engineer。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
 
 ## 2. 数据结构
