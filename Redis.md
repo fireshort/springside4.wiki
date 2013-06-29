@@ -208,7 +208,7 @@ redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
 * 多留一倍内存是最安全的。重写AOF文件和RDB文件的进程(即使不做持久化，复制到Slave的时候也要写RDB)会fork出一条新进程来，采用了操作系统的Copy-On-Write策略(子进程与父进程共享Page。如果父进程的Page-每页4K有修改，父进程自己创建那个Page的副本，不会影响到子进程，父爱如山)。留意Console打出来的报告，如"RDB: 1215 MB of memory used by copy-on-write"。在系统极度繁忙时，如果父进程的所有Page在子进程写RDB过程中都被修改过了，就需要两倍内存。
 * 按照Redis启动时的提醒，设置 vm.overcommit_memory = 1 ，使得fork()一条10G的进程时，因为COW策略而不一定需要有10G的free memory。
 * 其他需要考虑的内存包括：    
-  1.AOF rewrite过程中对新写入命令的缓存(当aof rewrite结束后会merge回新的aof文件)，留意"Background AOF buffer size: 80 MB"的字样。    
+  1.AOF rewrite过程中对新写入命令的缓存(rewrite结束后会merge到新的aof文件)，留意"Background AOF buffer size: 80 MB"的字样。    
   2.负责与Slave同步的Client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)。
 * 当最大内存到达时，按照配置的Policy进行处理， 默认策略为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
 
@@ -225,7 +225,7 @@ redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
 
 Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区(eg.N=1024)，每台Server负责若干个分区。
 * 在客户端先hash出key 属于哪个分区，随便发给一台server，server会告诉它真正哪个Server负责这个分区，缓存下来，下次还有该分区的请求就直接发到地儿了。
-* Re-sharding时，会将某些分区的数据移到新的Server上，完成后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，客户端可能记录的依然是旧的分区Mapping信息，原server对于已经迁移走的数据的get请求，会返回一个临时转向的应答，客户端不会更新Cache，hash到该分区的信息依然找回这台server。等迁移完成了，就会像前面那样返回一条永久转向信息，客户端更新Cache，以后去新server。
+* Re-sharding时，会将某些分区的数据移到新的Server上，完成后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，客户端缓存的依然是旧的分区映射信息，原server对于已经迁移走的数据的get请求，会返回一个临时转向的应答，客户端先不会更新Cache。等迁移完成了，就会像前面那样返回一条永久转向信息，客户端更新Cache，以后就都去新server了。
 
 ## 5. 高可用性
 
@@ -233,12 +233,12 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 
 ### 5.1 持久化
 * 综述： [解密Redis持久化(中文概括版)](http://blog.nosqlfan.com/html/3813.html), [英文原版](http://redis.io/topics/persistence)，《Redis设计与实现》： [RDB](http://www.redisbook.com/en/latest/internal/rdb.html) 与 [AOF] (http://www.redisbook.com/en/latest/internal/aof.html)。
-* 很多人开始会想象两者是互相结合的，即dump出一个snapshot到rdb文件，然后在此基础上记录变化日志到aof文件。实际上两者毫无关系，完全独立运行，因为作者认为简单才不会出错。如果使用了AOF，重启时只会从AOF文件载入数据，不会再管RDB文件。 
+* 很多人开始会想象两者是互相结合的，即dump出一个snapshot到RDB文件，然后在此基础上记录变化日志到AOF文件。实际上两者毫无关系，完全独立运行，因为作者认为简单才不会出错。如果使用了AOF，重启时只会从AOF文件载入数据，不会再管RDB文件。 
 * 正确关闭服务器：redis-cli shutdown 或者 kill，都会graceful shutdown，保证写RDB文件以及将AOF文件fsync到磁盘，不会丢失数据。 如果是粗暴的Ctrl+C，或者kill -9 就可能丢失。
 
 
 #### 5.1.1 RDB文件
-* RDB是整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html)，可以配置复合的重写触发条件，默认是1分钟内改了1万次，或5分钟内改了10次，或15分钟内改了1次。 
+* RDB是整个内存的压缩过的Snapshot，[RDB的数据结构](http://blog.nosqlfan.com/html/3734.html)，可以配置复合的快照触发条件，默认是1分钟内改了1万次，或5分钟内改了10次，或15分钟内改了1次。 
 * RDB写入时，会连内存一起Fork出一个新进程，遍历新进程内存中的数据写文件，这样就解决了些Snapshot过程中又有新的写入请求进来的问题。 Fork的细节见4.1最大内存。
 * RDB会先写到临时文件，完了再Rename成，这样外部程序对RDB文件的备份和传输过程是安全的。而且即使写新快照的过程中Server被强制关掉了，旧的RDB文件还在。
 * 可配置是否进行压缩，压缩方法是字符串的LZF算法，以及将string形式的数字变回int形式存储。
