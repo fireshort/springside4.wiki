@@ -275,7 +275,7 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 
 现象描述：当AOF rewrite 15G大小的内存时，Redis整个死掉的样子，所有指令甚至包括slave发到master的ping，redis-cli info都不能被执行。
 
-原因分析：
+**原因分析：**
 
 * [官方文档，由IO产生的Latency详细分析] (http://www.redis.io/topics/latency), 已经预言了悲剧的发生，但一开始没留意。
 * Redis为求简单，采用了单请求处理线程结构。
@@ -286,26 +286,27 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 * Redis提供了一个自救的方式，当发现文件有在执行fdatasync(2)时，就先不调用write(2)，只存在cache里，免得被block。但如果已经超过两秒都还是这个样子，则会硬着头皮执行write(2)，即使redis会被block住。此时那句要命的log会打印：“Asynchronous AOF fsync is taking too long (disk is busy?). Writing the AOF buffer without waiting for fsync to complete, this may slow down Redis.” 之后用redis-cli INFO可以看到aof_delayed_fsync的值被加1。
 * 因此，对于fsync设为everysec时丢失数据的可能性的最严谨说法是：如果有fdatasync在长时间的执行，此时redis意外关闭会造成文件里不多于两秒的数据丢失。如果fdatasync运行正常，redis意外关闭没有影响，只有当操作系统crash时才会造成少于1秒的数据丢失。
 
-
-解决方法：
+**解决方法：**    
    最后发现，原来是AOF rewrite时一直埋头的调用write(2)，由系统自己去触发sync。在RedHat Enterprise 6里，默认配置vm.dirty_background_ratio=10，也就是占用了10%的可用内存才会开始后台flush，而我的服务器有64G内存。很明显一次flush太多数据会造成阻塞，所以最后果断设置了sysctl vm.dirty_bytes=33554432(32M)，问题解决。
 
-   然后提了个issue，[AOF rewrite时定时也执行一下fdatasync嘛](https://github.com/antirez/redis/issues/1019)，  antirez三分钟后就回复了，AOF rewrite时32M就会重写主动调用fdatasync。
+  然后提了个issue，[AOF rewrite时定时也执行一下fdatasync嘛](https://github.com/antirez/redis/issues/1019)，  antirez三分钟后就回复了，新版中，AOF rewrite时32M就会重写主动调用fdatasync。
 
 ### 5.2 Master-Slave复制
 **概述**
-* slave可以在配置文件、启动命令行参数、以及执行SlaveOf指令来设置自己是奴隶。
-* 比较蠢的是，即使在配置文件里设了slavof，slave启动时依然会先载入AOF文件载入一堆没用的数据，再去执行slaveof。
-* "Slaveof no one"，变成master。
-* 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
+* slave可以在配置文件、启动命令行参数、以及redis-cli执行SlaveOf指令来设置自己是奴隶。
 * 测试表明同步延时非常小，指令一旦执行完毕就会立刻写AOF文件和向Slave转发，除非Slave自己被阻塞住了。
-* Slave可以接收Read-Only的请求。
+* 比较蠢的是，即使在配置文件里设了slavof，slave启动时依然会先从数据文件载入一堆没用的数据，再去执行slaveof。
+* "Slaveof no one"，立马变身master。
+* 2.8版本将支持[PSYNC部分同步](http://www.antirez.com/news/47)，master会拨出一小段内存来存放要发给slave的指令，如果slave短暂的断开了，重连时会从内存中读取需要补读的指令，这样就不需要断开两秒也搞一次全同步了。但如果断开时间较长，已经超过了内存中保存的数据，就还是要全同步。
+* Slave也可以接收Read-Only的请求。
 
 **slaveof执行过程** 
 * 先执行一次全同步 -- 请求master BgSave出自己的一个RDB Snapshot文件发给slave，slave接收完毕后，清除掉自己的旧数据，然后将RDB载入内存。
 * 再进行增量同步 -- master作为一个普通的client连入slave，将所有写操作转发给slave，没有特殊的同步协议。
 
-**Trouble Shooting**
+整个过程完全重用已有功能，非常经济。
+
+**Trouble Shooting again**
 
 有时候明明master/slave都活得好好的，突然间就说要重新进行全同步了：
 
@@ -314,7 +315,7 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过repl-timeout(默认60秒)都没有收到响应，就会认为Master挂了。如果Master明明没挂但被阻塞住了也会报这个错。可以适当调大repl-timeout。
 
 2.Master显示：# Client addr=10.175.162.123:44670 flags=S oll=104654 omem=2147487792 events=rw cmd=sync scheduled to be closed ASAP for overcoming of output buffer limits.    
-当slave没挂但被阻塞住了，比如正在loading Master发过来的RDB， Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说slave型的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭。 Traffic大的话一定要设大一点。否则就会出现一个很悲剧的循环，Master传输一个大的RDB给Slave，Slave努力的装载，但还没装载完，Master对client的缓存满了，再来一次。
+当slave没挂但被阻塞住了，比如正在loading Master发过来的RDB， Master的指令不能立刻发送给slave，就会放在output buffer中(见oll是命令数量，omem是大小)，在配置文件中有如下配置：client-output-buffer-limit slave 256mb 64mb 60， 这是说负责发数据给slave的client，如果buffer超过256m或者连续60秒超过64m，就会被立刻强行关闭！！！ Traffic大的话一定要设大一点。否则就会出现一个很悲剧的循环，Master传输一个大的RDB给Slave，Slave努力的装载，但还没装载完，Master对client的缓存满了，再来一次。
 
 平时可以在master执行 [redis-cli client list](http://redis.io/commands/client-list) 找那个cmd=sync，flag=S的client，注意OMem的变化。
 
