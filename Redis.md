@@ -21,8 +21,18 @@
 * 在Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力，只能垂直扩展或者依赖客户端的不完全水平分区能力。
 * Redis 不支持Ad-Hoc Query，提供的只是数据结构的API，没有SQL一样的查询能力。
 
+### 1.3 功能速览
+* 五种数据结构：String / Hash / List / Set / Ordered Set
+* 数据过期时间支持。
+* 不完全的事务支持。
+* 服务端脚本：使用Lua Script编写，类似存储过程的作用。
+* 持久化：内存定期导出的Snapshot 与 写入操作日志的Append Only File两种模式。
+* Replication：Master-Slave模式，Master可连接多个只读Slave，暂无专门的Geographic Replication支持。
+* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，第三方仲裁节点模式能有效防止脑裂。
+* Sharding: 开发中的Redis-Cluser
+* 动态配置，所有命令参数可用命令行不重启动态配置，并重新写入配置文件中，对云上的大规模部署非常有利。
 
-### 1.3 八卦
+### 1.4 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
 * antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了，不过最近VMWare和父公司EMC成立的Pivotal开始招聘Redis Commericial  Engineer。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
@@ -134,6 +144,17 @@ if arraySize>0  then
   end
 end
 ```
+
+2.9 过期数据清除
+[官方文档](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法：
+
+* 有一个expires map专门放设了expire time的key及其expire时间戳。
+* 当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
+* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉只有天知道。
+* 上述主动清理只会在master进行，删除时master的AOF文件插入一条DEL，slave们会收到从master发过来的DEL指令。
+* 如果Slave节点也要接客提供读服务，判断到key已过期时，返回null给client，但不会主动删除。
+* 写RDB或重写AOF时，已超时的key不会写入文件。
+* 《Redis设计与实现》中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
 
 ## 3. 性能
 * 测试环境： RHEL 6.3 / HP Gen8 Server/ 2 * Intel Xeon 2.00GHz(6 core) / 64G DDR3 memory / 300G RAID-1 SATA / 1 master(writ AOF), 1 slave(write AOF & RDB) / 预加载两千万条数据，占用10G内存。
@@ -373,20 +394,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看,verbose还会很烦的每5秒打印当前的key情况和client情况。指令为config set loglevel verbose。
 * 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，但这几天trouble shooting毫无难度，一看就懂。
 
-## 7. 其他
-**[过期数据清除](http://redis.io/commands/expire)** ，过期数据的清除从来不容易，为每一条key设置一个timer，到点立刻删除的消耗太大，Redis使用了一种相对务实的做法：
-
-* 有一个expires map专门放设了expire time的key及其expire时间戳。
-* 当client主动访问key会先对key进行超时判断，过时的key会立刻删除。
-* 如果clien永远都不再get那条key呢？  它会在后台，每秒10次的执行如下操作： 随机选取100个key校验是否过期，如果有25个以上的key过期了，立刻随机选取下100个key。可见如果key不被主动get，它什么时候最终被清理掉只有天知道。
-* 上述主动清理只会在master进行，删除时master的AOF文件插入一条DEL，slave们会收到从master发过来的DEL指令。
-* 如果Slave节点也要接客提供读服务，判断到key已过期时，返回null给client，但不会主动删除。
-* 写RDB或重写AOF时，已超时的key不会写入文件。
-* 《Redis设计与实现》中的详述：http://www.redisbook.com/en/latest/internal/db.html#id15
-
-**[Redis如何处理客户端连接](http://blog.nosqlfan.com/html/4153.html)**
-
-## 8. Java Driver
+## 7. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，也是Java里唯一的Redis官方推荐。
 
 [Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样大幅简化代码，顶多就是加强了一点点点pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。有兴趣的可以翻翻[它的JedisConnection代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
@@ -397,13 +405,13 @@ Jedis当前实现里的blocking pop函数，应用执行ExecutorService.shutdown
 
 有一段非正式的[JUniRedis](https://gist.github.com/ib84/1159990)，能从master读出slave的地址，把写操作发给master，读操作随机给slave。
 
-## 9. Windows的版本
+## 8. Windows的版本
 Windows版本方便应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，但redis作者拒绝合并到master中。https://github.com/MSOpenTech/redis 目前的稳定版是2.6版本，支持Lua脚本
  
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里：
 * https://github.com/MSOpenTech/redis/tree/2.6/bin/release
 
-## 10. 成功案例
+## 9. 成功案例
 * 大户：Github, flickr, 新浪微博。
 * [Tumblr] (http://highscalability.com/blog/2012/2/13/tumblr-architecture-15-billion-page-views-a-month-and-harder.html),22 Redis servers. Each server has 8 - 32 instances so 100s of Redis instances are used for backend storage for dashboard notifications and other services. 正在替换另外30台memcached. Redis has been completely problem free and the community is great. 
 * [Instagram] (http://highscalability.com/blog/2011/12/6/instagram-architecture-14-million-users-terabytes-of-photos.html) Redis powers their main feed, activity feed, sessions system, and [other services](http://highscalability.com/blog/2012/4/16/instagram-architecture-update-whats-new-with-instagram.html).
