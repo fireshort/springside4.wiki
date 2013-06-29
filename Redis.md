@@ -333,16 +333,13 @@ Redis-sentinel是2.6版开始加入的另一组独立运行的节点, 提供自�
 #### 5.3.2 master/slave 及 其他sentinel的发现
 master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。以前，sentinel重启时，如果master已经切换过了，但sentinel.conf里master的地址并没有变，很可能有悲剧发生。另外master重启后如果没有切换成slave，也可能有悲剧发生。新版好像修复了一点这个问题，待研究。
 
-另外，sentinel会在master上建一个pub/sub channel，名为"sentinel:hello"，通告各种信息，比如master的+sdown/-sdown， 而且sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次自己的host信息，宣告自己的存在。
+另外，sentinel会在master上建一个pub/sub channel，名为"sentinel:hello"，通告各种信息，sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次自己的host信息，宣告自己的存在。
 
 #### 5.3.3 自定义reconfig脚本
 * sentinel在failover时还会执行配置文件里指定的用户reconfig脚本，做用户自己想做的事情，比如让master变为slave并指向新的master。
 * 脚本在如下时机被调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
 * 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
 * 脚本返回0是正常，如果返回1会被重新执行，如果返回2或以上不会。 如果超过60秒没返回会被强制终止。
-* 脚本最起码要用redis-cli config set save "" 停止slave的rdb保存，另外最好修改所有sentinel.conf文件修改master地址。
-
-另一种notify脚本在收到任何pub/sub信息时都会调用，让你去通知O&M系统。
 
 觉得Sentinel至少有两个可提升的地方:
 
@@ -359,52 +356,54 @@ Jedis正在集成sentinel，已经支持了sentinel的一些指令，但还没�
 
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
-
 ## 6. 维护
 
-### 6.1 安装与部署
+### 6.1 安装
 
-* 安装包制作：可参考utils中的install_server.sh与redis_init_script可作为参考。RHEL下设定runlevel的方式不一样，redis_init_script中要增加一句 "# chkconfig:   345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
-
-* 云服务：http://garantiadata.com/ , http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
+* 安装包制作：没有现成，需要自己编译，自己写rpm包的脚本，可参考utils中的install_server.sh与redis_init_script。    
+RHEL下设定runlevel(将脚本放入rc3.d)的方式不一样，redis_init_script中要增加一句 "# chkconfig: 345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
+* 云服务：http://garantiadata.com/ 和 http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
+
+### 6.2 部署模型
 * Redis只能使用单线程，为了提高CPU利用率，有提议在同一台服务器上启动多个Redis实例，但这会带来严重的IO争用，除非Redis不需要持久化，或者有某种方式保证多个实例不会在同一个时间重写AOF。
 * 一组sentinel能同时监控多个Master。
 * 有提议说环形的slave结构，即master只连一个slave，然后slave再连slave，此部署有两个前提，一是有大量的只读需求需要在slave完成，二是对slave传递时的数据不一致性不敏感。
 
-### 6.2 配置
+### 6.3 配置
+#### 6.3.1 三条路
+* 可以配置文件中编写。
+* 也可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888,
+* 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且在新版本里还可以执行 [Config Rewrite](http://antirez.com/news/54) 将改动写回到文件中，不过全部默认值都会打印出来，可能会破坏掉原来的文件的排版，注释。
 
-可以在配置文件中编写， 也可以在启动时的命令行配置， 如redis-server --port 7777 --slaveof 127.0.0.1 8888，还可以执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 可以达到维护人员最爱的不重启服务而修改参数的效果。
+#### 6.3.2 安全配置    
+* 在配置文件里设置密码 requirepass foobar，     
+* 禁止某些危险命令，将它rename成""， 如 rename-command FLUSHDB ""
 
-安全配置：1. 在配置文件里设置密码 requirepass foobar， 2.禁止某些危险命令，将它rename成""， 如 rename-command FLUSHDB ""
+对redif.conf默认配置的修改见附录1。
 
-对redif.conf默认配置的修改见附录A。
+### 6.4 监控与维护
+**综述：** [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
 
+#### 6.4.1 指令
+[Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。 还有重点监控 AOF与RDB文件的保存情况，以及master-slave的关系。Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置为0。
 
-### 6.3 监控与维护
-综述： [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
+[Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
 
-**指令**
-* [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。
-* 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。
-* 还有重点监控 AOF与RDB文件的保存情况，以及master-slave的关系。
-* Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置为0。
-* [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
+SlowLog 检查慢操作(见2.性能)。还应该定时清理出错中断留下的临时RDB/AOF文件。
 
-**其他**
-* SlowLog 检查慢操作(见2.性能)
-* 定时清理出错中断留下的临时RDB/AOF文件。
+#### 6.4.3 Trouble Shooting支持
+* 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看,verbose还会很烦的每5秒打印当前的key情况和client情况。指令为config set loglevel verbose。
+* 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，虽然有十年没看过C代码，但这几天trouble shooting毫无难度，一看就懂。
+* trobule shotting的经历证明antirez处理issue的速度非常快(如果你的issue言之有物的话)，比Weblogic之类的商业支持还好。
 
-**三方工具**
+#### 6.4.4 三方工具
+网上列出了如下产品，暂时没发现会直接用在公司产品里的：
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的web应用，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor指令影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
 * [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php的Web应用，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但它的界面应该只适用于Key的数量不太多的情况，[Demo](http://dubbelboer.com/phpRedisAdmin/)。
 * [Redis Faina](https://github.com/Instagram/redis-faina)，基于Python的命令行，Instagram出品，用户自行获得Monitor的输出后发给它进行统计分析。由于Monitor输出的格式在Redis版本间不一样，要去github下最新版。
-* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python的命令行，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式。
+* [Redis-rdb-tools](https://github.com/sripathikrishnan/redis-rdb-tools) 基于Python的命令行，可以分析RDB文件每条Key对应value所占的大小，还可以将RDB dump成普通文本文件然后比较两个库是否一致，还可以将RDB输出成JSON格式，可能是最有用的一个了。
 * [Redis Sampler](https://github.com/antirez/redis-sampler)，基于Ruby的命令行，antirez自己写的，统计数据分布情况。
-
-**Trouble Shooting**
-* 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看,verbose还会很烦的每5秒打印当前的key情况和client情况。指令为config set loglevel verbose。
-* 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，但这几天trouble shooting毫无难度，一看就懂。
 
 ## 7. Java Driver
 各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，也是Java里唯一的Redis官方推荐。
