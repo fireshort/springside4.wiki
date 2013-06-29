@@ -56,7 +56,7 @@
 
 [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，可以用来做计数器，做自增序列。key不存在时会创建并贴心的设原值为0。IncrByFloat专门针对float，没有对应的decrByFloat版本？用负数啊。
 
-[SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set，并发时的最爱。可以用来选举Master或做分布式锁：所有Client不断尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉了key就会失效，剩下的节点又会发生新一轮抢夺。
+[SetNx](http://redis.readthedocs.org/en/latest/string/setnx.html)， 仅当key不存在时才Set。可以用来选举Master或做分布式锁：所有Client不断尝试使用SetNx master myName抢注Master，成功的那位不断使用Expire刷新它的过期时间。如果Master倒掉了key就会失效，剩下的节点又会发生新一轮抢夺。
 
 其他Set指令：
 * [SetEx](http://redis.readthedocs.org/en/latest/string/setex.html)， Set + Expire 的简便写法，p字头版本以毫秒为单位。
@@ -69,11 +69,12 @@
 [Append](http://redis.readthedocs.org/en/latest/string/append.html)/[SetRange](http://redis.readthedocs.org/en/latest/string/setrange.html)/[GetRange](http://redis.readthedocs.org/en/latest/string/getrange.html)/[StrLen](http://redis.readthedocs.org/en/latest/string/strlen.html)，对文本进行扩展、替换、截取和求长度，只对特定数据格式如字段定长的有用，json就没什么用。
 
 ### 2.3 Hash
-Key-HashMap结构，相比String类型将这整个对象持久化成JSON格式，Hash将对象的各个属性存入Map里，可以只读取/更新对象的某些属性。这样有些属性超长就让它一边呆着不动，另外不同的模块可以只更新自己关心的属性而不会互相覆盖冲突。
+Key-HashMap结构，相比String类型将这整个对象持久化成JSON格式，Hash将对象的各个属性存入Map里，可以只读取/更新对象的某些属性。这样有些属性超长就让它一边呆着不动，另外不同的模块可以只更新自己关心的属性而不会互相并发覆盖冲突。
 
 另一个用法是土法建索引。比如User对象，除了id有时还要按name来查询。可以有如下的数据记录:
-* user:101 ->(String) {"id":101,"name":"calvin"}
-* user:index->(Hash) "calvin"->101, "kevin" -> 102
+* (String) user:101 -> {"id":101,"name":"calvin"...}
+* (String) user:102 -> {"id":102,"name":"kevin"...}
+* (Hash) user:index-> "calvin"->101, "kevin" -> 102
 
 底层实现是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)，一般操作复杂度是O(1)，要同时操作多个field时就是O(N)，N是field的数量。
 
