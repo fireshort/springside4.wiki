@@ -258,9 +258,9 @@ Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Haz
 
 #### 5.1.4 性能调整
 
-  目前建议只在Slave上持久化RDB文件，因为RDB文件只用作后备用途，只要15分钟备份一次就够了，只保留save 900 1这条规则。
+  因为RDB文件只用作后备用途，建议只在Slave上持久化RDB文件，而且只要15分钟备份一次就够了，只保留save 900 1这条规则。
 
-  如果Enalbe AOF，好处是在最恶劣情况下也只会丢失不超过两秒数据，启动脚本较简单只load自己的AOF文件就可以了。代价一是带来了持续的IO，二是AOF rewrite的最后将rewrite过程中产生的新数据写到新文件造成的阻塞几乎是不可避免的。只要硬盘许可，应该尽量减少AOF rewrite的减频率，比如AOF重写的基础大小默认值64M太小了，可以设到5G以上。默认超过原大小100%可以改为适当的数值，比如之前的beanchmark每个小时会产生40G大小的AOF文件，如果硬盘能撑到半夜系统闲时用cron才调度bgaofrewrite就好了。
+  如果Enalbe AOF，好处是在最恶劣情况下也只会丢失不超过两秒数据，启动脚本较简单只load自己的AOF文件就可以了。代价一是带来了持续的IO，二是AOF rewrite的最后将rewrite过程中产生的新数据写到新文件造成的阻塞几乎是不可避免的。只要硬盘许可，应该尽量减少AOF rewrite的频率，AOF重写的基础大小默认值64M太小了，可以设到5G以上。默认超过原大小100%大小时重写可以改到适当的数值，比如之前的benchmark每个小时会产生40G大小的AOF文件，如果硬盘能撑到半夜系统闲时才用cron调度bgaofrewrite就好了。
 
   如果不Enable AOF ，仅靠Master-Slave Replication 实现高可用性也可以。能省掉一大笔IO也减少了rewrite时带来的系统波动。代价是如果Master/Slave同时倒掉，会丢失十几分钟的数据，启动脚本也要比较两个Master/Slave中的RDB文件，载入较新的那个。新浪微博就选用了这种架构，见[Tim的博客](http://timyang.net/data/redis-misunderstanding/)
 
@@ -349,7 +349,7 @@ Jedis正在集成sentinel，已经支持了sentinel的一些指令，但还没�
 
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
-## 6. 维护
+## 6. 运维
 
 ### 6.1 安装
 
@@ -370,9 +370,9 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888。
 * 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且在新版本里还可以执行 [Config Rewrite](http://antirez.com/news/54) 将改动写回到文件中，不过全部默认值都会打印出来，可能会破坏掉原来的文件的排版，注释。
 
-#### 6.3.2 安全配置    
-* 在配置文件里设置密码 requirepass foobar。 
-* 禁止某些危险命令，将它rename成""， 如 rename-command FLUSHDB ""。
+#### 6.3.2 安全保护    
+* 在配置文件里设置密码：requirepass foobar。 
+* 禁止某些危险命令，比如残暴的FlushDB，将它rename成""：rename-command FLUSHDB ""。
 
 ### 6.4 监控与维护
 **综述：** [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
