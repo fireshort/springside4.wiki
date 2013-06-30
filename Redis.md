@@ -49,7 +49,7 @@
 * Key 不能太长，比如1024字节，但antirez也不喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:1234:reply.to"。
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "keys a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
-* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9.
+* [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9 过期数据清除。
 
 ### 2.2 String
 最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。 所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session。 
@@ -169,13 +169,13 @@ end
 * 数据准备： 预加载两千万条数据，占用10G内存。
 * 测试工具：自带的redis-benchmark，默认只是基于一个很小的数据集进行测试，调整命令行参数如下，就可以开100条线程(默认50)，SET 1千万次(key在0-1千万间随机)，key长21字节，value长256字节的数据。
 ```
-redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
+redis-benchmark -t SET -c 100 -n 10000000 -r 10000000 -d 256 
 ```
 * 测试结果(TPS)： 1.SET：4.5万， 2.GET：6万 ，3.INCR：6万，4.真实混合场景: 2.5万SET & 3万GET
-* 单条客户端线程时6千TPS，50与100条客户端线程差别不大，200条线程时会略多。
-* 普通的get/set操作，经过了LAN，延时也只有1毫秒左右，可以放心使用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
+* 单条客户端线程时6千TPS，50与100条客户端线程差别不大，200条时会略多。
+* Get/Set操作，经过了LAN，延时也只有1毫秒左右，可以反复放心调用，不用像调用REST接口和访问数据库那样，每多一次外部访问都心痛。
 * 资源监控:    
-  1.CPU: 占了一个处理器的100%，总CPU数是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
+  1.CPU: 占了一个处理器的100%，总CPU是4%(因为总共有2CPU*6核*超线程 = 24个处理器)，可见单线程下单处理器的能力是瓶颈。 AOF rewrite时另一个处理器占用50-70%。   
   2.网卡：15-20 MB/s receive, 3Mb/s send(no slave) or 15-20 MB/s send (with slave) 。当把value长度加到4K时，receive 99MB/s，已经到达千兆网卡的瓶颈，TPS降到2万。   
   3.硬盘：15MB/s(AOF append), 100MB/s(AOF rewrite/AOF load，普通硬盘的瓶颈)，
 
@@ -189,8 +189,8 @@ redis-benchmark -r 10000000 -n 10000000 -d 128 -t SET -c 100
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
 * 正视网络往返时间：    
   1.MSet/LPush/ZAdd等都支持一次输入多个Key。    
-  2.[PipeLining](http://www.redis.io/topics/pipelining) 模式可以一次输入多个指令。    
-  3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的。
+  2.[PipeLining模式](http://www.redis.io/topics/pipelining) 可以一次输入多个指令。    
+  3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的，见2.8 Lua Script。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
 * 持久化对性能的影响很大，见5.1持久化。
 * 要熟悉各指令的复杂度，不过只要不是O(N)一个超大集合，都不用太担心。
@@ -441,16 +441,16 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 **其他网站：**
 * [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase)，混合使用MySQL、Membase与Redis作为存储。
 * [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Dell R610 Redis servers for distribute caching layer，好轻量。
-* [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html), 100%的Redis，MySQL只用于创建新需求用到的sorted set，300K QPS。
+* [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html)，100%的Redis，MySQL只用于创建新需求用到的sorted set，300K QPS。
 * [日本微信](http://tech.naver.jp/blog/?p=1420) ，Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
 * [Discourge](https://github.com/discourse/discourse)，号称是下一代的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 
 ## 附录1： 对redis.conf默认配置的修改
-### Master
+### Master上
 * daemonize no ->  yes ，启动daemonize模式，注意如果用daemon工具启动redis-server时设回false。
 * logfile stdout -> /var/log/redis/redis.log ，指定日志文件
 * 注释掉RDB的所有触发规则，在Master不保存RDB文件。
-* dir ./ -> /var/data/redis，指定AOF文件及临时文件目录.
+* dir ./ -> /var/data/redis，指定持久化文件及临时文件目录.
 * maxmemory，设置为可用内存/2.
 * (可选)appendonly no->yes，打开AOF文件.
 * auto-aof-rewrite-percentage 100, 综合考虑硬盘大小，可接受重启加载延时等尽量的大，减少AOF rewrite频率.
@@ -458,10 +458,10 @@ Windows版本方便应用的本地开发调试，但Redis并没有提供，好�
 * client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新进行全同步。
 * 安全配置，可选。
 
-### Slave
+### Slave上
 * 设置RDB保存频率，因为RDB只作为Backup工具，只保留15分钟的规则，设置为15分钟保存一次就够了save 900 1。 
 * (可选)slaveof 设置master地址，也可动态设定。
 * repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
 
 ## 附录2：版本变更历史
-* 3.0版 2013-6-29，在公司Workshop后修订，提供wiki的可读性而不只是简单的记录知识点。
+* 3.0版 2013-6-29，在公司Workshop后修订，提高wiki的可读性而不只是简单的记录知识点。
