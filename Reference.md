@@ -20,7 +20,7 @@
 * [Schedule](Schedule)
 * [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
 
-##Infrastructure
+##Common
 * [Spring](Spring)
 * [Validation:JQuery Validation/Hibernate Validator](Validation)
 * [General Utilizes](GeneralUtilizes)
