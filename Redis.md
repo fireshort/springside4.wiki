@@ -340,7 +340,7 @@ master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，
 * 二是比起redis-server太原始了，要自己丑陋的以nohup sentinel > logfile 2>&1 & 启动，也不支持shutdown命令，要自己kill pid。
 
 ### 5.4 Client的高可用性
-基于Sentinel方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
+基于Sentinel的方案，client需要执行语句SENTINEL get-master-addr-by-name mymaster 可获得当前master的地址。
 Jedis正在集成sentinel，已经支持了sentinel的一些指令，但还没发布，但sentinel版的连接池则暂时完全没有，在公司的项目里我参考[网友的项目](https://github.com/hamsterready/jedis-sentinel-pool)自己写了一个。
 
 [淘宝的Tedis driver](https://github.com/taobao/tedis)，使用了完全不同的思路，不基于Sentinel，而是多写随机读， 一开始就同步写入到所有节点，读的话随便读一个还活着的节点就行了。但有些节点成功有些节点失败如何处理? 节点死掉重新起来后怎么重新同步?什么时候可以重新Ready? 所以不是很敢用。
@@ -354,7 +354,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 ### 6.1 安装
 
 * 安装包制作：没有现成，需要自己编译，自己写rpm包的脚本，可参考utils中的install_server.sh与redis_init_script。    
-RHEL下设定runlevel(将脚本放入rc3.d)的方式不一样，redis_init_script中要增加一句 "# chkconfig: 345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
+但RHEL下设定script runlevel的方式不一样，redis_init_script中要增加一句 "# chkconfig: 345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
 * 云服务：http://garantiadata.com/ 和 http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
 
@@ -364,26 +364,25 @@ RHEL下设定runlevel(将脚本放入rc3.d)的方式不一样，redis_init_scrip
 * 有提议说环形的slave结构，即master只连一个slave，然后slave再连slave，此部署有两个前提，一是有大量的只读需求需要在slave完成，二是对slave传递时的数据不一致性不敏感。
 
 ### 6.3 配置
+对redif.conf默认配置的修改见附录1。
 #### 6.3.1 三条路
 * 可以配置文件中编写。
-* 也可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888,
+* 可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888。
 * 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且在新版本里还可以执行 [Config Rewrite](http://antirez.com/news/54) 将改动写回到文件中，不过全部默认值都会打印出来，可能会破坏掉原来的文件的排版，注释。
 
 #### 6.3.2 安全配置    
-* 在配置文件里设置密码 requirepass foobar，     
-* 禁止某些危险命令，将它rename成""， 如 rename-command FLUSHDB ""
-
-对redif.conf默认配置的修改见附录1。
+* 在配置文件里设置密码 requirepass foobar。 
+* 禁止某些危险命令，将它rename成""， 如 rename-command FLUSHDB ""。
 
 ### 6.4 监控与维护
 **综述：** [Redis监控技巧](http://blog.nosqlfan.com/html/4166.html)
 
-#### 6.4.1 指令
+#### 6.4.1 监控指令
 [Info](http://redis.readthedocs.org/en/latest/server/info.html)指令将返回非常丰富的信息。 着重监控检查内存使用，是否已接近上限，used_memory是Redis申请的内存，used_memory_rss是操作系统分配给Redis的物理内存，两者之间隔着碎片，隔着Swap。 还有重点监控 AOF与RDB文件的保存情况，以及master-slave的关系。Statistic 信息还包括key命中率，所有命令的执行次数，所有client连接数量等， [CONFIG RESETSTAT](http://redis.readthedocs.org/en/latest/server/config_resetstat.html) 可重置为0。
 
 [Monitor](http://redis.readthedocs.org/en/latest/server/monitor.html)指令可以显示Server收到的所有指令，主要用于debug，影响性能，生产环境慎用。
 
-SlowLog 检查慢操作(见2.性能)。还应该定时清理出错中断留下的临时RDB/AOF文件。
+SlowLog 检查慢操作(见2.性能)。
 
 #### 6.4.2 Trouble Shooting支持
 * 日志可以动态的设置成verbose/debug模式，但不见得有更多有用的log可看,verbose还会很烦的每5秒打印当前的key情况和client情况。指令为config set loglevel verbose。
@@ -400,9 +399,9 @@ SlowLog 检查慢操作(见2.性能)。还应该定时清理出错中断留下�
 
 ## 7. Java Driver
 ###7.1 Driver选择
-各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃(但也5个月没提交了)，也是Java里唯一的Redis官方推荐。
+各个Driver好像只有[Jedis](https://github.com/xetorthio/jedis/)比较活跃，但也5个月没提交了，也是Java里唯一的Redis官方推荐。
 
-[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，Spring-Data没有像对MongoDB java driver的封装那样大幅简化代码，顶多就是加强了一点点点pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。有兴趣的可以翻翻[它的JedisConnection代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
+[Spring Data Redis](http://www.springsource.org/spring-data/redis)的封装并不太必要，因为Jedis已足够简单，、没有像Spring Data MongoDB对MongoDB java driver的封装那样大幅简化代码，顶多就是加强了一点点点pipeline和transaction状态下的coding，禁止了一些此状态下不能用的命令。而所谓屏蔽各种底层driver的差异并不太吸引人，因为我就没打算选其他几种driver。有兴趣的可以翻翻[它的JedisConnection代码](https://github.com/SpringSource/spring-data-redis/blob/master/src/main/java/org/springframework/data/redis/connection/jedis/JedisConnection.java)。
 
 所以，SpringSide直接在Jedis的基础上，按Spring的风格封装了一个JedisTemplate，负责从池中获取与归还Jedis实例，处理异常。
 
