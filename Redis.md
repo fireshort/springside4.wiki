@@ -5,10 +5,10 @@
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费。
 * [作者Antirez的博客] (http://antirez.com/)
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学翻译。
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，[huangz](http://weibo.com/huangz1990)同学巨作，深入了解内部实现机制。
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是[huangz](http://weibo.com/huangz1990)同学巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是[huangz](http://weibo.com/huangz1990)同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
-* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，只有放出来的第一章，看目录挺实战，亚马逊中国预售250元人民币。
+* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，看目录挺实战，亚马逊中国预售250元人民币。
 * [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
 
 ### 1.2 优缺点
