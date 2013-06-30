@@ -4,8 +4,8 @@
 ### 1.1 资料
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费。
 * [作者Antirez的博客] (http://antirez.com/)
-* [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学翻译。
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是[huangz](http://weibo.com/huangz1990)同学巨作，深入了解内部实现机制。
+* [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学的翻译。
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是[huangz](http://weibo.com/huangz1990)同学的巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是[huangz](http://weibo.com/huangz1990)同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，看目录挺实战，亚马逊中国预售250元人民币。
@@ -33,15 +33,15 @@
 * 不完全的事务支持。
 * 服务端脚本：使用Lua Script编写，类似存储过程的作用。
 * PubSub：捞过界的消息一对多发布订阅功能，起码Redis-Sentinel使用了它。
-* 持久化：支持定期导出内存的Snapshot 与 写入操作日志的Append Only File两种模式。
+* 持久化：支持定期导出内存的Snapshot 与 记录写操作日志的Append Only File两种模式。
 * Replication：Master-Slave模式，Master可连接多个只读Slave，暂无专门的Geographic Replication支持。
-* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，独立的仲裁节点模式能有效防止脑裂。
+* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，独立的仲裁节点模式有效防止脑裂。
 * Sharding：开发中的Redis-Cluser。
-* 动态配置：所有参数可用命令行不重启动态配置，并重新写回配置文件中，对云上的大规模部署非常合适。
+* 动态配置：所有参数可用命令行动态配置不需重启，并重新写回配置文件中，对云上的大规模部署非常合适。
 
 ### 1.4 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
-* antirez和我一样不喜欢搞什么咨询服务，所以Commercial Support是不会有了，不过最近VMWare旗下的Pivotal开始招聘Redis Commericial Engineer。
+* antirez和我一样不喜欢搞什么咨询服务，不过最近VMWare旗下的Pivotal公司开始招聘Redis Commericial Engineer。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
 
 ## 2. 数据结构
@@ -312,7 +312,7 @@ slave会每隔repl-ping-slave-period(默认10秒)ping一次master，如果超过
 平时可以在master执行 [redis-cli client list](http://redis.io/commands/client-list) 找那个cmd=sync，flag=S的client，注意OMem的变化。
 
 ### 5.3 Fail-Over
-Redis-sentinel是2.6版开始加入的另一组独立运行的节点, 提供自动Fail Over的支持。
+Redis-sentinel是2.6版开始加入的另一组独立运行的节点，提供自动Fail Over的支持。
 
 * [官方文档](http://redis.io/topics/sentinel) 与 [Redis核心解读–集群管理工具(Redis-sentinel)](http://www.wzxue.com/redis%E6%A0%B8%E5%BF%83%E8%A7%A3%E8%AF%BB-%E9%9B%86%E7%BE%A4%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7redis-sentinel/)
 * [antirez 对 Sentinel的反驳](http://www.antirez.com/news/55)，与[下篇](http://www.antirez.com/news/56)
@@ -321,7 +321,7 @@ Redis-sentinel是2.6版开始加入的另一组独立运行的节点, 提供自�
 * Sentinel每秒钟对所有master，slave和其他sentinel执行Ping，redis-server节点要应答+PONG或-LOADING或-MASTERDOWN.
 * 如果某一台Sentinel没有在30秒内(可配置得短一些哦)收到上述正确应答，它就会认为master处于sdown状态(主观Down)
 * 它向其他sentinel询问是否也认为该master倒了（SENTINEL is-master-down-by-addr <ip> <port>）， 如果quonum台(默认是2)sentinel在5秒钟内都这样认为，就会认为master真是odown了(客观Down)。
-* 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof no one)，这台slave必须状态正常，而且INFO显示它与master的复制连接并没有断开太久。然后让其他slave指向它(执行slaveof new master)。
+* 此时会选出一台sentinel作为Leader执行fail-over, Leader会从slave中选出一个提升为master(执行slaveof no one)，然后让其他slave指向它(执行slaveof new master)。
 
 #### 5.3.2 master/slave 及 其他sentinel的发现
 master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，知道master的slave有哪些。 如果master已经变为slave，sentinel会分析INFO的应答指向新的master。以前，sentinel重启时，如果master已经切换过了，但sentinel.conf里master的地址并没有变，很可能有悲剧发生。另外master重启后如果没有切换成slave，也可能有悲剧发生。新版好像修复了一点这个问题，待研究。
@@ -329,8 +329,7 @@ master地址在sentinel.conf里, sentinel会每10秒一次向master发送INFO，
 另外，sentinel会在master上建一个pub/sub channel，名为"sentinel:hello"，通告各种信息，sentinel们也是通过接收pub/sub channel上的+sentinel的信息发现彼此，因为每台sentinel每5秒会发送一次自己的host信息，宣告自己的存在。
 
 #### 5.3.3 自定义reconfig脚本
-* sentinel在failover时还会执行配置文件里指定的用户reconfig脚本，做用户自己想做的事情，比如让master变为slave并指向新的master。
-* 脚本在如下时机被调用： 1. slave开始提升成master，2.所有slave都已指向新master，3.各种原因提升被终止。
+* sentinel在failover时还会执行配置文件里指定的用户自定义reconfig脚本，做用户自己想做的事情，比如让master变为slave并指向新的master。
 * 脚本的将会在命令行按顺序传入如下参数： \<master-name\> \<role(leader/observer)\> \<state(上述三种情况)\> \<from-ip\> \<from-port\> \<to-ip\> \<to-port\>
 * 脚本返回0是正常，如果返回1会被重新执行，如果返回2或以上不会。 如果超过60秒没返回会被强制终止。
 
