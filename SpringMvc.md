@@ -106,9 +106,9 @@
 
 ### 5.输出跨域Ajax所需的JsonP
    网上说什么扩展JsonView什么的太复杂了，自己拿Jackson生成一个JsonP的字符串返回就好了。 更多JSONP信息见[Ajax](Ajax)章节。
-
-### 6.方法直接返回String时，中文字符乱码。
-    因为方法定义返回String时直接返回Html或Json内容，调用的是StringHttpMessageConverter，而此Converter默认编码是ISO-85591，需要重新设为UTF-8。
+***
+### 6.方法直接返回字符串时，中文字符乱码
+   因为方法定义直接返回字符串时(Html或Json内容)，调用的是StringHttpMessageConverter，而此Converter默认编码是ISO-85591，需要重新设为UTF-8。
 
 ```
 	<mvc:annotation-driven>
@@ -131,15 +131,29 @@
 
 ***
 
-### 8. WARNING: "Skipping URI variable 'id' since the request contains a bind value
+### 8. 异常处理
+原来Spring MVC的异常定义比较土，详见[Exception handling for rest with spring3.2 ](http://www.javacodegeeks.com/2013/02/exception-handling-for-rest-with-spring-3-2.html)：
+1. 按照[如下列表](http://static.springsource.org/spring/docs/3.2.x/spring-framework-reference/html/mvc.html#mvc-ann-rest-spring-mvc-exceptions)，将Spring MVC的标准异常转换为4xx或5xx的http返回码，对异常本身不做处理如记日志，也不会把具体的错误信息返回给客户端。
+1. 非Spring MVC的异常，可以用\@ResponseStatus(value = HttpStatus.NOT_FOUND) 标注返回码，但问题依然是无处理无错误信息。
+1. 可以在每个Controller内加上一个异常处理方法，并用\@ExceptionHandler标注。但此法重复度太高。
+```
+ @ExceptionHandler({ CustomException1.class, CustomException2.class })
+    public void handleException() {
+    }
+```
+1. 可以写一个自定义的HandlerExceptionResolver ，将所有的活都包过去。
+
+
+
+### 9. WARNING: "Skipping URI variable 'id' since the request contains a bind value
   造成这个Warning的原因是requestMapping中的url path如 update/{id}和表单中都有id 变量，这个时候，把url path改成别的名字就好了。
 
 ```java
 	@RequestMapping(value = "save/{userId}")
 ```
-
-### 9. Restful时的Content negotiation
-Content negotiation的最大好处是，可以定义函数只返回Java对象，然后Spring MVC会根据URL后缀自动判定Content-Type及渲染成相应的View，如/api/v1/user/${id}.
+***
+### 10. Restful时的Content negotiation
+Content negotiation的最大好处是，可以定义函数只返回Java对象，然后Spring MVC会根据URL后缀自动判定Content-Type及渲染成相应的View，如/api/v1/user/${id}，测试用例见showcase中的UserRestFt。 当然，现在既要返回JSON，又要返回XML的接口越来越少了，多数只专心于JSON。
 ```
         <mvc:annotation-driven content-negotiation-manager="contentNegotiationManager">
 
