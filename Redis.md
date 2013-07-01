@@ -442,9 +442,10 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 
 **The Others：**
 * [Pinterest](http://nosql.mypopescu.com/post/17658415847/polyglot-persistence-at-pinterest-redis-membase)，混合使用MySQL、Membase与Redis作为存储。
-* [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Dell R610 Redis servers for distribute caching layer，好穷好轻量。
 * [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html)，100%的Redis，MySQL只用于创建新需求用到的sorted set，300K QPS的大压力。
 * [日本微信](http://tech.naver.jp/blog/?p=1420) ，Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
+* [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Redis servers for distribute caching，好穷好轻量。 
+* [Github](https://github.com/blog/530-how-we-made-github-fast)，任务系统Resque的存储。
 * [Discourge](https://github.com/discourse/discourse)，号称是为下一个十年打造的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 
 ## 附录
