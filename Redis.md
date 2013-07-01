@@ -363,7 +363,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 有提议说环形的slave结构，即master只连一个slave，然后slave再连slave，此部署有两个前提，一是有大量的只读需求需要在slave完成，二是对slave传递时的数据不一致性不敏感。
 
 ### 6.3 配置
-对redif.conf默认配置的修改见附录1。
+约30个配置项，全都有默认配置，对redif.conf默认配置的修改见附录1。
 #### 6.3.1 三条路
 * 可以配置文件中编写。
 * 可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888。
@@ -388,7 +388,11 @@ SlowLog 检查慢操作(见2.性能)。
 * 最爱Redis的地方是代码只有2.3万行，而且编码优美，而且huangz同学还在原来的注释上再加上了中文注释——[Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，所以虽然是C写的代码，虽然有十年没看过C代码，但这几天trouble shooting毫无难度，一看就懂。
 * Trobule shotting的经历证明antirez处理issue的速度非常快(如果你的issue言之有物的话)，比Weblogic之类的商业支持还好。
 
-#### 6.4.3 三方工具
+#### 6.4.3 持久化文件维护
+* 如果AOF文件在写入过程中crash，可以用redis-check-aof修复，见5.1.2
+* 如果AOF rewrite和 RDB snapshot的过程中crash，会留下无用的临时文件，需要定期扫描删除。
+
+#### 6.4.4 三方工具
 官网列出了如下工具，但暂时没发现会直接拿来用的：
 * [Redis Live](http://www.nkrode.com/article/real-time-dashboard-for-redis)，基于Python的web应用，使用Info和Monitor获得系统情况和指令统计分析。 因为Monitor指令影响性能，所以建议用cron定期运行，每次偷偷采样两分钟的样子。
 * [phpRedisAdmin](https://github.com/ErikDubbelboer/phpRedisAdmin)，基于php的Web应用，目标是MysqlAdmin那样的管理工具，可以管理每一条Key的情况，但它的界面应该只适用于Key的数量不太多的情况，[Demo](http://dubbelboer.com/phpRedisAdmin/)。
