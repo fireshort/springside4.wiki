@@ -135,15 +135,39 @@
 原来Spring MVC的异常定义比较土，详见[Exception handling for rest with spring3.2 ](http://www.javacodegeeks.com/2013/02/exception-handling-for-rest-with-spring-3-2.html)：
 1. 按照[如下列表](http://static.springsource.org/spring/docs/3.2.x/spring-framework-reference/html/mvc.html#mvc-ann-rest-spring-mvc-exceptions)，将Spring MVC的标准异常转换为4xx或5xx的http返回码，对异常本身不做处理如记日志，也不会把具体的错误信息返回给客户端。
 1. 非Spring MVC的异常，可以用\@ResponseStatus(value = HttpStatus.NOT_FOUND) 标注返回码，但问题依然是无处理无错误信息。
-1. 可以在每个Controller内加上一个异常处理方法，并用\@ExceptionHandler标注。但此法重复度太高。
+1. 可以将一种异常Mapping到某个View上
+```
+	<!-- 将Controller抛出的异常转到特定View, 保持SiteMesh的装饰效果 -->
+	<bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">  
+		<property name="exceptionMappings">  
+			<props>  
+				<prop key="java.lang.Throwable">error/500</prop>
+                        </props>
+		</property>  
+        </bean>
+```
+1. 可以在每个Controller内加上一个异常处理方法，并用\@ExceptionHandler标注。但此法要每个Controller写，太分散太累了。
 ```
  @ExceptionHandler({ CustomException1.class, CustomException2.class })
     public void handleException() {
     }
 ```
-1. 可以写一个自定义的HandlerExceptionResolver ，将所有的活都包过去。
+1. 可以写一个自定义的HandlerExceptionResolver ，替代原来的，将所有的活都包过去。但这个又太集中了，整个War里只有一个Resolver，而且API是基于ModelAndView的，不适合做Restful的输出。
+
+Spring MVC 3.2，终于补上了这块短板，合成了两种写法的优点，可以用\@ControllerAdvice定义多个公共的ExceptionHandler类，每个Handler类可以用@ExceptionHandler(MyException1.class, MyException2.class)标注handler方法，只处理自己关心的异常，而且API变成了Restful友好的ResponseEntity。Quickstart中的RestExceptionHandler代码如下：
 
 
+```
+@ControllerAdvice
+public class RestExceptionHandler extends ResponseEntityExceptionHandler {
+
+	@ExceptionHandler(value = { ConstraintViolationException.class })
+	public final ResponseEntity<?> handleException(ConstraintViolationException ex, WebRequest request)    {
+		return new ResponseEntity(BeanValidators.extractPropertyAndMessage(ex.getConstraintViolations()),
+				HttpStatus.BAD_REQUEST);
+	}
+}
+```
 
 ### 9. WARNING: "Skipping URI variable 'id' since the request contains a bind value
   造成这个Warning的原因是requestMapping中的url path如 update/{id}和表单中都有id 变量，这个时候，把url path改成别的名字就好了。
