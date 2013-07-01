@@ -24,14 +24,13 @@ JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey]
 	}
 ```
 
-而showcase中则演示了返回JSON与XML两种风格, 只需要声明produces格式，然后加上@ResponseBody，Spring则会自动调用相应的Converter转换对象。:
+而showcase中则演示了Content negotiation， 根据url后缀返回JSON与XML两种风格，详见[SpringMVC]的相关章节:
 
 ``` java
-	@RequestMapping(value = "/{id}.json", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+        @RequestMapping(value = "/{id}", method = RequestMethod.GET)
 	@ResponseBody
-	public UserlistasJson(@PathVariable("id") Long id) {
-		return accountService.getUser(id);
-	}
+	public UserDTO getUser(@PathVariable("id") Long id) {
+        }
 ```
 
 ##4. ClientSide： Spring RestTemplate
