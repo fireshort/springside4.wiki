@@ -3,13 +3,12 @@
 ## 1. Overview
 ### 1.1 资料
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费。
-* [作者Antirez的博客] (http://antirez.com/)
+* [作者Antirez的博客] (http://antirez.com/)，[Antirez维护的Redis推特](https://twitter.com/redisfeed)。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学的翻译。
-* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是[huangz](http://weibo.com/huangz1990)同学的巨作，深入了解内部实现机制。
-* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是[huangz](http://weibo.com/huangz1990)同学的大功德。
+* [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是huangz同学的巨作，深入了解内部实现机制。
+* [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
 * [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，看目录挺实战，亚马逊中国预售250元人民币。
-* [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
 
 ### 1.2 优缺点
 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)，而且是无短板的快，读写都一般的快，所有API都差不多快，也没有MySQL Cluster、MongoDB那样更新同一条记录如Counter时慢下去的毛病。
@@ -52,7 +51,7 @@
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9 过期数据清除。
 
 ### 2.2 String
-最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。 所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session。 
+最普通的key-value类型，说是String，其实是任意的byte[]，比如图片，最大512M。 所有常用命令的复杂度都是O(1)，普通的Get/Set方法，可以用来做Cache，存Session，为了简化架构甚至可以替换掉Memcached。 
 
 [Incr](http://redis.readthedocs.org/en/latest/string/incr.html)/[IncrBy](http://redis.readthedocs.org/en/latest/string/incrby.html)/[IncrByFloat](http://redis.readthedocs.org/en/latest/string/incrbyfloat.html)/[Decr](http://redis.readthedocs.org/en/latest/string/decr.html)/[DecrBy](http://redis.readthedocs.org/en/latest/string/decrby.html)，可以用来做计数器，做自增序列。key不存在时会创建并贴心的设原值为0。IncrByFloat专门针对float，没有对应的decrByFloat版本？用负数啊。
 
@@ -79,7 +78,7 @@ Key-HashMap结构，相比String类型将这整个对象持久化成JSON格式�
 底层实现是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)，一般操作复杂度是O(1)，要同时操作多个field时就是O(N)，N是field的数量。
 
 ### 2.4 List
-List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastruct/adlist.html)，支持双向的Pop/Push，江湖规矩一般从左端Push，右端Pop——[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)，而且还有Blocking的版本[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)，客户端可以阻塞在那直到有消息到来，所有操作都是O(1)的好孩子，可以当Message Queue来用。当多个Client并发阻塞等待，有消息入列时谁先被阻塞谁先被服务。    
+List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastruct/adlist.html)，支持双向的Pop/Push，江湖规矩一般从左端Push，右端Pop——[LPush](http://redis.readthedocs.org/en/latest/list/lpush.html)/[RPop](http://redis.readthedocs.org/en/latest/list/rpop.html)，而且还有Blocking的版本[BLPop](http://redis.readthedocs.org/en/latest/list/blpop.html)/[BRPop](http://redis.readthedocs.org/en/latest/list/brpop.html)，客户端可以阻塞在那直到有消息到来，所有操作都是O(1)的好孩子，可以当Message Queue来用。当多个Client并发阻塞等待，有消息入列时谁先被阻塞谁先被服务。任务队列系统[Resque](http://github.com/defunkt/resque)是其典型应用。
 
 还有[RPopLPush](http://redis.readthedocs.org/en/latest/list/rpoplpush.html)/ [BRPopLPush](http://redis.readthedocs.org/en/latest/list/brpoplpush)，弹出来返回给client的同时，把自己又推入另一个list，[LLen](http://redis.readthedocs.org/en/latest/list/llen.html)获取列表的长度。
 
@@ -95,10 +94,10 @@ List是一个[双向链表](http://www.redisbook.com/en/latest/internal-datastru
 
 在消息队列中，并没有JMS的ack机制，如果消费者把job给Pop走了又没处理完就死机了怎么办？ 
 * 解决方法之一是加多一个sorted set，分发的时候同时发到list与sorted set，以分发时间为score，用户把job做完了之后要用ZREM消掉sorted set里的job，并且定时从sorted set中取出超时没有完成的任务，重新放回list。
-* 另一个做法是为每个worker多加一个的list，弹出任务时改用RPushLPop，将job同时放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
+* 另一个做法是为每个worker多加一个的list，弹出任务时改用RPopLPush，将job同时放到worker自己的list中，完成时用LREM消掉。如果集群管理(如zookeeper)发现worker已经挂掉，就将worker的list内容重新放回主list。
 
 ### 2.5 Set
-Set就是Set，以将可能重复的元素随便放入而Set会自动去重，底层实现也是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)。
+Set就是Set，可以将重复的元素随便放入而Set会自动去重，底层实现也是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)。
 
 * [SAdd](http://redis.readthedocs.org/en/latest/set/sadd.html)/[SRem](http://redis.readthedocs.org/en/latest/set/srem.html)/[SIsMember](http://redis.readthedocs.org/en/latest/set/sismember.html)/[SCard](http://redis.readthedocs.org/en/latest/set/scard.html)/[SMove](http://redis.readthedocs.org/en/latest/set/smove.html)/[SMembers](http://redis.readthedocs.org/en/latest/set/smembers.html)，各种标准操作。除了SMembers都是O(1)。
 * [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，各种集合操作。交集运算可以用来显示在线好友(在线用户 交集 好友列表)，共同关注(两个用户的关注列表的交集)。O(N)，并集和差集的N是集合大小之和，交集的N是小的那个集合的大小*2。
@@ -469,3 +468,6 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 
 ### 附录2：版本变更历史
 * 3.0版 2013-6-29，在公司Workshop后修订，提高wiki的可读性而不只是简单的记录知识点。
+
+### 附录3：其他参考资料
+* [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
