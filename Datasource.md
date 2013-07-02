@@ -43,7 +43,7 @@
 <prop key="hibernate.show_sql">true</prop>
 ```
 但hibernate自己的showsql看不到绑定的参数。如果要想看到实际执行的sql和实际绑定的参数，可以使用log4jdbc。
-log4jdbc一共有三个分支，log4jdbc是原版，最讨厌的地方是不在Maven主仓库中，替代品之一log4jdbc-remix，但版本数太低也停止更新了，SpringSide最新采用的是前两者的继承者[log4jdbc-log4j2](https://code.google.com/p/log4jdbc-log4j2/)。
+log4jdbc一共有三个分支，log4jdbc是原版，最讨厌的地方是不在Maven主仓库中，替代品之一log4jdbc-remix，但版本数太低也停止更新了，SpringSide最新采用的是前两者的继承者[log4jdbc-log4j2](https://code.google.com/p/log4jdbc-log4j2/)，JDK6用jdbc4.0版本，JDK7就用4.1。
 
 支持SQL打印的步骤如下：
 
@@ -62,6 +62,9 @@ log4jdbc.spylogdelegator.name=net.sf.log4jdbc.log.slf4j.Slf4jSpyLogDelegator
 <logger name="jdbc.sqltiming" level="INFO"/>
 ```
 
-4.(可选)参照[log4jdbc-log4j2的文档](https://code.google.com/p/log4jdbc-log4j2/)，在log4jdbc.log4j2.properties文件中配置其他的log4jdbc参数。
+4.(可选)参照[log4jdbc-log4j2的文档](https://code.google.com/p/log4jdbc-log4j2/)，在log4jdbc.log4j2.properties文件中配置其他的log4jdbc参数。\
+* log4jdbc.debug.stack.prefix，只显示调用栈的包名吻合正则表达式的语句。
+* log4jdbc.sqltiming.warn.threshold，执行时间阀值，单位为ms，将Log级别调为Warning，则只会打印执行较慢的语句。
+* log4jdbc.dump.sql.select/insert/update/delete， 过滤掉某些类型的语句。
 
 [返回参考手册](Reference)
