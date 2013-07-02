@@ -354,6 +354,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 * 安装包制作：没有现成，需要自己编译，自己写rpm包的脚本，可参考utils中的install_server.sh与redis_init_script。    
 但RHEL下设定script runlevel的方式不一样，redis_init_script中要增加一句 "# chkconfig: 345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
 * 云服务：http://redis-cloud.com/ 在Amazon、Heroku、Windows Azure、App Frog上提供云服务，供同样部署在这些云上的应用使用。
+* CopperEgg统计自己的用户在AWS上的数据库部署：mysqld占了50%半壁江山, redis占了18%排第二, mongodb也有11%, cassandra是3%，Oracle只有可怜的2%。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
 
 ### 6.2 部署模型
