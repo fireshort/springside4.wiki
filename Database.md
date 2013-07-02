@@ -1,9 +1,12 @@
-##Overview
-  为简单起见，SpringSide的示例都使用H2作为演示用演示。详见[H2](H2Database)章节。
+## Overview
+  为简单起见，SpringSide的示例都使用H2作为演示用演示。
+  而实际的项目里，通常会使用H2作为开发期的，与容器外运行的功能测试的数据库，而使用Oracle或MySQL作为实际的生产数据库。
+  自从MySQL被Oracle收购，PostgreSQL也正式的选择进入很多项目的视线。
 
-  而实际的项目里，通常会使用H2作为开发期与容器外运行的功能测试期的数据库，而使用Oracle或MySQL作为实际的生产数据库。
+## H2
+  详见[H2](H2Database)章节。
 
-##Mysql
+## Mysql
   只需要把quickstart的pom.xml中的关于jdbc driver的定义切换到mysql的版本，再切换application.properties中的jdbc参数即可。
 
   如果在开发期需要也使用mysql，更改application.development.properties中的配置，并且修改pom.xml中refresh-db profile中sql脚本的目录。
