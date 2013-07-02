@@ -103,29 +103,7 @@ Hibernates.initLazyProperty(user.getGroups());
 ```
 
 ##4. Log4jdbc显示SQL
-  想看实际产生的SQL，最简单的方法是entityManagerFactory的配置中，增加
-
-```xml
-<prop key="hibernate.show_sql">true</prop>
-```
-但hibernate自己的showsql看不到绑定的参数。  
-如果要想看到实际执行的sql和实际绑定的参数，可以使用[log4jdbc](http://code.google.com/p/log4jdbc/)，
-打开application.properties里jdbc driver换成log4jdbc的Driver，并在原来的jdbc url的中间加上log4jdbc
-
-```
-jdbc.driver=net.sf.log4jdbc.DriverSpy
-jdbc.url=jdbc:log4jdbc:h2:file:~/.h2/quickstart;AUTO_SERVER=TRUE
-```
-
-然后在log4j.properties里定义log4jdbc的级别是info就行了。这里有两种选择：
-
-```
-#sql and execute time
-log4j.logger.jdbc.sqltiming=INFO
-#sql only
-log4j.logger.jdbc.sqlonly=INFO
-```
-另外, 因为log4jdbc不在Maven中央库中，所以使用了一个替代品log4jdbc-remix.
+见[DataSource章节的Log4jdbc显示SQL](DataSource)
 
 ##资料
 * Book:\< Pro JPA 2 Mastering the Java Persistence API\> 2009 最详细最罗嗦的手册
