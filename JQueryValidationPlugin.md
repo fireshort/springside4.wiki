@@ -1,8 +1,8 @@
 #JQuery Validate Plugin
 
-Official Site : http://bassistance.de/jquery-plugins/jquery-plugin-validation
+Official Site : http://jqueryvalidation.org/
 
-Document: http://docs.jquery.com/Plugins/Validation
+Document: http://validation.bassistance.de/documentation/
 
 showcase中的userForm.jsp是最完整的演示。
 
