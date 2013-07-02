@@ -354,7 +354,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 
 * 安装包制作：没有现成，需要自己编译，自己写rpm包的脚本，可参考utils中的install_server.sh与redis_init_script。    
 但RHEL下设定script runlevel的方式不一样，redis_init_script中要增加一句 "# chkconfig: 345 90 10" ，而install_server.sh可以删掉后面的那句“chkconfig --level 345 reis"
-* 云服务：http://garantiadata.com/ 和 http://redistogo.com/ 在Amazon和Heroku上提供云服务，供同样部署在此两者上的应用使用。
+* 云服务：http://redis-cloud.com/ 在Amazon、Heroku、Windows Azure、App Frog上提供云服务，供同样部署在这些云上的应用使用。
 * Chef Recipes：[brianbianco/redisio](https://github.com/brianbianco/redisio)，活跃，同步更新版本。
 
 ### 6.2 部署模型
@@ -445,7 +445,7 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 * [Youporn.com](http://highscalability.com/blog/2012/4/2/youporn-targeting-200-million-views-a-day-and-beyond.html)，100%的Redis，MySQL只用于创建新需求用到的sorted set，300K QPS的大压力。
 * [日本微信](http://tech.naver.jp/blog/?p=1420) ，Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
 * [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Redis servers for distribute caching，好穷好轻量。 
-* [Github](https://github.com/blog/530-how-we-made-github-fast)，任务系统Resque的存储。
+* [Github](https://github.com/blog/530-how-we-made-github-fast)，任务系统[Resque](http://github.com/defunkt/resque)的存储。
 * [Discourge](https://github.com/discourse/discourse)，号称是为下一个十年打造的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 
 ## 附录
