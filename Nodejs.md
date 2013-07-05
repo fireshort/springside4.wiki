@@ -21,7 +21,7 @@ http.createServer(function(request, response) {
 
 ## Then?
 
-上面的例子虽然爽，但真正作为模拟器水就开始深了，起码还有两个问题，springside的support/node.js/static.js是返回静止内容的完整示例。
+上面的例子虽然爽，但真正作为模拟器水就开始深了，springside的support/node.js/static-response.js是返回相同的静止内容的完整示例。
 
 ### 1. 基于Cluster模块使用所有CPU
 Node.js默认只起一个进程，使用一个CPU核，这显然浪费了。因此可以[Cluster文档](http://nodejs.org/api/cluster.html)的示例代码，改造成按CPU核数量启动Node.js进程，在我的双核超线程的笔记本上就fork出了4条子进程。
@@ -42,4 +42,6 @@ new Date().toISOString().replace(/T/, ' ').replace(/\..+/, '')
 
 ## 参考资料
 
-[joyent上的modules大全](https://github.com/joyent/node/wiki/modules) joyent其实是node.js背后的公司，列的modules很多，但良莠不齐又没有评分。
+[joyent上的modules大全](https://github.com/joyent/node/wiki/modules) joyent其实是node.js背后的公司，分类列了很多modules，但良莠不齐又没有评分。
+
+[返回参考手册](Reference)
