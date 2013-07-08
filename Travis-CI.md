@@ -30,7 +30,7 @@ before_install:
 * before_install 两句定义了GUI环境。在travis的生命周期分别是before_install, install, before_script, script，after_script。
 * script 三句，分别执行单元测试，初始化数据库 和 功能测试。
 
-## 更多
-Travis还提供 MySQL, PostgreSQL, MongoDB, Redis, Riak, RabbitMQ, Memcached , Cassandra , Neo4J , ElasticSearch, SQLite3的服务以供功能测试时使用，好人到光芒万丈，都不好意思免费用它的这些功能了。 [使用文档](http://about.travis-ci.org/docs/user/database-setup/)
+## 更多服务
+Travis还提供 MySQL, PostgreSQL, MongoDB, Redis, Riak, RabbitMQ, Memcached , Cassandra , Neo4J , ElasticSearch, SQLite3的服务以供功能测试时使用，好人到光芒万丈，都不好意思免费用它的这些功能了。 如果你一定要使用，可以看[官方使用文档](http://about.travis-ci.org/docs/user/database-setup/)
 
 [返回参考手册](Reference)
