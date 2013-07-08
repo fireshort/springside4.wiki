@@ -1,5 +1,5 @@
 ## Overview
-   平时项目里用的是Jenkins，但很难找到好用又免费的Jenkins Hosting服务，而travis-ci.org免费为github用户提供服务且非常易用，所以SpringSide的Travis CI地址为 https://travis-ci.org/springside/springside4
+   平时项目里用的是Jenkins，但很难找到好用又免费的Jenkins Hosting服务，而[travis-ci.org](http://travis-ci.org)免费为github用户提供服务且非常易用，所以SpringSide的Travis CI地址为 https://travis-ci.org/springside/springside4
 
 ## QuickStart
    根据[Quick Start Guide](http://about.travis-ci.org/docs/user/getting-started/)，只要放一个最简单的.travis.yml，就可以有基本的单元测试服务，简单到不愿意相信。
