@@ -7,7 +7,7 @@
 language: java
 script: mvn test
 ```
-每次github上的提交都会触发travis，启动一个全新的虚拟机(java runtime已包含java和maven)，git clone代码，在私服下载所有的maven依赖包，先跑一次“mvn install -Dmaven.test.skip=true” 热身，最后执行配置文件里定义的"mvn test"，跑完大概才需要3分钟。如果出错，会收到邮件。
+每次github上的提交都会触发travis，启动一个全新的虚拟机(java runtime已包含jdk和maven)，git clone代码，在速度超快的私服下载所有的maven依赖包，先跑一次“mvn install -Dmaven.test.skip=true” 热身，最后执行配置文件定义的"script：mvn test"，全部跑完大概才需要3分钟。如果出错，会收到邮件。
 
 ## 用货真价实的FireFox运行功能测试
 SpringSide里的完整脚本如下：
