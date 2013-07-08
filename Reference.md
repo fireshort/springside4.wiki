@@ -33,5 +33,5 @@
 * [Node.js base simulator](nodejs), [JMeter](Jmeter)
 
 ##Development Environment
-* [Maven](Maven), [Sonar](Sonar), [Git](Git)
+* [Maven](Maven), [Sonar](Sonar), [Git](Git), [Travis CI](TravisCI)
 * [Eclipse](Eclipse), [Jetty](Jetty), [H2 Database](H2Database)
