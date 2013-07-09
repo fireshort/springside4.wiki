@@ -1,5 +1,5 @@
 ## 1. Tomcat JDBC connection pool
-  [DBCP自带文档](http://commons.apache.org/dbcp/)作为老牌DataSource一统江湖很久，也很久没有更新了。但Tomcat最近推出了[Tomcat JDBC](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html) 把它替换掉了，理由详见[Tomcat JDBC的自述](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Introduction)，简单来说一是High performance，二是Extremely simple。 所幸Tomcat JDBC与DBCP几乎完全兼容，只要把class 名改掉就可以继续用了。
+  [DBCP自带文档](http://commons.apache.org/dbcp/)作为老牌DataSource一统江湖很久，也很久没有更新了。但Tomcat最近推出了[Tomcat JDBC](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html) 把它替换掉了，理由详见[Tomcat JDBC的自述](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Introduction)，简单来说一是High performance，二是Extremely simple。 所幸Tomcat JDBC与完全兼容DBCP的旧属性，只要把class 名改掉就可以继续用了。
 
 ```xml
 	<bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
@@ -16,7 +16,7 @@
 		</bean>
 ```
 
-  defaultAutoCommit=false是必须设置的，否则事务好像会不灵光。maxActive和maxIdle如果不想依赖默认值还是自己设置一下好。最后是Idle长时间后要主动断掉连接，否则MySQL下会出问题。
+  defaultAutoCommit=false是必须设置的，否则事务好像会不灵光。maxActive和maxIdle如果不想依赖默认值还是自己设置一下好。Tomcat JDBC有什么新feature还要再花时间学习。
 
   bean定义里的destroy-method="close"也很重要。
 
