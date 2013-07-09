@@ -1,4 +1,4 @@
-## 1. Tomcat JDBC connection pool
+## 1. Tomcat JDBC
   [DBCP自带文档](http://commons.apache.org/dbcp/)作为老牌DataSource一统江湖很久，也很久没有更新了。但Tomcat最近推出了[Tomcat JDBC](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html) 把它替换掉了，理由详见[Tomcat JDBC的自述](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Introduction)，简单来说一是High performance，二是Extremely simple。 所幸Tomcat JDBC完全兼容DBCP的旧属性，只要把spring配置文件里的class 名改掉就可以继续用了。
 
 ```xml
