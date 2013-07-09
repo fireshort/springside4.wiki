@@ -7,7 +7,7 @@
   Spring AMQP + RabbitMQ
 * 服务通信框架    
   Restful + Google Protocol Buffers的高性能接口演示。(等待Spring新版自带支持。)    
-  Netflix Hysix 控制失败与超时。(4.1版)
+  Netflix Hystrix 控制失败与超时。(4.1版)
 * 服务性能监控    
   Graphite做的图表及数据存储。(4.2版)    
   Netflix的[Servo](https://github.com/Netflix/servo)做的数据采集聚合。(4.2版)
