@@ -1,5 +1,5 @@
-## 1. Apache Commons DBCP
-  老牌DataSource用惯了。 一般配置如下，高级配置看[DBCP自带文档](http://commons.apache.org/dbcp/)
+## 1. Tomcat JDBC connection pool
+  [DBCP自带文档](http://commons.apache.org/dbcp/)作为老牌DataSource一统江湖很久，也很久没有更新了。但Tomcat最近推出了[Tomcat JDBC](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html) 把它替换掉了，理由详见[Tomcat JDBC的自述](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Introduction)，简单来说一是High performance，二是Extremely simple。 所幸Tomcat JDBC与DBCP几乎完全兼容，只要把class 名改掉就可以继续用了。
 
 ```xml
 	<bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
@@ -13,9 +13,6 @@
 			<property name="maxActive" value="${dbcp.maxActive}" />
 			<property name="maxIdle" value="${dbcp.maxIdle}" />
 			<property name="defaultAutoCommit" value="false" />
-			<!-- 连接Idle一个小时后超时 -->
-			<property name="timeBetweenEvictionRunsMillis" value="3600000" />
-			<property name="minEvictableIdleTimeMillis" value="3600000" />
 		</bean>
 ```
 
@@ -23,7 +20,7 @@
 
   bean定义里的destroy-method="close"也很重要。
 
-## 2. Spring DataSource
+## 2. Spring Simple DataSource
   在某些场合，简简单单不想使用连接池也不想引入依赖包，可以直接使用Spring自带的DataSource--SimpleDriverDataSource(替代了以前的与OSGI的ClassLoader不兼容的DriverManagerDataSource。)
 
 ```xml
