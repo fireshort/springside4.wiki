@@ -1,4 +1,4 @@
-版本：V3.0 2013-6-29 (江南白衣版权所有，转载请保留出处)
+版本：V3.0.1 2013-7-10 (江南白衣版权所有，转载请保留出处)
 
 ## 1. Overview
 ### 1.1 资料
@@ -410,7 +410,7 @@ SlowLog 检查慢操作(见2.性能)。
 所以，SpringSide直接在Jedis的基础上，按Spring的风格封装了一个JedisTemplate，负责从池中获取与归还Jedis实例，处理异常。
 
 ### 7.2 Jedis的细节
-Jedis基于Apache Commons Pool做的连接池，默认最大连接数只有8，必须自行重新设置。
+Jedis基于Apache Commons Pool做的连接池，默认MaxActive最大连接数只有8，必须重新设置。而且MaxIdle也要相应增大，否则会不停的重新连接。
 
 Jedis的blocking pop函数，应用执行ExecutorService.shutdownNow()中断线程时并不能把它中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。两个解决方法：    
 * 不要用不限时的blocking popup，传多一个超时时间参数，如5秒。
@@ -469,7 +469,7 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 * repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
 
 ### 附录2：版本变更历史
+* 3.0.1版 2013-7-10，在微博发布后反应良好，持续修改。
 * 3.0版 2013-6-29，在公司Workshop后修订，提高wiki的可读性而不只是简单的记录知识点。
-
 ### 附录3：其他参考资料
 * [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
