@@ -190,7 +190,8 @@ redis-benchmark -t SET -c 100 -n 10000000 -r 10000000 -d 256
   1.MSet/LPush/ZAdd等都支持一次输入多个Key。    
   2.[PipeLining模式](http://www.redis.io/topics/pipelining) 可以一次输入多个指令。    
   3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的，见2.8 Lua Script。
-* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情。
+* [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情，注意设置和显示的单位为微秒。
+* CPU永远是瓶颈，但top看到单个CPU 100%时，就是垂直扩展的时候了。
 * 持久化对性能的影响很大，见5.1持久化。
 * 要熟悉各指令的复杂度，不过只要不是O(N)一个超大集合，都不用太担心。
 
