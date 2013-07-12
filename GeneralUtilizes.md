@@ -21,7 +21,8 @@
    另外Spring提供了一个Resource的抽象，可以方便加载文件路径，Classpath路径和Web App内路径的内容。
 
 ###1.6 Concurrency
-   JDK自带，Google补充，还有SpringSide自己也写了个Threads。
+   JDK自带，还有SpringSide自己也写了个Threads。    
+   可自定义Thread名称的ThreadFactory很重要，否则所有线程都叫做 pool-x-thread-y"，很难分辨。Google的ThreadFactoryBuilder 和 Apache Commons Lang的BasicThreadFactory都可以用。
 
 ###1.7 Exceptions
    Springside-core自己感觉常用需求整理了Exceptions。
@@ -65,7 +66,9 @@
   因为JDK有Collections, Guava有Collections2，所以只好叫Collections3。  
   主要提供两类函数:  
   一是从Collection中通过反射，取得元素的某个属性值，组成新的Map,List或者String。或者将Collection转为String，每个元素执行toString()，元素间用分割符或者用prefix,postfix.  
-  一是Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数, 目标是不用再引入Apache Commons Collection。见Showcase中的CollectionsDemo
+  一是Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数, 目标是不用再引入Apache Commons Collection。见Showcase中的CollectionsDemo。
+
+  还有一个NoExceptionWrapper，保证不会有Exception抛出到线程池的Runnable，防止用户没有捕捉异常导致中断了线程池中的线程。
 
 ### 4.3 Exceptions
 封装了三个实用函数：
