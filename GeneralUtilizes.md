@@ -31,7 +31,7 @@
    Apache Commons Encode提供正宗的Base64/Hex编码， Apache Commons Lang提供XML/HTML的编码，JDK提供URL的编码，在SpringSide Core中提供一个Encodes封装，以一个统一入口调用上述各家的能力。
 
 ###1.9 Time
- Joda-Time，无异意。
+ Joda-Time，无异议。
 
 ##2. Apache Commons 
 ###2.1 Lang3 StringUtils
@@ -64,22 +64,20 @@
 
 ### 4.2 Collections3
   因为JDK有Collections, Guava有Collections2，所以只好叫Collections3。  
-  主要提供两类函数:  
-  一是从Collection中通过反射，取得元素的某个属性值，组成新的Map,List或者String。或者将Collection转为String，每个元素执行toString()，元素间用分割符或者用prefix,postfix.  
-  一是Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数, 目标是不用再引入Apache Commons Collection。见Showcase中的CollectionsDemo。
 
-  还有一个NoExceptionWrapper，保证不会有Exception抛出到线程池的Runnable，防止用户没有捕捉异常导致中断了线程池中的线程。
+* 从Collection中通过反射，取得元素的某个属性值，组成新的Map,List或者String。或者将Collection转为String，每个元素执行toString()，元素间用分割符或者用prefix,postfix.  
+* Collection的加减运算，及isEmpty(),getFirst,getLast()这样的常用函数, 目标是不用再引入Apache Commons Collection。见Showcase中的CollectionsDemo。
 
 ### 4.3 Exceptions
-封装了三个实用函数：
-1. unchecked(), 将CheckedException转化为RuntimeException的方法
-1. getStackTraceAsString(), 将整个Exception Stack所有消息转化为一个String
-1. isCausedBy(), 判断异常是否由某些底层异常引起
+* unchecked(), 将CheckedException转化为RuntimeException的方法
+* getStackTraceAsString(), 将整个Exception Stack所有消息转化为一个String
+* isCausedBy(), 判断异常是否由某些底层异常引起
 
 ### 4.4 Threads
-只封装了两类函数：
-一个是sleep函数，屏蔽了InterruptedException的异常.
-一是仿照JDK的shutdown/shutdownNow中的注释，提供了一个有超时控制，而且先尝试shutdown，超时了再尝试shutdownNow的gracefulShutdown()函数.
+* sleep函数，屏蔽了Checked的InterruptedException.
+* 仿照JDK的shutdown/shutdownNow中的注释，提供了一个有超时控制，而且先尝试shutdown，超时了再尝试shutdownNow的gracefulShutdown()函数以及直接调用shutdownNow()并等待结束。
+* 简化了Google ThreadFactoryBuilder的调用。
+* 还有一个NoExceptionWrapper，保证不会有Exception抛出到线程池的Runnable，防止用户没有捕捉异常导致中断了线程池中的线程。
 
 ### 4.5 Encodes
    选型见上， 见SpringSide Core中Encodes的测试用例。
