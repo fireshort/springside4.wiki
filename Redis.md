@@ -1,4 +1,4 @@
-版本：V3.0.1 2013-7-10 (江南白衣版权所有，转载请保留出处)
+版本：V3.0.2 2013-7-13 (江南白衣版权所有，转载请保留出处)
 
 ## 1. Overview
 ### 1.1 资料
@@ -410,11 +410,17 @@ SlowLog 检查慢操作(见2.性能)。
 所以，SpringSide直接在Jedis的基础上，按Spring的风格封装了一个JedisTemplate，负责从池中获取与归还Jedis实例，处理异常。
 
 ### 7.2 Jedis的细节
-Jedis基于Apache Commons Pool做的连接池，默认MaxActive最大连接数只有8，必须重新设置。而且MaxIdle也要相应增大，否则会不停的重新连接。
+Jedis基于Apache Commons Pool做的连接池，默认MaxActive最大连接数只有8，必须重新设置。而且MaxIdle也要相应增大，否则所有新建的连接用完即弃，然后会不停的重新连接。
+
+另外Jedis设定了每30秒对所有连接执行一次ping，以发现失效的连接，这样每30秒会有一个拿不到连接的高峰。但效果如何需要独立分析。比如系统高峰之后可能有一长段时间很闲，而且Redis Server那边做了Timeout控制会把连接断掉，这时候做idle checking是有意义的，但30秒一次也太过频繁了。否则关掉它更好。
 
 Jedis的blocking pop函数，应用执行ExecutorService.shutdownNow()中断线程时并不能把它中断，见[讨论组](https://groups.google.com/forum/?fromgroups=#!topic/jedis_redis/u1h4-7dlrAs)。两个解决方法：    
 * 不要用不限时的blocking popup，传多一个超时时间参数，如5秒。
 * 找地方将调用blocking popup的jedis保存起来，shutdown时主动调用它的close。
+
+### 7.3 Redis对Client端连接的处理
+* Redis默认最大连接数是一万。
+* Redis默认不对Client做Timeout处理，可以用timeout 项配置，但即使配了也不会非常精确。
 
 ## 8. Windows的版本
 Windows版本方便对应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，https://github.com/MSOpenTech/redis，但redis作者拒绝合并到master中，微软只好苦憋的时时人工同步。 目前的稳定版是2.6版本，支持Lua脚本。
