@@ -12,4 +12,7 @@ Sytem Test其实包含了性能测试, 过载测试 , 稳定性测试等，因�
 * Client端随大流用JMeter
 * Sever模拟器端开始尝试用Node.js，见[Node.js](nodejs)
 
+## SpringSide-Test中的Benchmark框架
+有时候需要编写代码压测某样东西的性能，需要多线程的起停，等待控制，需要打印进度和结果。springside-test封装了一个主体基类，一个任务基类，在showcase中的redis各种demo都是基于这个框架。
+
 [返回参考手册](Reference)
