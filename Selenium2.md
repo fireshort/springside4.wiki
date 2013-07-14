@@ -52,14 +52,14 @@ getTable(by, rowIndex, colIndex), 取得单元格中的text。
 ##HtmlUnitDriver 与RemoteDriver
   跑Jenkins的Linux机器上通常没有XWindows，不能运行真正的浏览器，这时候有两个选择：
 
-  一是HtmlUnitDriver，不使用真正的浏览器而是使用HtmlUnit，好处是速度超快（这点很重要），而且不需要XWindow。但它默认是不支持JavaScript的，需要在构造函数或ｓｅｔｔｅｒ函数里设置为ｔｒｕｅ，但不能保证它的行为与浏览器的一样，而且不是100%的Javascript都支持，看运气。
+  一是HtmlUnitDriver，不使用真正的浏览器而是使用HtmlUnit，好处是速度超快（这点很重要），而且不需要XWindow。但它默认是不支持JavaScript的，需要在构造函数或ｓｅｔｔｅｒ函数里设置为ｔｒｕｅ，但不能保证它的行为与浏览器的一样，而且不是100%的Javascript都支持，看运气，比如最新的JQuery1.9.1它又报错了，所以还是决定放弃掉。
 
   另一个是RemoteDriver，再找一台Windows机器起一个Selenium Server， 下载一个[selenium-server-standalone-2.xx.x.jar](http://code.google.com/p/selenium/downloads/list), 然后用java -jar selenium-server-standalone-2.xxx.x.jar运行起来，可以加-Dport=3333重新设置端口，默认是4444。  
   然后就可以参考WebDriverFactory里的方法，连接到http://hostname:4444/wd/hub，再指定希望的浏览器来执行。
 
 ##WebDriverFactory.java
   基于driverName字符串创建WebDriver的类，方便在配置文件和-D系统变量里随时切换测试浏览器。
-  既支持firefox,ie,chrome和htmlunit，也支持Remotedriver的定义。
+  既支持firefox,ie和chrome也支持Remotedriver的定义。
 
 ##资料
 * 电子书: \<Selenium 2 Testing Tools\> Packt Oct. 2012， Selenium的文档很简单，而这本书不错。
