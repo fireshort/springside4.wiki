@@ -9,6 +9,8 @@ Spring的Scheduler模块还有[schedule-task的namespace](http://static.springso
 
 Quartz更大的优势体现在保证集群中有且仅有一台服务器执行了任务，而且用JDBC持久化任务，保证任务不会被漏掉。
 
+SpringSide里还基于Redis实现了一种定时任务，有海量的一次性定时任务，每个任务在集群里只被执行一次，需要整个集群参与处理任务。此时Quartz的JDBC的性能无法支撑。
+
 ##Showcase中的演示
 Showcase中演示了所有的技术选型：
 
