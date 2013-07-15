@@ -455,7 +455,9 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 * [Github](https://github.com/blog/530-how-we-made-github-fast)，任务系统[Resque](http://github.com/defunkt/resque)的存储。
 * [Discourge](https://github.com/discourse/discourse)，号称是为下一个十年打造的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 
-## 10. SpringSide上的封装
+## 10. In SpringSide
+extension modules项目封装了常用的函数与场景，showcase example的src/demo/redis目录里有各场景的benchmark测试。
+
 ### 10.1 Jedis Template
 典型的Spring Template风格，和JdbcTemplate，HibernateTemplate一样，封装从JedisPool获取与归还Connecton的代码，有带返回值与无返回值两种返回接口。同时，对最常用的Jedis调用，直接封装了一系列方法。
 
@@ -463,6 +465,9 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 Scheduler实现了基于Redis的高并发单次定时任务分发。具体选型见[Scheduler](Schedule)章节。
 
 Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper，Hazelcast实现的效果类似。
+
+### 10.3 Showcase中的Demo
+计有Session，Counter，Scheduler 与 Master Elector四款。
 
 ## 附录
 ### 附录1： 对redis.conf默认配置的修改
