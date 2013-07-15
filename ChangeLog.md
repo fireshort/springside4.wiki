@@ -34,7 +34,6 @@ PS. 大家希望4.1版有什么新演示，请在issues系统中留言。
 
 * 支持[动态组合查询条件](SpringDataJPA#wiki-Criteria)
 * 支持[以Quickstart示例为模板生成新项目](QuickStart#wiki-GenerateProject)
-* 3PP update : slf4j 1.6.6->1.7.1, Spring Data JPA 1.1.0-> 1.2.0 RC1, Jquery-Validate 1.9.0->1.10.0
 
 ##4.0.0.RC5&RC6 静待发布版-- 2012.09.10
 4.0.0.RC5版，一周前发布的RC4版略显匆忙，此版本进行了大量的细致皱纹修复，另外完成了长期欠账之一的"分页与排序“。
@@ -45,8 +44,7 @@ PS. 大家希望4.1版有什么新演示，请在issues系统中留言。
 * [Twitter Bootstrap](Twitterbootstrap)升级2.1.0, 解决与JQuery-Validate及Spring MVC taglib checkbox/radiobox 集成时强制换行的问题
 * QuickStart项目丰满起来了，补充了用户注册，用户自管理，管理员管理等功能。
 * Quickstart项目在Tomcat/JBoss 与[MySQL](Database)下测试通过。
-* 引入[DateTime](DateTime)字段的演示
-* 大量细微修改。
+* 引入[DateTime](DateTime)字段的演示。
 
 ##4.0.0.RC4 -- 2012.08.26
 一杆子就到了4个月以后，受了Play 2.0的刺激，将mini-service与mini-web合并成更简约更清新的Quickstart-Todolist项目，而且[Jetty Server](Jetty) 在开发时可以在Eclipse里按个回车就快速重载应用。
@@ -63,8 +61,6 @@ PS. 大家希望4.1版有什么新演示，请在issues系统中留言。
 * [Scheduler](Schedule)演示更新，應用Spring的Task NameSpace快速配置普通任务。
 * 使用[GreenMail](Email)作为Mock Smtp Server。
 * [Hibernate](Hibernate)自动根据jdbc medadata得出Hibernate Dialect，不再需要手工配置Dialect。 2nd缓存不再必须，演示移入showcase。
-* 3PP update: 
-Spring Data JPA 1.0.3->1.1.0, Hibernate Validator 4.2->4.3, Ehcache 2.5.2->2.6.0, Guava 11.0.2->13.0, Aspectj 1.6.9->1.7.0, Commons-IO 2.3->2.4, Httpclient 4.2-beta1->4.2.1, Selenium 2.21.0->2.25.0
 
 ###Task
 * mini-web与mini-service项目合并为更简单的QuickStart-TodoList项目，SOAP，Mybatis，Shiro的权限控制演示移到showcase项目
@@ -132,8 +128,6 @@ Spring Data JPA 1.0.3->1.1.0, Hibernate Validator 4.2->4.3, Ehcache 2.5.2->2.6.0
 * 演示RESTful库Jersey的Multi-Part
 * Form对齐从Table改为Label+CSS
 * 删除已过期演示: CXF的ws-security和ws附件协议,Flash Chart, 驗證碼, JMX客户端
-* 依赖包版本的升级:
-Maven 3.0, Hibernate 3.6.9, Jetty 7.6.1, Spring 3.0.4->3.1.1, CXF 2.2.10->2.5.2, Jersey 1.3->1.11, Activemq 5.4.0->5.5.1, Jquery 1.4->1.7.1, Ehcache 1.6—>2.5.1, Guava r06->11, Commons-lang 2.5->3.1, HttpClient 4.0.1->4.2.0 Beta1, Dozer 5.2.1->5.3.2, Commons-io 1.4->2.1, Commons Codec 1.4->1.6, Junit 4.8.1->4.10, Jmemcached 0.8->1.0, H2 1.2.142->1.3.164
  	   
 ### Task
  * 使用Maven FailSafe插件分开单元测试和集成测试(在后续版本中已放弃)
