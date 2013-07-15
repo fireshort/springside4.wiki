@@ -1,5 +1,7 @@
 ### 当前版本
-4.1.0的功能与完成状态见[issues系统中的4.1.0 Milestone](https://github.com/springside/springside4/issues?milestone=8&page=1) 
+4.1.1版本的功能与完成状态，见[issues系统中的4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10)
+
+大部分RoadMap内容已安排在4.2.0版，见[issues系统中的4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9)
 
 ### Wish List
 * 更好的消息中间件演示      
