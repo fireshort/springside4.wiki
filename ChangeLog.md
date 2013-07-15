@@ -1,9 +1,26 @@
 ## 概览
-* 4.0主要改动见[What's New in 4.0](Change4)。
+* 4.0版主要改动见[What's New in 4.0](Change4)。
 * 未来版本功能见[RoadMap](RoadMap)。
 
-##4.1.0.GA -- 开发中
-功能与完成状态见[issues系统中的4.1.0 Milestone](https://github.com/springside/springside4/issues?milestone=8&page=1) 
+##开发中
+* 4.2.0 功能与完成状态见[issues系统中的4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 
+* 4.1.1 功能与完成状态见[issues系统中的4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 
+
+##4.1.0.GA版 -- 2012.7.20
+大半年之后的超人归来版。
+
+* [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款
+* [Netflix Hystrix](Hystrix)，Netflix的SOA基础设施之一，控制依赖服务的延时与超时保护及重试。
+* [Spring MVC](SpringMVC) 升级3.2后对Restful的支持更好，比如更好的异常处理。
+* [Logback](log) 替换后来被批评并发时缓慢的Log4j 1.2。
+* [Tomcat Jdbc](DataSource)数据库连接池取代被批又慢又复杂的DBCP。
+* [travis-ci](Travis-CI)集成测试重新将springside保护起来。
+* [m2e插件](Eclipse#21-m2eclipse)正式接班代替mvn eclipse:eclipse。
+* 导出SpringSide修改过的[Eclipse配置项](Eclipse)呈文件状，纪念这个奇葩的issue。
+* [Selenium2](Selenium2)支持出错时截屏。
+* [Node.js](nodejs)做的性能测试用的简易模拟器。
+
+
 
 ##4.0.1.GA版 -- 2012.12.15
 4.0版的Encore返场，一个纯BugFix版本，然后4.1版就开始继续上路了。
