@@ -7,8 +7,7 @@
 ##4.1.0.GA版 -- 2012.7.20
 大半年之后的超人归来版。
 
-* [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款
-* [Netflix Hystrix](Hystrix)，Netflix的SOA基础设施之一，控制依赖服务的延时与超时保护及重试。
+* [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款。
 * [Spring MVC](SpringMVC) 升级3.2后对Restful的支持更好，比如更好的异常处理。
 * [Logback](log) 替换后来被批评并发时缓慢的Log4j 1.2。
 * [Tomcat Jdbc](DataSource)数据库连接池取代被批又慢又复杂的DBCP。
