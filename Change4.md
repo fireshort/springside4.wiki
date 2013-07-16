@@ -6,7 +6,6 @@
 *  CSS框架转用[Twitter Bootstrap2](Twitterbootstrap)。
 *  安全框架转用[Apache Shiro](Shiro), 同时加强[安全与加密方面](Crypto)的演示。
 *  演示[Redis](Redis)，计有Session、Timer、Scheduler、Master Elector四款。
-*  演示[Netflix Hystrix](Hystrix)，Netflix的SOA基础设施之一，控制依赖服务的延时与超时保护及重试。
 *  演示[Hibernate Validator](HibernateValidator)验证WebService， 同时加强[JQuery Validation Plugin](JQueryValidationPlugin)的演示。
 *  演示[Ehcache 2.5](Ehcache)的RMI集群， 升级[Spymemcached2.8](Memcached)的演示 及 [Google Guava](GuavaCache)的JVM内简单Cache。
 *  演示[Jolokia](JMX) 将JMX Restful JSON化。
