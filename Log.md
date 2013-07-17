@@ -7,9 +7,9 @@ Slf4j已经成为Logger的事实标准API， 它只是一个外壳，而与Commo
    }
 ```
 
-而后面的实现方面，java.util.logging, log4j 和 logback 一个比一个强。其中logback是log4j作者觉得log4j已经太烂不想再改了，重新写的一个实现。但logback一来是强制使用xml格式的配置文件，没有log4j.properties的简洁，而来很奇怪的过了这么久依然没多少人用，因此依然使用log4j。
+而后面的实现方面，java.util.logging, log4j ，logback，log4j2 一个比一个强。其中logback是log4j作者觉得log4j已经太烂不想再改了，重新写的一个实现。Log4j本来一统江湖好好的，后来被人说方法上太多同步修饰符，在高并发下性能太烂。[Netflix的blitz4j](https://github.com/Netflix/blitz4j)项目就重新实现了一次log4j项目，去掉了大量的同步修饰符，不过blitz4j的负责人自己说，如果是新项目，还是建议直接用logback，所以SpringSide就用了logback。
 
-最近Jboss也出来一个logging库，而且在hibernate4.1里用上了，不知何意。底层的东西，还是不要太多选择的好。
+不过，后来apache社区又说，slf4j和logback都是log4j作者开的qos.ch公司的产品，日志是件很重要的事情，不应该操控在一家公司手里。所以又以纯社区驱动搞了log4j2，参考了logback，也做了一些自己的改动。不过现在还是漫长的beta版。
 
 ##Slf4j##
 slf4j只是一个日志外壳，需要你加入slf4j-jdk14.jar, slf4j-log4j12.jar或logback.jar，将日志调用转发到实际的日志框架。在classpath中有哪个jar包，slf4j就会选择哪个实现。如果错误的同时存在多个jar包，用哪个那就看运气了。
@@ -29,32 +29,26 @@ logger.info("Hello {}", name);
    }
 ```
 
-##Log4j##
-###Log4jMockAppender###
-对日志输出的测试一向是头痛的事情，在log4j下，可以扩展一个Appender出来，使用一个List将所有log记录下来，并提供相应的获取，校验API。
-springside test中封装了一个Log4jMockAppender , 同样原理也可以为logback或java.util.logging编写相应的appender。  
+##Logback##
+Logback其实和log4j还是一脉相承，最大区别是不支持log4j.properties这种properties文件了。必须写成XML形式。
+
+###LogbackListAppender###
+对日志输出的测试一向是头痛的事情，扩展出一个的Appender，临时附加到需要侦听的logger，使用一个List将所有log记录下来，并提供相应的获取消息的API。
+springside test中封装了一个LogbackListAppender, 同样原理也可以为log4j或java.util.logging编写相应的appender。  
 典型的场景如下:
 
 ```java
 //add the mock appender  to logger
-Log4jMockAppender appender = new Log4jMockAppender();
-appender.addToLogger(AdvancedNotifyMessageListener.class);
+LogbackListAppenderappender = new LogbackListAppender();
+appender.addToLogger(UserManager.class);
 .....invoke some business code 
 assertEquals("hello", appender.getFirstMessage());
 ```
 
-###Log4jManager###
-很多项目都有临时调整logger级别的需求，springside-extensions中的Log4jManager实现了相应的需求。
-Log4jManager已被Spring JMX注释成为MBean，可以使用JConsole或Restful API远程访问，。
-但还有很多项目是直接提供一个页面进行相关设置。
-
-在showcase中，就演示了log4j的控制页面，调用Log4jManager进行处理。
-
-###Log4j资料###
-依然是那本叫《The complete log4j manual》的电子书。
+###Logback进阶###
+TODO
 
 [返回参考手册](Reference)
-
 
 
 
