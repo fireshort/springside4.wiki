@@ -13,6 +13,7 @@
 * [Tomcat Jdbc](DataSource)数据库连接池取代被批又慢又复杂的DBCP。
 * [travis-ci](Travis-CI)集成测试重新将springside保护起来。
 * [m2e插件](Eclipse#21-m2eclipse)正式接班代替mvn eclipse:eclipse。
+* Spymemcached终于把自己放进maven中央库，不再需要私库。
 * 导出SpringSide修改过的[Eclipse配置项](Eclipse)呈文件状，纪念这个奇葩的issue。
 * [Selenium2](Selenium2)支持出错时截屏。
 * [Node.js](nodejs)做的性能测试用的简易模拟器。
