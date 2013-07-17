@@ -4,8 +4,8 @@
 * 4.1.1版功能与完成状态，见[issues中的4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 。
 * 4.2.0版功能与完成状态，见[issues中的4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
-##4.1.0.GA版 -- 2012.7.20
-大半年之后的超人归来版。
+##4.1.0.GA版 -- 2012.7.18
+大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
 
 * [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款。
 * [Spring MVC](SpringMVC) 升级3.2后对Restful的支持更好，比如更好的异常处理。
