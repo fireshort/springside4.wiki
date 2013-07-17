@@ -1,11 +1,10 @@
 ## 概览
 * 4.0版主要改动，见[What's New in 4.0](Change4)。
 * 未来版本功能，见[RoadMap](RoadMap)。
-* 开发中的4.1.1版，见[issues中的4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 。
-* 开发中的4.2.0版，见[issues中的4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
+* 开发中的4.1.1版和4.2.0版，分别见issues中的[4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 和[4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
 ##4.1.0.GA版 -- 2012.7.18
-大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
+4.0发布大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
 
 * [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款。
 * [Spring MVC](SpringMVC) 升级3.2后对Restful的支持更好，比如更好的异常处理。
@@ -15,9 +14,8 @@
 * [m2e插件](Eclipse#21-m2eclipse)正式接班代替mvn eclipse:eclipse。
 * Spymemcached终于把自己放进maven中央库，不再需要私库。
 * 导出SpringSide修改过的[Eclipse配置项](Eclipse)呈文件状，纪念这个奇葩的issue。
-* [Selenium2](Selenium2)支持出错时截屏。
+* [Selenium2](Selenium2)支持出错时自动截屏。
 * [Node.js](nodejs)做的性能测试用的简易模拟器。
-
 
 
 ##4.0.1.GA版 -- 2012.12.15
