@@ -1,8 +1,8 @@
 ## 概览
 * 4.0版主要改动，见[What's New in 4.0](Change4)。
 * 未来版本功能，见[RoadMap](RoadMap)。
-* 4.1.1版功能与完成状态，见[issues中的4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 。
-* 4.2.0版功能与完成状态，见[issues中的4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
+* 开发中的4.1.1版，见[issues中的4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 。
+* 开发中的4.2.0版，见[issues中的4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
 ##4.1.0.GA版 -- 2012.7.18
 大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
