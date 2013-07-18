@@ -3,14 +3,14 @@
 * 未来版本功能，见[RoadMap](RoadMap)。
 * 开发中的4.1.1版和4.2.0版，分别见issues中的[4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 和[4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
-##4.1.0.GA版 -- 2012.7.18
-4.0发布大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
+##4.1.0.GA版 -- 2013.7.18
+4.0版发布大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
 
 * [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款。
 * [Spring MVC](SpringMVC) 升级3.2后对Restful的支持更好，比如更好的异常处理。
 * [Logback](log) 替换后来被批评并发时缓慢的Log4j 1.2。
-* [Tomcat Jdbc](DataSource)数据库连接池取代被批又慢又复杂的DBCP。
-* [travis-ci](Travis-CI)集成测试重新将springside保护起来。
+* [Tomcat Jdbc](DataSource)数据库连接池取代后来被批又慢又复杂的DBCP。
+* [travis-ci.org](Travis-CI)持续集成集成重新将springside保护起来。
 * [m2e插件](Eclipse#21-m2eclipse)正式接班代替mvn eclipse:eclipse。
 * Spymemcached终于把自己放进maven中央库，不再需要私库。
 * 导出SpringSide修改过的[Eclipse配置项](Eclipse)呈文件状，纪念这个奇葩的issue。
