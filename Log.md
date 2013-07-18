@@ -7,7 +7,7 @@ Slf4j已经成为Logger的事实标准API， 它只是一个外壳，而与Commo
    }
 ```
 
-而后面的实现方面，java.util.logging, log4j ，logback，log4j2 一个比一个强。其中logback是log4j作者觉得log4j已经太烂不想再改了，重新写的一个实现。Log4j本来一统江湖好好的，后来被人说方法上太多同步修饰符，在高并发下性能太烂。[Netflix的blitz4j](https://github.com/Netflix/blitz4j)项目就重新实现了一次log4j项目，去掉了大量的同步修饰符，不过blitz4j的负责人自己说，如果是新项目，还是建议直接用logback，所以SpringSide就用了logback。
+而后面的实现方面，java.util.logging， log4j ，logback，log4j2 一个比一个强。其中[logback](http://logback.qos.ch/)是log4j作者觉得log4j已经太烂不想再改了，重新写的一个实现。Log4j本来一统江湖好好的，后来被人说方法上太多同步修饰符，在高并发下性能太烂。[Netflix的blitz4j](https://github.com/Netflix/blitz4j)就重新实现了一次log4j项目，去掉了大量的同步修饰符，不过其负责人自己说，新项目还是建议直接用logback，所以SpringSide就用了logback。
 
 不过，后来apache社区又说，slf4j和logback都是log4j作者开的qos.ch公司的产品，日志是件很重要的事情，不应该操控在一家公司手里。所以又以纯社区驱动搞了log4j2，参考了logback，也做了一些自己的改动。不过现在还是漫长的beta版。
 
@@ -49,7 +49,6 @@ assertEquals("hello", appender.getFirstMessage());
 TODO
 
 [返回参考手册](Reference)
-
 
 
 
