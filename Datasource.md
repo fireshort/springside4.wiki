@@ -20,6 +20,8 @@
 
   bean定义里的destroy-method="close"也很重要。
 
+  另外，温少的Druid连接池也是一个选择。
+
 ## 2. Spring Simple DataSource
   在某些场合，简简单单不想使用连接池也不想引入依赖包，可以直接使用Spring自带的DataSource--SimpleDriverDataSource(替代了以前的与OSGI的ClassLoader不兼容的DriverManagerDataSource。)
 
