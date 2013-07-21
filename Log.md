@@ -30,7 +30,14 @@ logger.info("Hello {}", name);
 ```
 
 ##Logback##
-Logback其实和log4j还是一脉相承，最大区别是不支持log4j.properties这种properties文件了。必须写成XML形式。
+Logback其实和log4j还是一脉相承，最大区别是不支持log4j.properties这种properties文件了，必须写成XML形式。
+
+###业务日志###
+除了Error/Warning/Debug的系统日志，业务日志也可以用Logback编写，showcase中的logback.xml演示了这一点：
+
+* 因为业务日志的量可能比较大，也为了日志的后处理程序方便，设置了按小时分开文件，而且每个文件达到10M后自动滚动。而且对滚动出来的日志进行压缩以节约空间。
+* 重新设定了pattern，线程，Class之类的就不用打印了，甚至日期也不用打印了。
+* 重新设定了logger不继承root的appender，业务日志不写到console 和 rollingfile那里去。
 
 ###LogbackListAppender###
 对日志输出的测试一向是头痛的事情，扩展出一个的Appender，临时附加到需要侦听的logger，使用一个List将所有log记录下来，并提供相应的获取消息的API。
