@@ -19,7 +19,6 @@
 * [Shiro Security](ShiroSecurity), [Crypto](Crypto)
 * [Schedule/Quartz](Schedule)
 * [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
-* [Netflix Hystrix](Hystrix)
 
 ##Common
 * [Spring](Spring)
