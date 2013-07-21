@@ -16,7 +16,15 @@
 		</bean>
 ```
 
-  defaultAutoCommit=false好像是必须设置的，否则事务好像会不灵光。maxActive和maxIdle如果不想依赖默认值还是自己设置一下好。而[Tomcat JDBC的新feature](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Tomcat_JDBC_Enhanced_Attributes)还要再花时间学习。
+  defaultAutoCommit=false好像是必须设置的，否则事务好像会不灵光。maxActive和maxIdle的默认值是100，可以自己设置一下。
+
+  Idle连接的处理方式，但大于maxIdel后，连接return到池时直接丢弃。每5秒检查一次所有idle连接，idle超过60秒的回收(timeBetweenEvictionRunsMillis， minEvictableIdleTimeMillis)，默认不会在检查时执行validationQuery(如select 1 in mysql)，除非设置了testWhileIdle。为了避免validate query太过频繁，增强的validationInterval属性(默认30秒内)只会执行一次。有个初始initialSize，也就是minIdle，默认值是10。 另外DBCP中的numTestsPerEvictionRun属性已失效。
+
+  maxWait(默认30秒)，如果池里已没有连接，会等到30秒才抛错。
+
+  防止应用忘记retun collection，removeAbandoned默认为false，否则借出超过60秒(removeAbandonedTimeout)的连接就会被干掉。
+
+还有[Tomcat JDBC的新feature](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Tomcat_JDBC_Enhanced_Attributes)可供进一步阅读。
 
   bean定义里的destroy-method="close"也很重要。
 
