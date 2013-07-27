@@ -174,21 +174,9 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 	@RequestMapping(value = "save/{userId}")
 ```
 ***
-### 10. Restful时的Content negotiation
-Content negotiation的最大好处是，可以定义函数只返回Java对象，然后Spring MVC会根据URL后缀自动判定Content-Type及渲染成相应的View，如/api/v1/user/${id}，测试用例见showcase中的UserRestFt。 当然，现在既要返回JSON，又要返回XML的接口越来越少了，多数只专心于JSON。
-```
-        <mvc:annotation-driven content-negotiation-manager="contentNegotiationManager">
 
-	<bean id="contentNegotiationManager" class="org.springframework.web.accept.ContentNegotiationManagerFactoryBean">
-	    <property name="mediaTypes" >
-	        <value>
-	            json=application/json
-	            xml=application/xml
-	        </value>
-	    </property>
-	</bean>
-```
-
+### 10. MediaType
+无论Spring还是Jax-RS自带的MediaType类，都没有附加UTF-8的定义，Google Guava的MediaType类的类型又不是字符串，不能直接用于annotation，所以在springside-core里重新封装了一个MediaTypes类
 
 ##资料
 * Book: \<Pro Spring MVC with Web Flow\> 2012
