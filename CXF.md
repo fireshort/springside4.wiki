@@ -2,7 +2,7 @@
 ##没有话说，享受沉默
 showcase项目已演示了JAX-WS2.0 + CXF 的最重要特性, 其中客户端在测试用例里.
 
-SOAP这个名字，本身就是个笑话，其他一些WS-*协议，包括安全，附件等都不再看好，因此SpringSide4.0没什么更新。
+SOAP这个名字，本身就是个笑话，一点都不simple。其他一些WS-*协议，包括安全，附件等都不再看好，因此SpringSide4.0没什么更新。
 所以暂时不准备写文档，请直接参阅相关资料。
 
 从wsdl生成java则见bin/wsdl2java.bat, 使用CXF的maven插件， 需要预先将wsdl 从http://localhost:8080/showcase/cxf/soap/accountservice?wsdl 保存到target/wsdl/accountservice.wsdl。
