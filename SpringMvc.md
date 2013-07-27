@@ -86,7 +86,7 @@
 ```
 
 然后在输入参数中多注入一个roleList, 自行处理：
-```
+```java
 	@RequestMapping(value = "save/{userId}")
 	public String update(@Valid @ModelAttribute("user") User user,
 			@RequestParam(value = "roleList") List<Long> checkedRoleList) {
@@ -110,7 +110,7 @@
 ### 6.方法直接返回字符串时，中文字符乱码
    因为方法定义直接返回字符串时(Html或Json内容)，调用的是StringHttpMessageConverter，而此Converter默认编码是ISO-85591，需要重新设为UTF-8。
 
-```
+```xml
 	<mvc:annotation-driven>
 		<mvc:message-converters register-defaults="true">
 			<bean class="org.springframework.http.converter.StringHttpMessageConverter">
@@ -129,14 +129,13 @@
 1. 在User.java的相关属性加入@NotBlank定义
 1. 在UserDetailController的save方法，加入@Valid定义和BindingResult参数。
 
-***
 
 ### 8. 异常处理
 原来Spring MVC的异常定义比较土，详见[Exception handling for rest with spring3.2 ](http://www.javacodegeeks.com/2013/02/exception-handling-for-rest-with-spring-3-2.html)：
 * 按照[如下列表](http://static.springsource.org/spring/docs/3.2.x/spring-framework-reference/html/mvc.html#mvc-ann-rest-spring-mvc-exceptions)，将Spring MVC的标准异常转换为4xx或5xx的http返回码，对异常本身不做处理如记日志，也不会把具体错误信息返回给客户端。
 * 非Spring MVC的异常，可以用\@ResponseStatus(value = HttpStatus.NOT_FOUND) 标注返回码，但问题依然是无处理无错误信息。
 * 可以将Controller抛出的异常转到特定View, 保持SiteMesh的装饰效果:
-```
+```xml
 	<bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">  
 		<property name="exceptionMappings">  
 			<props>  
@@ -146,16 +145,16 @@
         </bean>
 ```
 * 可以在每个Controller内加上一个异常处理方法，并用\@ExceptionHandler标注。但此法要每个Controller写，太分散太累了。
-```
+```java
  @ExceptionHandler({ CustomException1.class, CustomException2.class })
     public void handleException() {
     }
 ```
 * 可以写一个自定义的HandlerExceptionResolver ，替代原来的，将所有的活都包过去。但这个又太集中了，整个War里只有一个Resolver，而且API是基于ModelAndView的，不适合做Restful的输出。
 
-Spring MVC 3.2，终于补上了这块短板，合成了两种写法的优点，可以用\@ControllerAdvice定义多个公共的ExceptionHandler类，每个Handler类可以用@ExceptionHandler(MyException1.class, MyException2.class)标注handler方法，只处理自己关心的异常，而且API变成了Restful友好的ResponseEntity。Quickstart中的RestExceptionHandler代码如下：
+Spring MVC 3.2，终于补上了这块短板，合成了两种写法的优点，可以用@ControllerAdvice定义多个公共的ExceptionHandler类，每个Handler类可以用@ExceptionHandler(MyException1.class, MyException2.class)标注handler方法，只处理自己关心的异常，而且API变成了Restful友好的ResponseEntity。Quickstart中的RestExceptionHandler代码如下：
 
-```
+```java
 @ControllerAdvice
 public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -173,7 +172,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 ```java
 	@RequestMapping(value = "save/{userId}")
 ```
-***
+
 
 ### 10. MediaType
 无论Spring还是Jax-RS自带的MediaType类，都没有附加UTF-8的定义，Google Guava的MediaType类的类型又不是字符串，不能直接用于annotation，所以在springside-core里重新封装了一个MediaTypes类
