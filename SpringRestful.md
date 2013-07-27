@@ -5,11 +5,12 @@
 <a name="jaxrs"/>
 ##2. JAX-RS
 JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey](Jersey)，之前的使用心得.
-在Showcase中，用顺道用CXF作为JAX-RS框架进行了演示，见AccountJaxRsService.java 和 applicationContext-jaxrs-server.xml.
+在Showcase中，顺道用CXF作为JAX-RS框架进行了演示，见AccountJaxRsService.java 和 applicationContext-jaxrs-server.xml.
 
 ##3. ServerSide： Spring MVC
    Spring MVC虽然没有实现JAX-RS协议，但整体风格与annotation和JAX-RS都已经非常接近了。
 
+###3.1 Example
    在Quickstart中演示了一个典型的CRUD的Restful Service，演示了各种返回各种状态码(404), 返回新创建对象的URL的方式。
 
 ``` java
@@ -24,7 +25,20 @@ JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey]
 	}
 ```
 
-而showcase中则演示了Content negotiation， 根据url后缀返回JSON与XML两种风格，详见[SpringMVC]的相关章节:
+###3.2 Content negotiation， 根据url后缀返回JSON与XML两种风格
+
+```xml
+        <mvc:annotation-driven content-negotiation-manager="contentNegotiationManager">
+
+	<bean id="contentNegotiationManager" class="org.springframework.web.accept.ContentNegotiationManagerFactoryBean">
+	    <property name="mediaTypes" >
+	        <value>
+	            json=application/json
+	            xml=application/xml
+	        </value>
+	    </property>
+	</bean>
+```
 
 ``` java
         @RequestMapping(value = "/{id}", method = RequestMethod.GET)
@@ -32,6 +46,14 @@ JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey]
 	public UserDTO getUser(@PathVariable("id") Long id) {
         }
 ```
+
+Content negotiation的最大好处是，可以定义函数只返回Java对象，然后Spring MVC会根据URL后缀自动判定Content-Type及渲染成相应的View，如/api/v1/user/${id}，测试用例见showcase中的UserRestFt。 当然，现在既要返回JSON，又要返回XML的接口越来越少了，多数只专心于JSON。
+
+###3.3 异常控制
+详见[SpringMVC的相关章节](https://github.com/springside/springside4/wiki/SpringMvc#8-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86)
+
+###3.4 MeidaType
+详见[SpringMVC的相关章节](https://github.com/springside/springside4/wiki/SpringMvc#10-mediatype)
 
 ##4. ClientSide： Spring RestTemplate
 RestTemplate胜在够简单，详见[Spring官方手册](http://static.springsource.org/spring/docs/3.1.x/spring-framework-reference/html/remoting.html#rest-client-access)，通过getForObject()/getForEntity(), postForLocation()/postForObject()等方法快速实现访问URL并将结果转换为Object。 在quickstart的functional test 中TaskRestFT.java中，完整演示了其使用。
