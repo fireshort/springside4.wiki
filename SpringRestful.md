@@ -50,7 +50,7 @@ JAX-RS毕竟是个规范，在某些场合使用也非常合适，详见[Jersey]
 Content negotiation的最大好处是，可以定义函数只返回Java对象，然后Spring MVC会根据URL后缀自动判定Content-Type及渲染成相应的View，如/api/v1/user/${id}，测试用例见showcase中的UserRestFt。 当然，现在既要返回JSON，又要返回XML的接口越来越少了，多数只专心于JSON。
 
 ###3.3 异常控制
-详见[SpringMVC的相关章节](https://github.com/springside/springside4/wiki/SpringMvc#8-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86)
+详见[SpringMVC的相关章节](https://github.com/springside/springside4/wiki/SpringMvc#8-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86)，为了避免扰乱别人，Rest专门有自己的Exception。
 
 ###3.4 MeidaType
 详见[SpringMVC的相关章节](https://github.com/springside/springside4/wiki/SpringMvc#10-mediatype)
