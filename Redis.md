@@ -8,7 +8,7 @@
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是huangz同学的巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
-* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) MEAP版，看目录挺实战，亚马逊中国预售250元人民币。
+* [《Redis in Action》](http://www.manning.com/carlson/) (Manning, 2013) 挺实战的一本书。
 
 ### 1.2 优缺点
 非常非常的快，有测评说比Memcached还快(当大家都是单CPU的时候)，而且是无短板的快，读写都一般的快，所有API都差不多快，也没有MySQL Cluster、MongoDB那样更新同一条记录如Counter时慢下去的毛病。
@@ -40,8 +40,10 @@
 
 ### 1.4 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
-* antirez和我一样不喜欢搞什么咨询服务，不过最近VMWare旗下的Pivotal公司开始招聘Redis Commericial Engineer。
+* EMC与VMWare将旗下的开源产品如Redis和Spring都整合到了孙公司Pivotal公司。
+* [Pivotal做的antirez访谈录](http://blog.gopivotal.com/pivotal-people/pivotal-people-salvatore-sanfilippo-inventor-of-redis)，内含一切八卦，比如他的爱好是举重、跑步和品红酒。
 * 默认端口6379，是手机按键上MERZ对应的号码，意大利歌女Alessia Merz是antirez和朋友们认为愚蠢的代名词。
+
 
 ## 2. 数据结构
 ### 2.1 Key
@@ -132,9 +134,10 @@ Redis2.6内置的[Lua Script支持](http://redis.readthedocs.org/en/latest/scrip
 
 * [Lua](http://www.lua.org/)自称是在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
-* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key。(but why?)
+* Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key，为了日后做水平分区做准备。如果涉及的key在不同服务器......
 * Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以任何时候执行返回的哈希值都是一样的。
 * 内置的Lua库里还很贴心的带了CJSON，可以处理json字符串。
+* Script一旦执行则不容易中断，中断了也会有不可知后果，因此最好在开发环境充分测试了再上线。
 * 一段用Redis做Timer的示例代码，下面的script被定期调用，从以触发时间为score的sorted set中取出已到期的Job，放到list中给Client们blocking popup。
 ```
 -- KEYS: [1]job:sleeping, [2]job:ready
@@ -348,6 +351,9 @@ Jedis正在集成sentinel，已经支持了sentinel的一些指令，但还没�
 
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
+### 5.5 Geographic Replication
+没有特别支持，依然用Master Slave复制，[3Scale想出了诸如用压缩的SSH隧道降低传输量等方法](http://3scale.github.io/2012/07/25/fun-with-redis-replication/)。
+
 ## 6. 运维
 
 ### 6.1 安装
@@ -454,6 +460,7 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 * [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Redis servers for distribute caching，好穷好轻量。 
 * [Github](https://github.com/blog/530-how-we-made-github-fast)，任务系统[Resque](http://github.com/defunkt/resque)的存储。
 * [Discourge](https://github.com/discourse/discourse)，号称是为下一个十年打造的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
+* 情色网站 YouPorn，使用 Redis 进行数据存储，Redis 服务器每秒处理30万个页面请求，每小时会记录8-15GB数据。
 
 ## 10. In SpringSide
 extension modules项目封装了常用的函数与场景，showcase example的src/demo/redis目录里有各场景的benchmark测试。
