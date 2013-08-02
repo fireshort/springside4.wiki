@@ -1,4 +1,4 @@
-版本：V3.0.3 2013-8-1 (江南白衣版权所有，转载请保留出处)
+版本：V3.0.3 2013-8-1 ([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)
 
 ## 1. Overview
 ### 1.1 资料
@@ -496,7 +496,11 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 * repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
 
 ### 附录2：版本变更历史
-* 3.0.1版 2013-7-10，在微博发布后反应良好，持续修改。
+* 3.0.1版-3.0.3版 2013-8-1，在微博发布后反应良好，持续修改。
 * 3.0版 2013-6-29，在公司Workshop后修订，提高wiki的可读性而不只是简单的记录知识点。
+
 ### 附录3：其他参考资料
 * [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
+
+([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)    
+[返回SpringSide参考手册](Reference)
