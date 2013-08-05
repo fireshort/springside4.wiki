@@ -60,7 +60,9 @@ Spring3.0的精力都在Java Config和Spring EL上，但暂时没看到很适合
 
 * 一般用基于CGI-Lib的AOP\<tx:annotation-driven proxy-target-class="true" /\>， 那如果用到\<aop:aspectj-autoproxy/\>也应该加上proxy-target-class="true"，另外shiro的方法级AOP用到的DefaultAdvisorAutoProxyCreator也同样需要设置target-class属性为true。
 
-* Aspectj要么用1.6.9版本，，要么用1.7.0版，在springside里用1.6.12好像有无厘头问题......
+* Aspectj最好用1.7.x版
+
+* Spring AOP几种风格混杂，Spring1.2系列的BeanNameAutoProxyCreator，DefaultAdvisorAutoProxyCreator系列，Spring2.0时代支持@AspectJ annotation的定义方式，值得注意是此时仍然是Spring AOP的runtime，在Spring范围内干活，而不是纯正AspectJ的runtime，虽然也依赖了AspectJWeaver.jar。
 
 ##5.参考资料
 * Book:\<Pro Spring 3\>
