@@ -12,9 +12,9 @@
 ##JavaSimon
 Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几种monitor也差不多，几乎没什么好讲的，看[官方的简短文档](http://code.google.com/p/javasimon/wiki/JavaEE)就足够。
 
-在showcase中作了演示。
+在showcase中作了演示，手工点击综合演示或运行Jmeter脚本后，查看dashboard即可看见结果。
 
-1. pom.xml，加入core与dashboard的依赖
+pom.xml，加入core与dashboard的依赖：
 ```xml
 			<dependency>
 				<groupId>org.javasimon</groupId>
@@ -28,7 +28,8 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 			</dependency>
 ```
 
-2. web.xml，加入dashboard
+web.xml，加入dashboard：
+
 ```xml
 	<servlet>
 		<servlet-name>SimonConsoleServlet</servlet-name>
@@ -44,7 +45,8 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 	</servlet-mapping>
 ```
 
-3. applicationContext.xml 加入AOP设置监控用@monitored定义了的类或方法
+applicationContext.xml 加入AOP设置监控用@monitored定义了的类或方法：
+
 ```xml
 	<!-- 调用StopWatch计时的Interceptor -->
 	<bean id="monitoringInterceptor" class="org.javasimon.spring.MonitoringInterceptor" />
@@ -58,14 +60,14 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 	</bean>
 ```
 
-如果在其他xml文件未包含DefaultAdvisorAutoProxyCreator，此处需要定义
+如果在其他xml文件未包含DefaultAdvisorAutoProxyCreator，此处需要定义：
 ```xml
 	<bean class="org.springframework.aop.framework.autoproxy.DefaultAdvisorAutoProxyCreator">
 		<property name="proxyTargetClass" value="true" />
 	</bean>
 ```
 
-如果需要不修改代码监控新的方法, 如下面可以监控NotifyMessageProducer与BusinessLogger的公共方法.
+如果需要不修改代码监控新的方法, 如下面可以监控NotifyMessageProducer与BusinessLogger的公共方法：
 ```xml
 	<aop:config>
 		<aop:advisor advice-ref="monitoringInterceptor" pointcut="execution(public * org.springside..NotifyMessageProducer.*(..)) 
@@ -73,4 +75,6 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 	</aop:config>
 ```
 
-4. 在已知一定要监控的类或方法加入Annotation @Monitored
+在已知一定要监控的类或方法上加@Monitored。
+
+[返回参考手册](Reference)
