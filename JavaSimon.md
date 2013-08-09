@@ -1,24 +1,76 @@
 ## 选型
-在性能调优时，要找出瓶颈便需要了解某些具体方法调用消耗的时间。有很多开源方案能满足这一点，几者之间相差毫厘而已
+在性能调优时，总想知道一些函数消耗的时间，找出瓶颈。有很多开源方案能满足这一点，几者之间相差毫厘而已。
 
 基于编码或AOP的：
 * [JaMon](http://www.jamonapi.com/)，可能最为老牌，但也有很久没更新了。
-* [JavaMelody](http://code.google.com/p/javamelody/)，LGPL的协议，而且管得太多了，连CPU、内存都管。
-* [Perf4j](http://perf4j.codehaus.org)，web dashboard没有。
+* [JavaMelody](http://code.google.com/p/javamelody/)，LGPL的协议，而且管得太多了，连CPU、内存都管，Web Dashboard也不好看。
+* [Perf4j](http://perf4j.codehaus.org)，没有内置Web Dashboard。
 * [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适。
 
 基于JVM整体profile的：VisualVM，EClipse Profiler，Yourkit 等。
 
 ##JavaSimon
-Simon不是西蒙，是Simple Monitor的意思，太简单了，和其他几种monitor都差不多，几乎没什么好讲的，看[官方的简短文档](http://code.google.com/p/javasimon/wiki/JavaEE)就足够。
+Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几种monitor也差不多，几乎没什么好讲的，看[官方的简短文档](http://code.google.com/p/javasimon/wiki/JavaEE)就足够。
 
 在showcase中作了演示。
 
-1. pom.xml，加入java依赖
+1. pom.xml，加入core与dashboard的依赖
+```xml
+			<dependency>
+				<groupId>org.javasimon</groupId>
+				<artifactId>javasimon-spring</artifactId>
+				<version>3.3.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.javasimon</groupId>
+				<artifactId>javasimon-console-embed</artifactId>
+				<version>3.3.0</version>
+			</dependency>
+```
 
 2. web.xml，加入dashboard
+```xml
+	<servlet>
+		<servlet-name>SimonConsoleServlet</servlet-name>
+		<servlet-class>org.javasimon.console.SimonConsoleServlet</servlet-class>
+		<init-param>
+			<param-name>url-prefix</param-name>
+			<param-value>/javasimon</param-value>
+		</init-param>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>SimonConsoleServlet</servlet-name>
+		<url-pattern>/javasimon/*</url-pattern>
+	</servlet-mapping>
+```
 
-3. applicationContext-monitor.xml
+3. applicationContext.xml 加入AOP设置监控用@monitored定义了的类或方法
+```xml
+	<!-- 调用StopWatch计时的Interceptor -->
+	<bean id="monitoringInterceptor" class="org.javasimon.spring.MonitoringInterceptor" />
 
-4. 加入标签
+	<!-- 监控定义了@Monitored的方法 -->
+	<bean id="monitoringAdvisor" class="org.springframework.aop.support.DefaultPointcutAdvisor">
+		<property name="advice" ref="monitoringInterceptor" />
+		<property name="pointcut">
+			<bean class="org.javasimon.spring.MonitoredMeasuringPointcut" />
+		</property>
+	</bean>
+```
 
+如果在其他xml文件未包含DefaultAdvisorAutoProxyCreator，此处需要定义
+```xml
+	<bean class="org.springframework.aop.framework.autoproxy.DefaultAdvisorAutoProxyCreator">
+		<property name="proxyTargetClass" value="true" />
+	</bean>
+```
+
+如果需要不修改代码监控新的方法, 如下面可以监控NotifyMessageProducer与BusinessLogger的公共方法.
+```xml
+	<aop:config>
+		<aop:advisor advice-ref="monitoringInterceptor" pointcut="execution(public * org.springside..NotifyMessageProducer.*(..)) 
+		|| execution(public * org.springside..BusinessLogger.*(..))" />
+	</aop:config>
+```
+
+4. 在已知一定要监控的类或方法加入Annotation @Monitored
