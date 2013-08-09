@@ -13,7 +13,7 @@ Sytem Test其实包含了性能测试, 过载测试 , 稳定性测试等，因�
 * Sever模拟器端开始尝试用Node.js，见[Node.js](nodejs)。
 
 ## 测试监控
-在性能调优时，需要了解某些具体方法调用消耗的时间，在众多选择中，选择了Java Simon，详见[JavaSimon](javasimon)。
+在性能调优时，要找出瓶颈便需要了解某些具体方法调用消耗的时间，在众多选择中，选择了Java Simon，详见[JavaSimon](javasimon)。
 
 另外还有很多外部工具、命令来即时监控系统资源情况，Java的线程阻塞，堆内存等，不罗嗦了。
 
