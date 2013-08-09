@@ -5,7 +5,7 @@
 * [JaMon](http://www.jamonapi.com/)，可能最为老牌，但也有很久没更新了。
 * [JavaMelody](http://code.google.com/p/javamelody/)，LGPL的协议，而且管得太多了，连CPU、内存都管，Web Dashboard也不好看。
 * [Perf4j](http://perf4j.codehaus.org)，没有内置Web Dashboard。
-* [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适。
+* [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适，作者原来也用JaMon，后来觉得它不支持树型排列结果与纳秒级统计，详见[Javasimon自述](https://code.google.com/p/javasimon/wiki/Introduction)
 
 基于JVM整体profile的：VisualVM，EClipse Profiler，Yourkit 等。
 
