@@ -29,7 +29,7 @@
 
 ##Test
 * [Test Overview](TestOverview), [Unit Test](UnitTest), [Selenium2](Selenium2)
-* [Performance Test Overview](Performace Test), [JMeter](Jmeter), [Node.js simulator](nodejs), [Monitoring](JavaSimon)
+* [Performance Test Overview](Performace Test), [JMeter](Jmeter), [Node.js simulator](nodejs), [Profiler](Profiler)
 
 ##Development Environment
 * [Maven](Maven), [Sonar](Sonar), [Git](Git), [Travis CI](TravisCI)
