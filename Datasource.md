@@ -49,28 +49,25 @@
 ```xml
 <prop key="hibernate.show_sql">true</prop>
 ```
-但hibernate自己的showsql看不到绑定的参数。如果要想看到实际执行的sql和实际绑定的参数，可以使用log4jdbc。
-log4jdbc一共有三个分支，log4jdbc是原版，最讨厌的地方是不在Maven主仓库中，替代品之一log4jdbc-remix，但版本数太低也停止更新了，SpringSide最新采用的是前两者的继承者[log4jdbc-log4j2](https://code.google.com/p/log4jdbc-log4j2/)，JDK6用jdbc4.0版本，JDK7就用4.1。
+但hibernate自己的showsql看不到绑定的参数。如果要想看到实际执行的sql和实际绑定的参数，可以使用[log4jdbc](https://code.google.com/p/log4jdbc/)。
+log4jdbc一共有三个分支，log4jdbc是原版，最近终于加入Maven的主仓库中，fork之一是log4jdbc-remix，后来又再fork了一个[log4jdbc-log4j2](https://code.google.com/p/log4jdbc-log4j2/)，最后还是选择用原版。
 
 支持SQL打印的步骤如下：
 
-1. 打开application.properties里在原来的jdbc url的中间加上"log4jdbc"，如
+1. 打开application.properties,换掉原来的jdbcdriver，同时在原来的jdbc url的中间加上"log4jdbc"，如
 
 ```
+jdbc.driver=net.sf.log4jdbc.DriverSpy
 jdbc.url=jdbc:log4jdbc:h2:file:~/.h2/quickstart;AUTO_SERVER=TRUE
 ```
-2. log4jdbc-log4j2可输出到slf4j 或者log4j2，需要在resources里增加一个文件log4jdbc.log4j2.properties，并编写如下内容指定用slf4j，这是个新增的配置项:
-```
-log4jdbc.spylogdelegator.name=net.sf.log4jdbc.log.slf4j.Slf4jSpyLogDelegator
-```
 
-3.设置Logger，需要设置jdbc.sqltiming=INFO，连SQL带执行时间打印出来，如果只想看sql是jdbc.sqlonly=INFO，在logback.xml里如下：
+2.设置Logger，需要设置jdbc.sqltiming=INFO，连SQL带执行时间打印出来，如果只想看sql是jdbc.sqlonly=INFO，在logback.xml里如下：
 ```xml
 <logger name="jdbc.sqltiming" level="INFO"/>
 ```
 
-4.(可选)参照[log4jdbc-log4j2的文档](https://code.google.com/p/log4jdbc-log4j2/)，在log4jdbc.log4j2.properties文件中配置其他的log4jdbc参数。\
-* log4jdbc.debug.stack.prefix，只显示调用栈的包名吻合正则表达式的语句。
+3.(可选)参照[log4jdbc的文档](https://code.google.com/p/log4jdbc/)，在log4jdbc.properties文件中配置参数。\
+* log4jdbc.debug.stack.prefix，只显示含调用栈的包名的语句。
 * log4jdbc.sqltiming.warn.threshold，执行时间阀值，单位为ms，将Log级别调为Warning，则只会打印执行较慢的语句。
 * log4jdbc.dump.sql.select/insert/update/delete， 过滤掉某些类型的语句。
 
