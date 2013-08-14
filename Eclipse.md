@@ -61,6 +61,9 @@ Maven插件终于成熟了，可以取代用mvn eclipse:eclipse生成项目。�
 ###2.3 SpringIDE
 其实用途只是看application*.xml 文件时，写错类名会有提示，点中Class名会跳到相应的实现类。需要将所有applicationContxt-*.xml都加入其管理。安装最小的组合就行。
 
+###2.4 其他编辑器
+比如json、lua，都可以在Marketplace找到相应的编辑器。
+
 ##3. 运行调试Web应用。
 Eclipse的Web应用runtime插件一般都需要复制整个Web Application内容到一个它的某个目录才能启动，而且对依赖项目的打包经常出问题。因此SpringSide选了用嵌入式的Jetty来就地启动。详见[Jetty](Jetty)章节。
 
