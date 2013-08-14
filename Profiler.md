@@ -16,7 +16,7 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 
 在showcase中作了演示，手工点击综合演示或运行Jmeter脚本后，查看dashboard即可看见结果。
 
-pom.xml，加入core与dashboard的依赖：
+一、pom.xml，加入core与dashboard的依赖：
 ```xml
 			<dependency>
 				<groupId>org.javasimon</groupId>
@@ -30,7 +30,7 @@ pom.xml，加入core与dashboard的依赖：
 			</dependency>
 ```
 
-web.xml，加入dashboard：
+二、web.xml，加入dashboard：
 
 ```xml
 	<servlet>
@@ -47,7 +47,9 @@ web.xml，加入dashboard：
 	</servlet-mapping>
 ```
 
-applicationContext.xml 加入AOP设置监控用@monitored定义了的类或方法：
+三、applicationContext.xml 加入AOP设置
+
+如下片段监控用@monitored定义了的类或方法：
 
 ```xml
 	<!-- 调用StopWatch计时的Interceptor -->
@@ -69,7 +71,7 @@ applicationContext.xml 加入AOP设置监控用@monitored定义了的类或方�
 	</bean>
 ```
 
-如果需要不修改代码监控新的方法, 如下面可以监控NotifyMessageProducer与BusinessLogger的公共方法：
+如果需要不修改代码监控新的方法,如下片段监控了NotifyMessageProducer与BusinessLogger的公共方法：
 ```xml
 	<aop:config>
 		<aop:advisor advice-ref="monitoringInterceptor" pointcut="execution(public * org.springside..NotifyMessageProducer.*(..)) 
@@ -77,6 +79,15 @@ applicationContext.xml 加入AOP设置监控用@monitored定义了的类或方�
 	</aop:config>
 ```
 
-在已知一定要监控的类或方法上加@Monitored。
+四、在已知一定要监控的类或方法上加@Monitored。
+
+五、(可选)监控jdbc访问速度
+换用新的jdbc driver，在旧的jdbc driver里插入simon
+
+```
+jdbc.driver=org.javasimon.jdbc4.Driver
+jdbc.url=jdbc:simon:h2:file:~/.h2/showcase4;
+```
+
 
 [返回参考手册](Reference)
