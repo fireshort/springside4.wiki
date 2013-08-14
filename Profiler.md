@@ -1,7 +1,7 @@
 ## 选型
 在性能调优时，总想知道一些函数消耗的时间，找出瓶颈。有很多开源方案能满足这一点，几者之间相差毫厘而已。
 
-从大的分类上，这是一个Profiler工具，而不是[Netflix Servo](https://github.com/Netflix/servo/wiki)，[Yammer Metric](http://metrics.codahale.com/), [etsy statsd](https://github.com/etsy/statsd/) 这些Monitor/Metrics工具，莫要搞混了。
+从大的分类上，Profiler工具不同于[Netflix Servo](https://github.com/Netflix/servo/wiki)，[Yammer Metric](http://metrics.codahale.com/), [etsy statsd](https://github.com/etsy/statsd/) 这些Monitor/Metrics工具，莫要搞混了。
 
 基于编码或AOP的：
 * [JaMon](http://www.jamonapi.com/)，可能最为老牌，但也有很久没更新了。
