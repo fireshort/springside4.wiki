@@ -1,13 +1,15 @@
 ## 选型
 在性能调优时，总想知道一些函数消耗的时间，找出瓶颈。有很多开源方案能满足这一点，几者之间相差毫厘而已。
 
+从大的分类上，这是一个Profiler工具，而不是[Netflix Servo](https://github.com/Netflix/servo/wiki)，[Yammer Metric](http://metrics.codahale.com/), [etsy statsd](https://github.com/etsy/statsd/) 这些Monitor/Metrics工具，莫要搞混了。
+
 基于编码或AOP的：
 * [JaMon](http://www.jamonapi.com/)，可能最为老牌，但也有很久没更新了。
 * [JavaMelody](http://code.google.com/p/javamelody/)，LGPL的协议，而且管得太多了，连CPU、内存都管，Web Dashboard也不好看。
 * [Perf4j](http://perf4j.codehaus.org)，没有内置Web Dashboard。
 * [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适，作者原来也用JaMon，后来觉得它不支持树型排列结果与纳秒级统计，详见[Javasimon自述](https://code.google.com/p/javasimon/wiki/Introduction)
 
-基于JVM整体profile的：VisualVM，EClipse Profiler，Yourkit 等。
+基于JVM整体的profiler：VisualVM，EClipse Profiler，Yourkit 等。
 
 ##JavaSimon
 Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几种monitor也差不多，几乎没什么好讲的，看[官方的简短文档](http://code.google.com/p/javasimon/wiki/JavaEE)就足够。
