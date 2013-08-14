@@ -9,7 +9,7 @@
 * [Perf4j](http://perf4j.codehaus.org)，没有内置Web Dashboard。
 * [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适，作者原来也用JaMon，后来觉得它不支持树型排列结果与纳秒级统计，详见[Javasimon自述](https://code.google.com/p/javasimon/wiki/Introduction)
 
-基于JVM整体的profiler：VisualVM，EClipse Profiler，Yourkit 等。
+基于JVM整体的profiler：VisualVM，EClipse Profiler，Yourkit 等，经常过大过慢和崩溃，失望了几次后就不再尝试了。
 
 ##JavaSimon
 Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几种monitor也差不多，几乎没什么好讲的，看[官方的简短文档](http://code.google.com/p/javasimon/wiki/JavaEE)就足够。
