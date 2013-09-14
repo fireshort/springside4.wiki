@@ -6,7 +6,7 @@ jmeter -n -t demo.jmx -p demo.properties
 ```
 * 调正JVM启动参数，默认最大只用512M内存，可以搞大点。
 
-* 不要放显示结果的listener，只放一个“Generate Summary Results”，隔几分钟打印一次平均值就够了。当然，在GUI调试脚本时可以打开“View Result Tree”和“Summary Reports”
+* 不要放显示结果的listener，只放一个“Generate Summary Results”，隔3分钟打印一次平均值就够了(如果想改短间隔，搜索配置文件里的180，然后copy出来放在自己的配置文件里)。当然，在GUI调试脚本时可以打开“View Result Tree”和“Summary Reports”
 
 * Http请求最好用HttpClient4 + Keep Alive
 
