@@ -35,14 +35,13 @@ THREAD_LOOP=2000
 
 4. 一轮狂点，搞定。
 
-## Http测试Tips
+## Other Tips
 1. Restful与GUI测试就用Http Request了，SOAP用SOAP/XML-RPC request。
 
-2. 每个线程组里放一个Cookie Manager(支持cookie，支持session)。
+2. 为了支持cookie，支持session，在每个线程组里放一个Cookie Manager。
 
 ## In SpringSide
 
 在support/jmeter目录里放着对showcase进行测试的若干脚本，包括GUI/REST/SOAP 5个场景。
 
 [返回参考手册](Reference)
-
