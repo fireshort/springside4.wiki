@@ -3,8 +3,16 @@
 * 未来版本功能，见[RoadMap](RoadMap)。
 * 开发中的4.1.1版和4.2.0版，分别见issues中的[4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 和[4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
+##4.1.1.中秋补完版 -- 2013.9.18
+4.1.0版未完成事业的补完。[下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
+
+* [Redis 演示改进](redis#10-springside)，在实际项目中不断修改，无数的提交记录。
+* 使用[JMeter](Jmeter)对Showcase进行性能测试。
+* 使用[JavaSimon](Profiler)在性能测试中监控应用方法调用时间。
+* 修正性能测试中发现Restful Service的一些Bug。
+
 ##4.1.0.GA版 -- 2013.7.18
-4.0版发布大半年之后的超人归来版。 [下载链接](https://github.com/springside/springside4/archive/V4.1.0.GA.zip)
+4.0版发布大半年之后的超人归来版。 
 
 * [Redis 演示](redis#10-springside)，计有Session、Timer、Scheduler、Master Elector四款。
 * [Spring MVC](SpringMVC) 升级3.2后对Restful的支持更好，比如更好的异常处理。
