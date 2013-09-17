@@ -7,7 +7,7 @@
 * [JaMon](http://www.jamonapi.com/)，可能最为老牌，但也有很久没更新了。
 * [JavaMelody](http://code.google.com/p/javamelody/)，LGPL的协议，而且管得太多了，连CPU、内存都管，Web Dashboard也不好看。
 * [Perf4j](http://perf4j.codehaus.org)，没有内置Web Dashboard。
-* [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适，作者原来也用JaMon，后来觉得它不支持树型排列结果与纳秒级统计，详见[Javasimon自述](https://code.google.com/p/javasimon/wiki/Introduction)
+* [JavaSimon](http://code.google.com/p/javasimon/)，各方面正合适，作者原来也用JaMon，后来加了树型排列结果与纳秒级统计的支持，详见[Javasimon自述](https://code.google.com/p/javasimon/wiki/Introduction)
 
 基于JVM整体的profiler：VisualVM，EClipse Profiler，Yourkit 等，经常过大过慢和崩溃，失望了几次后就不再尝试了。
 
@@ -82,7 +82,7 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 四、在已知一定要监控的类或方法上加@Monitored。
 
 五、(可选)监控jdbc访问速度
-换用新的jdbc driver，在旧的jdbc driver里插入simon
+换用新的jdbc driver，在旧的jdbc url里插入simon
 
 ```
 jdbc.driver=org.javasimon.jdbc4.Driver
