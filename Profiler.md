@@ -71,7 +71,11 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 	</bean>
 ```
 
-如果需要不修改代码监控新的方法,如下片段监控了NotifyMessageProducer与BusinessLogger的公共方法：
+四、在已知一定要监控的类或方法上加@Monitored。
+
+五、不修改代码监控新的方法
+
+如下AOP定义片段监控了NotifyMessageProducer与BusinessLogger的公共方法：
 ```xml
 	<aop:config>
 		<aop:advisor advice-ref="monitoringInterceptor" pointcut="execution(public * org.springside..NotifyMessageProducer.*(..)) 
@@ -79,9 +83,7 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 	</aop:config>
 ```
 
-四、在已知一定要监控的类或方法上加@Monitored。
-
-五、(可选)监控jdbc访问速度
+六、(可选)监控jdbc访问速度
 换用新的jdbc driver，在旧的jdbc url里插入simon
 
 ```
