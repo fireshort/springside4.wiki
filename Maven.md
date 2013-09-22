@@ -12,15 +12,15 @@ Maven已经进入成熟期，没什么大的变化了。风头会慢慢被Gradle
 ## 3.测试
 ###3.1 区分单元测试与集成测试###
    
-   原本Maven一直没有很好的区分单元测试和集成测试的用例。因为集成用例依赖可能很多，执行又慢，很多时候我们都要Skip掉它们只运行单元测试。
+   原本Maven一直没有很好的区分单元测试和集成测试的用例。因为集成用例的依赖可能很多，执行又慢，很多时候我们都要Skip掉它们只运行单元测试。
 
    后来Maven在原来的surefire插件继续负责在test阶段测试*Test.java的单元测试用例， 新增了failsafe插件负责在integration-test阶段(package阶段之后)执行*IT.java的集成测试。
 
-   但SpringSide在SpringSide4.0 RC2不再使用这个插件，首先因为springside是使用嵌入式Jetty，Out-Of-Container的执行功能测试用例的，所以在集成测试阶段之前的Package阶段打war包是白做的。其次继续把*IT.java用例继续放在test/java里，使得在Eclipse没有办法单独执行所有的单元测试。(因为Eclipse没有办法执行某个子目录及其子子目录下的所有用例)
+   但SpringSide在SpringSide4.0 RC2之后不再使用这个插件，首先因为springside是使用嵌入式Jetty，Out-Of-Container的执行功能测试用例的，所以在集成测试阶段之前的Package阶段打war包是白做的。其次继续把*IT.java用例继续放在test/java里，使得在Eclipse没有办法单独执行所有的单元测试。(因为Eclipse没有办法执行某个子目录及其子子目录下的所有用例)
 
    所以SpringSide的综合解决办法是，用codehaus的build-helper-maven-plugin插件新开一个Functional Test Source 目录test/functional，将所有功能测试用例放到这里，然后文件名采用*FT.java后缀，然后建不同的Profile，执行*Test.java 或*FT.java.
 
-  在两个Examples项目的pom.xml中都有完整的示例，采用build-helper-maven-plugin新开目录的原因，是它可以让eclipse:eclipse生成的项目文件里，也包含新开的functional源码目录。
+  在两个Examples项目的pom.xml中都有完整的示例，在eclipse:eclipse或m2e插件生成的项目文件里，都会包含新开的functional源码目录。
 
 ###3.2 Skip Test###
 
@@ -83,9 +83,9 @@ TestCase中的testSlow()将不会被执行。
 ```
 
 ##4.脚本？脚本！！
-   虽然Maven的理想很丰满，什么都是插件，什么都是阶段，但实际项目还是有很多需要脚本干点小事情的时候，比如springside里更新本地测试数据库。这时候有几种选择，一种是用ant脚本，需要依赖包的时候用ant的maven插件，另一种是maven里用antrun插件。
+   虽然Maven的理想很丰满，什么都是插件，什么都是阶段，但实际项目还是有很多需要脚本干点小事情的时候，比如springside里更新本地测试数据库。这时候有两种选择，一种是完全用ant脚本，需要依赖包的时候用ant的maven插件，另一种是在maven里用antrun插件。
 
-   因为Ant的maven插件老是被忘记下，所以springside里选择了用maven的antrun插件，另外也不搞什么阶段了，定义出独立的profile，直接运行goal： mvn  antrun:run -Prefresh-db
+   因为ant的maven插件老是被忘记下载，所以springside里选择了用maven的antrun插件，另外也不搞什么阶段了，定义出独立的profile，直接运行goal： mvn  antrun:run -Prefresh-db
 
    另外，exec:java来运行Java命令也不错。
 
@@ -95,13 +95,20 @@ TestCase中的testSlow()将不会被执行。
    另外，未免意外惊喜不断，quickstart里还用enforcer插件硬性规定了JDK6的版本和Maven 3.0.3的小版本。
 
 ##6. Maven与Eclipse
-   相见[Maven2Eclipse](https://github.com/springside/springside4/wiki/Eclipse#21-m2eclipse) 插件。
+   详见[Maven2Eclipse](Eclipse#21-m2eclipse) 插件。
 
 ##7. Archetype插件生成项目
-详见[基于SpringSide创建项目](CreateNewProject)
+  详见[基于SpringSide创建项目](CreateNewProject)
 
-##8. 插件更新通知
-看邮件列表： http://mail-archives.apache.org/mod_mbox/maven-announce/
+##8. 依赖及插件更新通知
+* mvn versions:display-dependency-update 可显示 依赖更新
+* mvn versions:display-plugin-update 可显示 plugin更新
+
+多模块时，最好的做法是直接修改parent的pom文件，去掉<dependencyManagment> 和 <pluginManagement> 这四行，然后运行上述命令。
+
+新版的Maven中央库在抓取meta.xml时会返回403，最好自己先本地起一个私服，再由私服去抓取。
+
+插件更新通知看邮件列表： http://mail-archives.apache.org/mod_mbox/maven-announce/
 
 ## 资料
 * 中文书：[《Maven实战》](http://www.amazon.cn/Maven%E5%AE%9E%E6%88%98-%E8%AE%B8%E6%99%93%E6%96%8C/dp/B004CLZ7BA/) 许晓斌
