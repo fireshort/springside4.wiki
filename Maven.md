@@ -102,10 +102,17 @@ TestCase中的testSlow()将不会被执行。
 
 ##8. 依赖及插件更新通知
 * mvn versions:display-dependency-update 可显示 依赖更新
-* mvn versions:display-plugin-update 可显示 plugin更新
+* mvn versions:display-plugin-update 可显示 插件更新
 
 多模块时，在parent的pom文件处运行上述命令。
 
+pom文件里需有这句, 插件更新的显示才靠谱。
+
+```xml
+<prerequisites>
+    <maven>2.2.1</maven>
+</prerequisites>
+```
 插件更新通知看邮件列表： http://mail-archives.apache.org/mod_mbox/maven-announce/
 
 ## 资料
