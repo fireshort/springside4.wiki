@@ -104,9 +104,7 @@ TestCase中的testSlow()将不会被执行。
 * mvn versions:display-dependency-update 可显示 依赖更新
 * mvn versions:display-plugin-update 可显示 plugin更新
 
-多模块时，最好的做法是直接修改parent的pom文件，去掉<dependencyManagment> 和 <pluginManagement> 这四行，然后运行上述命令。
-
-新版的Maven中央库在抓取meta.xml时会返回403，最好自己先本地起一个私服，再由私服去抓取。
+多模块时，在parent的pom文件处运行上述命令。
 
 插件更新通知看邮件列表： http://mail-archives.apache.org/mod_mbox/maven-announce/
 
