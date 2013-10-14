@@ -1,4 +1,4 @@
-Maven已经进入成熟期，没什么大的变化了。风头会慢慢被Gradle之类的盖过去，但目前仍然是首选。
+Maven已经进入成熟期，没什么大的变化了。风头会慢慢被Gradle之类的盖过去，但目前仍然是首选，因为它足够满足大部分项目的需求，而且懂的人非常多。
 
 ## 1.Sonatype
   Maven被Sonatype主管后，中央仓库用[Nexus](http://www.sonatype.org/nexus/)管起来了。
@@ -125,6 +125,7 @@ pom文件里需有这句, 插件更新的显示才靠谱。
 Maven的万能打包插件，可以除了标准的jar/war外，打包自己的发布包。在showcase中演示了如何打包一个可执行的War包。
 
 ## 资料
-* 中文书：[《Maven实战》](http://www.amazon.cn/Maven%E5%AE%9E%E6%88%98-%E8%AE%B8%E6%99%93%E6%96%8C/dp/B004CLZ7BA/) 许晓斌
+* 中文书：[《Maven实战》](http://www.amazon.cn/Maven%E5%AE%9E%E6%88%98-%E8%AE%B8%E6%99%93%E6%96%8C/dp/B004CLZ7BA/) 许晓斌。
+* [《Maven: The Complete Reference 》] (http://books.sonatype.com/mvnref-book/reference/public-book.html) Sonatype出品的免费电子书。
 
 [返回参考手册](Reference)
