@@ -8,6 +8,8 @@
 ##SiteMesh3
   SiteMesh3只有Alpha2版本而且很久没更新了，和SpringMVC配合，有些静态内容会出现NO Content的错误。 虽然它号称性能快3倍内存少1倍，但还是保险起见依然用SiteMesh2了。
 
+  另外，Atlassian公司因为在自己的产品中使用了SiteMesh2，所以后来也一直有维护，出到了2.5-atlassian-9版，不过不在maven中央库中，可以在[这里下载|https://maven-us.nuxeo.org/nexus/content/groups/public/opensymphony/sitemesh/2.5-atlassian-9/]。 
+
 ##SiteMesh2使用
  Apache Tiles目前的配置还是则么繁琐，貌似每个目录下都需要一个配置文件，而SiteMesh则实现了简洁的集中配置。
  
