@@ -53,13 +53,14 @@ context.setTempDirectory(workDir);
 用java -jar xxx.war -Dport=8082 可以简单的在8082端口(默认为8080)运行应用，如果要设置其他JVM参数
 
 ```
-
 java-Xms2048m -Xmx2048m -XX:MaxPermSize=128m -jar xxx.war -Dport=8082
 ```
 
 
-##Tomcat
-    Tomcat的Maven Plugin自带打运行包的功能耶。使用如下命令可以在target目录生成一个showcase-xxx-standalone-tomcat.jar，不过暂时有H2 Driver找不到的问题
+## Tomcat
+
+ Tomcat的Maven Plugin自带打运行包的功能耶。使用如下命令可以在target目录生成一个showcase-xxx-standalone-tomcat.jar，不过暂时有H2 Driver找不到的问题
+
 ```
 mvn package -Pstandalone-tomcat
 ```
