@@ -11,7 +11,10 @@
   在SpringSide的showcae项目里，演示了后一种风格，同样原理也可以自行制作第一种风格的包。
 
 ##打包
-  在showcase里，用mvn package -Pstandalone，就会在target目录生成一个showcase.war和一个showcase-4.xxx.standalone.war.
+  在showcase里，使用如下，就会在target目录生成一个showcase.war和一个showcase-xxx.standalone.war.
+```
+mvn package -Pstandalone
+```
 
   1. 观察一下showcase的pom.xml，依赖的Jetty包定义成provided，既可以用来编译Main.java，又不会打包到WEB-INF/lib中. 然后定义了一个runtime级别的jstl.1.2.jar，因为Jetty用的那个Jasper的编译器只懂得从WEB-INF/lib下的jar里的META-INF中找tld，而不能从war的/META-INF中找。
 
@@ -47,26 +50,18 @@ context.setTempDirectory(workDir);
 
 ##运行
 
-用java -jar xxx.war -Dport=8082 可以简单的在8082端口(默认为8080)运行应用，如果要设置其他JVM参数，以及更好的基于PID关闭应用，可以编写如下script.
-
-start.sh:
+用java -jar xxx.war -Dport=8082 可以简单的在8082端口(默认为8080)运行应用，如果要设置其他JVM参数
 
 ```
-JAVA_OPT=-Xms2048m -Xmx2048m -XX:MaxPermSize=128m
-java $JAVA_OPT -jar xxx.war -Dport=8082
-echo $! > PID
+
+java-Xms2048m -Xmx2048m -XX:MaxPermSize=128m -jar xxx.war -Dport=8082
 ```
 
-stop.sh:
 
+##Tomcat
+    Tomcat的Maven Plugin自带打运行包的功能耶。使用如下命令可以在target目录生成一个showcase-xxx-standalone-tomcat.jar，不过暂时有H2 Driver找不到的问题
 ```
-if [ -f PID ]
-then
-  kill `cat PID`
-  rm PID
-else
-  echo "ERROR: PID file does not exist."
-fi
+mvn package -Pstandalone-tomcat
 ```
 
 [返回参考手册](Reference)
