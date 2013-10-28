@@ -3,6 +3,7 @@
 
 ## Tools
 貌似SmartGit最美观最好用，但License始终是个问题，只有非商业软件才能免费用。
+SourceTree最大问题是不能按目录来查看文件和Log。
 
 ## Commands
 ### remove tag remotelly
