@@ -2,7 +2,8 @@
 ##Overview
 H2作为嵌入式数据库里性能最佳的选择，是开发期的最爱。
 
-##嵌入式在内存中运行
+##运行方式
+###嵌入式在内存中运行
 在单元测试的嵌入式内存中运行，为求极致的速度，而且测试完后数据不会保留。  
 
 ```
@@ -19,7 +20,7 @@ jdbc:h2:mem:DBName;DB_CLOSE_DELAY=-1
 </jdbc:embedded-database>
 ```
 
-##嵌入式但持久化到文件
+###嵌入式但持久化到文件
 但在Functional Test 和 日常开发环境中，如果Debug看不到数据，会很不方便。所以依然使用嵌入式，不需要手工启动Server，但数据会持久化到文件，这是最好用的模式。   
 
 ```
@@ -27,11 +28,11 @@ jdbc:h2:file:~/.h2/DBName;AUTO_SERVER=TRUE
 ```
 数据库文件保存在 ~/.h2/databaseName会在用户的Home目录下的.h2目录里创建database文件，也可以使用绝对路径。
 
-##Web Console
+###Web Console
 此时，就可以打开H2那个超好用的WebConsole来查阅数据. SpringSide的support/H2目录有其启动脚本，基本上是
 "java -jar h2-1.3.168.jar -web -webPort 8090 -browser"的样子，但用了maven来运行。
 
-##多个进程访问同一个数据库文件 -- AUTO_SERVER=TRUE
+###多个进程访问同一个数据库文件 -- AUTO_SERVER=TRUE
 又要开WebConsole，又要跑Web应用的情况下，本来会造成文件锁冲突的，好在有个AUTO_SERVER=TRUE的连接参数. 第一个打开数据库文件的进程，将自觉兼任H2 Server的角色，并把自己的地址和端口写到lock文件里， 第二个连进来的进程，发现lock文件存在，就会读取并通过网络方式来访问H2。        
 当然，第一个连进来的进程因为是直接访问数据库文件，性能会较好一些。
 
