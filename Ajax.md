@@ -2,23 +2,19 @@
 
 每一个Javascript框架都有对Ajax请求的简化， JQuery的API如下：
 
-http://api.jquery.com/jQuery.ajax/
+http://api.jquery.com/jQuery.ajax/ ,参见最后的Examples部分
 
 最简单的例子是：
 
 ```javascript
-$.ajax({
-  url: "test.html",
-  success: function(html){
-    $("#results").append(html);
-  }
+$.ajax("/user/1")
+.done(function( html ) {
+    $( "#results" ).append( html );
 });
 ```
 值得注意的几个参数是：
 * dataType： 可选html,xml,text,json,jsonp
-* cache,为false时会自动在url后加上一个timestamp, datatype是jsonp或script时默认为false，平时默认为true。
-
-JQuery针对JSON格式的返回值的ajax请求还专门提供了一种简化版的$.getJson(url)函数，但统一起见还是建议用$.ajax().
+* cache，为false时会自动在url后加上一个timestamp，datatype是jsonp或script时默认为false，平时默认为true。
 
 ##Cross Domain JSONP
 这是个折腾人的事情，比如你现在的域名是abc.com，在上面的网页，浏览器是不允许你发ajax访问def.com的内容的。  
