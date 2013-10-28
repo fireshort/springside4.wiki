@@ -26,9 +26,9 @@ cache: false
 ```
 
 值得注意的几个参数是：
-* dataType： 可选html,xml,text,json,jsonp
-* cache，为false时会自动在url后加上一个timestamp，datatype是jsonp或script时默认为false，平时默认为true。
-* done 和 fail 两个函数的参数顺序不对称  jqXHR.done(function( data, textStatus, jqXHR ) {}); vs jqXHR.fail(function( jqXHR, textStatus, errorThrown ) {});
+* dataType： 可选html,xml,text,json,jsonp，也会根据返回的MIME type自行判断。
+* cache：为false时会自动在url后加上一个timestamp，设定了datatype是jsonp或script时默认为false，平时默认为true。
+* done 和 fail 两个函数的参数顺序不对称：  jqXHR.done(function( data, textStatus, jqXHR ) {}); vs jqXHR.fail(function( jqXHR, textStatus, errorThrown ) {});
 
 ##Cross Domain JSONP
 这是个折腾人的事情，比如你现在的域名是abc.com，在上面的网页，浏览器是不允许你发ajax访问def.com的内容的。  
