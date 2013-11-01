@@ -9,7 +9,7 @@
 在实现上可以有很多方式与层次，比如：
 
  **1. 在系统入口进行限流。**    
-限流有助于目标2和3，可以控制并发如Http线程数，也可以控制TPS，比如Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/RateLimiter.html)。
+限流有助于目标2和3，可以控制并发如Http线程数，也可以控制TPS比如Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/RateLimiter.html)。也应该有开关量，可以快速的关闭某个功能入口。
 
 更高级是根据系统运行情况的反馈动态改变阀值，但如何获取与度量反馈源，阀值更改的算法，如何保证不会过度占用公共资源，项目的具体需求等都制约着设计。
 
