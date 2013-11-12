@@ -12,7 +12,7 @@
 * [JavaSimon](Profiler)在性能测试中监控应用方法调用时间。
 * [Logstash](Logstash)日志中央式处理。
 * 修正性能测试中发现Restful Service的一些Bug。
-* Tomcat 
+* Tomcat Maven插件，运行Tomcat，以及打包包含嵌入式Tomcat的可运行包。 
 
 ##4.1.0.GA版 -- 2013.7.18
 4.0版发布大半年之后的超人归来版。 
