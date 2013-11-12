@@ -1,4 +1,6 @@
-## Run me quickly
+## Overview
+在[Gatling](http://gatling-tool.org/)这个Scala版的性能测试工具大热之前，[Apache JMeter](http://jmeter.apache.org/)始终是最成熟的开源免费测试工具。
+## Run me faster
 
 * 要用Non-GUI的形式跑
 ``` 
@@ -39,6 +41,8 @@ LOOP_COUNT=2000
 2. Restful与GUI测试就用Http Request了，SOAP用SOAP/XML-RPC request。
 
 3. 为了支持cookie，支持session，在每个线程组里放一个Cookie Manager。
+
+4. 如果要测试别的协议，尽情写插件吧，公司里写过了Diameter协议的，无难度。
 
 ## In SpringSide
 
