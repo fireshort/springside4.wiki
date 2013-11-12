@@ -3,8 +3,8 @@
 * 未来版本功能，见[RoadMap](RoadMap)。
 * 开发中的4.1.1版和4.2.0版，分别见issues中的[4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 和[4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
-##4.1.1.中秋补完版 未发布
-4.1.0版未完成事业的补完。
+##4.1.1 补完版 未发布
+4.1.0版未完成事业的补完。不过久久不能发布，又拖出几个新feature来了。
 
 * [Redis 演示改进](redis#10-springside)，在实际项目中不断修改，无数的提交记录。
 * [Hystrix](Hystrix)对访问资源进行访问，防止系统雪崩。
@@ -12,6 +12,7 @@
 * [JavaSimon](Profiler)在性能测试中监控应用方法调用时间。
 * [Logstash](Logstash)日志中央式处理。
 * 修正性能测试中发现Restful Service的一些Bug。
+* Tomcat 
 
 ##4.1.0.GA版 -- 2013.7.18
 4.0版发布大半年之后的超人归来版。 
