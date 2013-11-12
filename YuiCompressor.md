@@ -2,7 +2,7 @@
 
 相关参数可以看这里 https://github.com/yui/yuicompressor/blob/master/doc/README  ,比如多少字符之后还是换一下行啦，只压缩不混乱啦。
 
-Springsie的showcase里用命令行简单的调用
+Springside的showcase里用命令行简单的调用
 
 ```
 java -jar yuicompressor-2.4.7.jar -o ..\src\main\webapp\static\showcase.min.css ..\src\main\webapp\static\showcase.css
