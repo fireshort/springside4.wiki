@@ -1,5 +1,5 @@
 ## Overview
-在[Gatling](http://gatling-tool.org/)这个Scala版的性能测试工具大热之前，[Apache JMeter](http://jmeter.apache.org/)始终是最成熟的开源免费测试工具。
+在[Gatling](http://gatling-tool.org/)这个Scala版的性能测试工具大热之前，[Apache JMeter](http://jmeter.apache.org/)始终是最成熟的开源性能/稳定性测试工具。
 ## Run me faster
 
 * 要用Non-GUI的形式跑
