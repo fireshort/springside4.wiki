@@ -90,6 +90,3 @@ Simon不是西蒙，是Simple Monitoring的意思，太简单了，和其他几�
 jdbc.driver=org.javasimon.jdbc4.Driver
 jdbc.url=jdbc:simon:h2:file:~/.h2/showcase4;
 ```
-
-
-[返回参考手册](Reference)

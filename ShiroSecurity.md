@@ -116,5 +116,3 @@ Shiro默认没有提供hasAnyPermissions的tag，因此Springside-core中另外�
 		<property name="cacheManagerConfigFile" value="classpath:security/ehcache-shiro.xml"/>
 	</bean>
 ```
-
-[返回参考手册](Reference)

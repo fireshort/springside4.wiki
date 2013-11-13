@@ -67,5 +67,3 @@ s.waitForCondition(ExpectedConditions.xxxxxx(yyy,zzz), timeout);
 ##资料
 * 电子书: \<Selenium 2 Testing Tools\> Packt Oct. 2012， Selenium的文档很简单，而这本书不错。
 * [ChangeLog](https://code.google.com/p/selenium/source/browse/java/CHANGELOG) ，Selenium的版本更新飞快，看清楚Changelog再决定是否升级。
-
-[返回参考手册](Reference)

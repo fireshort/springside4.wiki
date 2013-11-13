@@ -30,6 +30,3 @@ web.xml里定义了/cxf/*都归CxfServelet管，所以，访问http://localhost:
 
 ##资料
 * Book: \<Apache CXF Web Service Development\> Dec.2009
-
-
-[返回参考手册](Reference)

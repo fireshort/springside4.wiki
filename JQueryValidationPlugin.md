@@ -101,4 +101,3 @@ $('#contact-form').validate({
 ```
 
 * [返回Validation](Validation)
-* [返回参考手册](Reference)

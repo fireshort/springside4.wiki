@@ -11,5 +11,3 @@ JQuery UI的Widget很不够用而且又一直没怎么新增的。
 
 ##JQuery Valiate Plugin 
 见[JQuery Validate Plugin](JQueryValidationPlugin) 章节.
-
-[返回参考手册](Reference)

@@ -84,4 +84,3 @@ Multiple Variable Declarations
 	</configuration>
 </plugin>
 ```
-[返回参考手册](Reference)

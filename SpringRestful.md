@@ -112,6 +112,3 @@ restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageCo
 ##6. 安全认证
   Restful API一般不搞Login/Logout+SessionId的认证方式，而是无状态的每次附带认证信息。 Showcase中演示了Http Basic在Http Header中明文传密码，然后利用Shiro的http basic集成。
   当然，也可以自己简单的写个Filter来做这个事情。
-
-
-[返回参考手册](Reference)

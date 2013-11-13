@@ -57,5 +57,3 @@ SpringSide core中封装了一个RandomData工具类，产生各种随机数据�
 
 ## Maven的目录结构及运行
 关于Test代码的目录结构， 分组测试等，几经周折后的方案是将所有功能测试用例放在test/functional，以*FT命名，依然用surefire插件在test阶段执行，详见[Maven](Maven)章节。
-
-[返回参考手册](Reference)

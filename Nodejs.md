@@ -44,5 +44,3 @@ new Date().toISOString().replace(/T/, ' ').replace(/\..+/, '')
 
 [joyent上的modules大全](https://github.com/joyent/node/wiki/modules) joyent其实是node.js背后的公司，分类列了很多modules，但良莠不齐又没有评分。
 [Node.js上的npm registry] (https://npmjs.org/) 有评分但没分类。
-
-[返回参考手册](Reference)

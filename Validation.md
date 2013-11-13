@@ -11,5 +11,3 @@
 * JQuery Validation Plugin, 见[JQuery Validation Plugin](JQueryValidationPlugin)章节.
 
 * SpringMVC + Hibernate Validator，见 [SpringMVC](springmvc)章节.
-
-[返回参考手册](eference)

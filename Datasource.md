@@ -70,5 +70,3 @@ jdbc.url=jdbc:log4jdbc:h2:file:~/.h2/quickstart;AUTO_SERVER=TRUE
 * log4jdbc.debug.stack.prefix，只显示含调用栈的包名的语句。
 * log4jdbc.sqltiming.warn.threshold，执行时间阀值，单位为ms，将Log级别调为Warning，则只会打印执行较慢的语句。
 * log4jdbc.dump.sql.select/insert/update/delete， 过滤掉某些类型的语句。
-
-[返回参考手册](Reference)

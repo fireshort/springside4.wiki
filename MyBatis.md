@@ -24,5 +24,3 @@ Showcase里UserMapper.xml演示了很多小技巧，TeamMapper.xml做了一个�
 4. DAO接口，方法名必须与Mapper.xml中sql的名称一样。
 5. Mapper.xml文件，nameSpace属性，必须是DAO接口的完整Class名。
 
-[返回参考手册](Reference)
-

@@ -17,5 +17,3 @@ git push origin :refs/tags/V4.0.0.GA
 
 ## 资料
 * eBook: \<Version Control with Git, 2nd Edition\> 2012
-
-[返回参考手册](Reference)

@@ -107,5 +107,3 @@ Hibernates.initLazyProperty(user.getGroups());
 
 ##资料
 * Book:\< Pro JPA 2 Mastering the Java Persistence API\> 2009 最详细最罗嗦的手册
-
-[返回参考手册](Reference)

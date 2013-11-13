@@ -503,4 +503,3 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 * [Redis的几个认识误区](http://timyang.net/data/redis-misunderstanding/)  by Tim yang。
 
 ([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)    
-[返回SpringSide参考手册](Reference)

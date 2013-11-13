@@ -65,6 +65,3 @@ java -jar start.jar
 ## 参考资料
 
 [Jetty 的工作原理以及与 Tomcat 的比较(IBM DW)](http://www.ibm.com/developerworks/cn/java/j-lo-jetty/index.html)
-
-[返回参考手册](Reference)
-

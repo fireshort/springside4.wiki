@@ -43,5 +43,3 @@ public static byte[] generateIV()
 
 ##总结
 总体来说， 使用salt并1024次迭代的sha-1， Hmac 和 Aes分别是摘要，签名和加密的首选协议。
-
-[返回参考手册] (https://github.com/springside/springside4/wiki/Reference)

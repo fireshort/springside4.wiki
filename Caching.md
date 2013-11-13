@@ -15,6 +15,3 @@
 比如Spring收购的GemFire，Oracle那个天价的Coherence，JBoss替代JBossCache的Infinispan 还有Hazelcast，可以由多个JVM组成一个大的集群，比如8个JVM，各拿1G内存出来，可以组成一个复制份数是1，可failover的总容量4G的集群。 而ehcache只能做集群内容同步，无论多少服务器，client能访问的还是本地JVM上那1G的内容。
 
 公司的项目里用HazelCast，一个土耳其公司的产品。
-
-
-[返回参考手册](Reference)

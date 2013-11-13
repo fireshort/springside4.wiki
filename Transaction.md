@@ -21,5 +21,3 @@ Spring有很多TransactionManager实现，通常能管住Hibernate/JPA的高级T
 @TransactionConfiguration(transactionManager="defaultTransactionManager")
 public class JpaMappingTest extends SpringTxTestCase
 ```
-
-[返回参考手册](Reference)

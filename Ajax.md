@@ -60,7 +60,3 @@ function fetchMashupContent() {
 	}});
 }
 ```
-
-[返回参考手册](Reference)
-
-

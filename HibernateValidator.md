@@ -54,5 +54,3 @@ Spring的LocalValidatorFactoryBean能注入更多的Bundle位置，并从HttpReq
 
 ##Tips
 像@Size这类规则，如果数据本身为Null，是不会校验的，必须加上@NotNull
-
-[返回参考手册](https://github.com/springside/springside4/wiki/Reference)

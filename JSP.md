@@ -76,5 +76,3 @@ LastModified和Etag是服务端告诉客户端浏览器的本内容的修改标�
 1. 显示静态内容Servlet, 演示高效读取静态内容, 控制客户端缓存, 压缩传输, 弹出下载对话框，见StaticContentServlet
 
 2. CacheControlHeaderFilter为静态内容添加缓存控制 Header.
-
-[返回参考手册](Reference)

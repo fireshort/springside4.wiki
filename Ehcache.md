@@ -57,5 +57,3 @@
 
 ##Spring的EhCacheManagerFactoryBean
 简单的使用以Spring Resource格式定义的配置文件，返回一个EhcacheManager，并在应用关闭时调用CacheMananger的shutdown，在showcase中有使用。
-
-[返回参考手册](Reference)

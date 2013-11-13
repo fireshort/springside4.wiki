@@ -50,5 +50,3 @@ ISSUED_TIME TIMESTAMP DEFAULT 0,
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <fmt:formatDate value="${user.registerDate}" pattern="yyyy年MM月dd日  HH时mm分ss秒" />
 ```
-
-[返回参考手册](Reference)

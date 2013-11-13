@@ -60,5 +60,3 @@ String toXml(Collection<?> root, String rootName)
 * Mapping interfaces: http://jaxb.java.net/guide/Mapping_interfaces.html
 * Mappting 循环依赖: http://jaxb.java.net/guide/Mapping_cyclic_references_to_XML.html
 * 处理大文件: http://jaxb.java.net/guide/Dealing_with_large_documents.html
-
-[返回参考手册](Reference)

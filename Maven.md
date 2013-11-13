@@ -127,5 +127,3 @@ Maven的万能打包插件，可以除了标准的jar/war外，打包自己的�
 ## 资料
 * 中文书：[《Maven实战》](http://www.amazon.cn/Maven%E5%AE%9E%E6%88%98-%E8%AE%B8%E6%99%93%E6%96%8C/dp/B004CLZ7BA/) 许晓斌。
 * [《Maven: The Complete Reference 》] (http://books.sonatype.com/mvnref-book/reference/public-book.html) Sonatype出品的免费电子书。
-
-[返回参考手册](Reference)

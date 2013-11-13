@@ -12,5 +12,3 @@ java -jar yuicompressor-2.4.7.jar -o ..\src\main\webapp\static\showcase.min.css 
 
 
 另外有一个更牛的[wro4j项目](https://code.google.com/p/wro4j/)，不但可以基于YUICompressor压缩文件，还可以将多个js/css文件组合成一个大文件(开发时分成多个文件便于管理，发布给客户时组合成减少交互次数)，还支持编译时(Maven)和运行时执行。
-
-[返回参考手册](Reference)

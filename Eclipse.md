@@ -68,5 +68,3 @@ Maven插件终于成熟了，可以取代用mvn eclipse:eclipse生成项目。�
 Eclipse的Web应用runtime插件一般都需要复制整个Web Application内容到一个它的某个目录才能启动，而且对依赖项目的打包经常出问题。因此SpringSide选了用嵌入式的Jetty来就地启动。详见[Jetty](Jetty)章节。
 
 仿照在示例项目的test/java目录里的XXXXServer.java，复制一个到自己项目的测试目录，然后修改该文件指定项目web context path 及含有tld文件的jar包名称即可。
-
-[返回参考手册](Reference)

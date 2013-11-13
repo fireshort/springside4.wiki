@@ -22,5 +22,3 @@ HttpClient有三种选择：
 ##Spring RestTemplate/Jersey Client
   简单情形下，直接用Spring自带RestTemplate即可，见[Spring Restful](SpringRestful)章节。
   当觉得不够用时，可尝试使用Jersey Client， 见[Jersey](Jersey)章节。
-
-[返回参考手册](Reference)

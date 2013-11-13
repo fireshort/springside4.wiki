@@ -55,7 +55,5 @@ assertEquals("hello", appender.getFirstMessage());
 ###Logback进阶###
 TODO
 
-[返回参考手册](Reference)
-
 
 

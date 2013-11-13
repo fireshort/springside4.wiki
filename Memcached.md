@@ -26,5 +26,3 @@ SpyMemcachedClient的初始设置，直接使用net.spy.memcached.spring.Memcach
 SpringSide的test模块里，基于它封装了一个MemcachedSimulator。
 
 在Showcase中，就使用了它，见applicationContext-memcached.xml。
-
-[返回参考手册](Reference)

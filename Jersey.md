@@ -100,5 +100,3 @@ public class ShiroExceptionMapper implements ExceptionMapper<UnauthorizedExcepti
 
 ##资料
 Jersey的ChangeLog在某核心开发人员的Blog里: https://blogs.oracle.com/japod/
-
-[返回参考手册](Reference)

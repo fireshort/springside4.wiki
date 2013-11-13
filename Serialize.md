@@ -13,5 +13,3 @@
 ##Details
 * [Jackson for JSON](JSON)
 * [JAXB for XML](JAXB)
-
-[返回参考手册](Reference)

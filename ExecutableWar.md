@@ -64,5 +64,3 @@ java-Xms2048m -Xmx2048m -XX:MaxPermSize=128m -jar xxx.war -Dport=8082
 ```
 mvn package -Pstandalone-tomcat
 ```
-
-[返回参考手册](Reference)

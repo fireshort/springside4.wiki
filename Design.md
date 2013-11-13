@@ -85,4 +85,3 @@
 
 ## 7. 參考資料
   * [RoadMap] (Roadmap)
-  * [Compplete Reference] (Reference)

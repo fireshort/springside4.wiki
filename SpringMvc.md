@@ -179,5 +179,3 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
 ##资料
 * Book: \<Pro Spring MVC with Web Flow\> 2012
-
-[返回参考手册](Reference)

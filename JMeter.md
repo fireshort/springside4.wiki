@@ -47,5 +47,3 @@ LOOP_COUNT=2000
 ## In SpringSide
 
 在support/jmeter目录里放着对showcase进行测试的若干脚本，包括GUI/REST/SOAP 5个场景。
-
-[返回参考手册](Reference)

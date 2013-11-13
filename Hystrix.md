@@ -75,6 +75,3 @@ Hystrix的HystrixRuntimeException异常，包括了run()内抛出异常、与Hys
 
 ### 要不要用新开独立线程池模式
 因为如果不是在新开的线程里运行，则无法在设定超时(比如2秒)时断开请求，只能依靠远程访问者自己的超时机制，如HttpClient并设定15秒超时。据Hystrix自己测试，使用新线程的性能差异有一点，但不很大 [Cost of Threads](https://github.com/Netflix/Hystrix/wiki/How-it-Works#cost-of-threads)。 而并发控制，用了线程池就用池大小，如果还是用原来的线程，就用一个信号量。
-
-
-[返回参考手册](Reference)

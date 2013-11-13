@@ -41,6 +41,3 @@
 			$("#account-tab").addClass("active");
 		});
 ```
-
-
-[返回参考手册](https://github.com/springside/springside4/wiki/Reference)

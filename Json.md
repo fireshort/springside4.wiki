@@ -34,5 +34,3 @@ JsonMapper是对Jackson的Object Mapper的简单封装，提供如下函数：
 
 ##Jackson 2.0
    Jackson 2.0, 连Package名都从org.codehaus改到com.fasterxml了, 所有代码都要相应修改。
-
-[返回参考手册](Reference)

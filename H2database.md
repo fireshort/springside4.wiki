@@ -42,5 +42,3 @@ jdbc:h2:file:~/.h2/DBName;AUTO_SERVER=TRUE
 此时就需要同步生产环境的Oracle/Mysql脚本 与 H2的脚本，表较少时可以全手工维护，否则可以写些Ant/Python脚本来维护，比如用正则表达式来replace掉一些mysql的多余定义。
 
 如果不是使用Hibernate/JPA，而是使用Spring JDBC/MyBatis，而且使用了一些数据库特定语句时，H2就受限制了，Mybatis还好，支持为不同的数据库类型写不同的SQL， 如果是Spring JDBC，可能还是直接连MySQL/Oracle简单。
-
-[返回参考手册](Reference)

@@ -35,5 +35,3 @@ Travis还提供 MySQL, PostgreSQL, MongoDB, Redis, Riak, RabbitMQ, Memcached , C
 
 ## Travis CI的背后
 * http://www.paperplanes.de/2013/10/18/the-smallest-distributed-system.html Travis CI的架构演进
-
-[返回参考手册](Reference)

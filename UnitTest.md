@@ -142,10 +142,6 @@ public class BeanValidatorsTest extends AbstractJUnit4SpringContextTests
 
 
 
-[返回参考手册](Reference)
-
-
-
 
 
 

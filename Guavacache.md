@@ -19,5 +19,3 @@
 ```
 
 在showcase的GuavaCacheDemo中有使用演示。
-
-[返回参考手册](Reference)
