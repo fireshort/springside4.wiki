@@ -13,17 +13,17 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 ## Complete Reference
 ###Web
-* [Spring MVC](SpringMVC), [JSP/JSTL/Servlet](JSP)
-* [JQuery and plugins](JQuery), [Ajax](Ajax)
-* [Twitter Bootstrap CSS](TwitterBootstrap)
-* [SiteMesh](SiteMesh), [YUICompressor](YUICompressor)
+* [Spring MVC](https://github.com/springside/springside4/wiki/SpringMVC), [JSP/JSTL/Servlet](https://github.com/springside/springside4/wiki/JSP)
+* [JQuery and plugins](https://github.com/springside/springside4/wiki/JQuery), [Ajax](https://github.com/springside/springside4/wiki/Ajax)
+* [Twitter Bootstrap CSS](https://github.com/springside/springside4/wiki/TwitterBootstrap)
+* [SiteMesh](https://github.com/springside/springside4/wiki/SiteMesh), [YUICompressor](https://github.com/springside/springside4/wiki/YUICompressor)
 
 ###WebService
 * [Restful Service](SpringRestful), [JAX-WS/CXF](CXF), [Http Client](HttpClient)
 
 ###Data
 
-* [Spring Data JPA](SpringDataJPA), [JPA/Hibernate](JPA), [MyBatis](MyBatis)
+* [Spring Data JPA](wiki/SpringDataJPA), [JPA/Hibernate](JPA), [MyBatis](MyBatis)
 * [DataBases](DataBase), [H2 Database](H2Database), [DataSource](DataSource), [Transaction](Transaction)
 * [NoSQL/Redis](Redis)
 * [Guava Cache/Ehcache/Memcached](Caching)
