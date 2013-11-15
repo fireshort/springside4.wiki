@@ -9,7 +9,7 @@ HttpClient有三种选择：
 
 如果是简单Http请求，可以直接使用HttpURLConnection， 够简单，不需要引入额外依赖包。
 
-但HttpURLConnection控制Keep-Alive长连接不方便，还有其他进一步的需求时，换用Apache HttpClient。
+但HttpURLConnection控制Keep-Alive长连接不方便(见后)，还有其他进一步的需求时，换用Apache HttpClient。
 
 ##Apache Http Client
   在showcase的RemoteContentServlet, 演示了多线程安全的，使用了ConnectionPool的Apache HttpClient,并演示了如何设置SocketTimeout。
