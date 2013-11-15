@@ -1,7 +1,8 @@
 ##Install on Windows
 
-总安装说明文档：http://graphite.readthedocs.org/en/latest/install.html
-windows安装说明： http://www.s2-industries.com/wordpress/blog
+* 新版官方安装说明文档(不完整)：http://graphite.readthedocs.org/en/latest/install.html 
+* 旧版官方安装说明：http://graphite.wikidot.com/quickstart-guide
+* 民间Windows安装小结： http://www.s2-industries.com/wordpress/blog
 
 ### 1.1 准备
 * 安装Python 2.7 http://www.python.org/download/
