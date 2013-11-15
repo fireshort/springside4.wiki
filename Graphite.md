@@ -20,6 +20,7 @@ windows安装说明： http://www.s2-industries.com/wordpress/blog
 * C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example
 * 修改carbon代码，以支持windows, idea from https://github.com/stephanstapel/carbon
 * 修改webapp\graphite\thirparty\pytz\__init_.py
+* 修改webapp\graphite\下所有的urls.py "from django.conf.urls import patterns, url, include"
 * c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot
 
 ### 1.4 启动
