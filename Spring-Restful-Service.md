@@ -1,4 +1,3 @@
-#Spring Restful Service
 ##1. Overview
   JAX-RS协议的参考实现[Jersey](Jersey)无论服务端还是客户端都是不错的，SpringSide之前也一直用它。 从RC4版后为了减少技术的使用，才用SpringMVC + RestTemplate进行替代。
 
