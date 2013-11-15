@@ -17,7 +17,7 @@ windows安装说明： http://www.s2-industries.com/wordpress/blog
 * pip install django-tagging
 
 ### 1.3 后处理
-* C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example
+* C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example,C:\Python27\graphite\webapp\graphite下的local_settings.py.example 去掉example.
 * 修改carbon代码，以支持windows, idea from https://github.com/stephanstapel/carbon
 * 修改webapp\graphite\thirparty\pytz\__init_.py 在92行给tz_path随便赋值 tz_path = 'c:\python27\zoneinfo'
 * 如果装了最新版的Django, 修改webapp\graphite\下所有的urls.py 将"from django.conf.urls.defaults import *"改为"from django.conf.urls import patterns, url, include"
