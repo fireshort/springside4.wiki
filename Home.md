@@ -13,40 +13,38 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 ## Complete Reference
 ###Web
-* [Spring MVC](/springside/springside4/wiki/SpringMVC), [JSP/JSTL/Servlet](/springside/springside4/wiki/JSP)
-* [JQuery and plugins](/springside/springside4/wiki/JQuery), [Ajax](https://github.com/springside/springside4/wiki/Ajax), [Twitter Bootstrap CSS](/springside/springside4/wiki/TwitterBootstrap)
-* [SiteMesh](/springside/springside4/wiki/SiteMesh), [YUICompressor](/springside/springside4/wiki/YUICompressor)
+* [Spring MVC](SpringMVC), [JSP/JSTL/Servlet](JSP)
+* [JQuery and plugins](JQuery), [Ajax](Ajax), [Twitter Bootstrap CSS](TwitterBootstrap)
+* [SiteMesh](SiteMesh), [YUICompressor](YUICompressor)
 
 ###WebService
-* [Restful Service](/springside/springside4/wiki/SpringRestful), [JAX-WS/CXF](/springside/springside4/wiki/CXF), [Http Client](/springside/springside4/wiki/HttpClient)
+* [Restful Service](SpringRestful), [JAX-WS/CXF](CXF), [Http Client](HttpClient)
 
 ###Data
 
-* [Spring Data JPA](/springside/springside4/wiki/SpringDataJPA), [JPA/Hibernate](/springside/springside4/wiki/JPA), [MyBatis](/springside/springside4/wiki/MyBatis)
-* [DataBases](/springside/springside4/wiki/DataBase), [H2 Database](/springside/springside4/wiki/H2Database), [DataSource](/springside/springside4/wiki/DataSource), [Transaction](Transaction)
-* [NoSQL/Redis](/springside/springside4/wiki/Redis)
-* [Cache Overview](/springside/springside4/wiki/Caching), [Guava Cache](springside/springside4/wiki/GuavaCache), [Ehcache](/springside/springside4/wiki/Ehcache), [Memcached](/springside/springside4/wiki/Memcached)
+* [Spring Data JPA](SpringDataJPA), [JPA/Hibernate](JPA), [MyBatis](MyBatis)
+* [DataBases](DataBase), [H2 Database](H2Database), [DataSource](DataSource), [Transaction](Transaction)
+* [NoSQL/Redis](Redis)
+* [Cache Overview](Caching), [Guava Cache](GuavaCache), [Ehcache](Ehcache), [Memcached](Memcached)
 
 ###Service
 
-* [Shiro Security](/springside/springside4/wiki/ShiroSecurity), [Crypto](/springside/springside4/wiki/Crypto)
-* [Schedule/Quartz](/springside/springside4/wiki/Schedule)
-* [JMS/ActiveMQ](/springside/springside4/wiki/ActiveMQ), [JMX](JMX)
-* [System Protection](/springside/springside4/wiki/SystemProtection)[Hystrix](/springside/springside4/wiki/Hystrix)
-* [Service Metrics](/springside/springside4/wiki/ServiceMetrics), [Graphite](/springside/springside4/wiki/Graphite)
+* [Shiro Security](ShiroSecurity), [Crypto](Crypto)
+* [Schedule/Quartz](Schedule)
+* [JMS/ActiveMQ](ActiveMQ), [JMX](JMX)
+* [System Protection Ovewview](SystemProtection), [Hystrix](Hystrix)
+* [Service Metrics Ovewview](ServiceMetrics), [Graphite](Graphite)
+* [Logging/Slf4j/Logback](Log), [CentralizedLogging/Logstash](LogStash)
 
 ###General Library
-* [Spring](Spring)
-* [Validation Overview](/springside/springside4/wiki/Validation), [JQuery Validation](/springside/springside4/wiki/JQueryValidationPlugin), [Hibernate Validator](/springside/springside4/wiki/HibernateValidator)
-* [Logging/Slf4j/Logback](/springside/springside4/wiki/Log)
-* [General Utilizes](/springside/springside4/wiki/GeneralUtilizes)
-* [JSON/JAXB](/springside/springside4/wiki/Serialize), [Date](/springside/springside4/wiki/DateTime), [Email](/springside/springside4/wiki/Email)
-
+* [Spring](/Spring)
+* [Validation Overview](Validation), [JQuery Validation](JQueryValidationPlugin), [Hibernate Validator](HibernateValidator)
+* [General Utilizes](GeneralUtilizes), [JSON/JAXB](Serialize), [Date](DateTime), [Email](Email)
 
 ###Test
-* [Test Overview](/springside/springside4/wiki/TestOverview), [Unit Test](/springside/springside4/wiki/UnitTest), [Selenium2](Selenium2)
-* [Performance Test Overview](/springside/springside4/wiki/Performace Test), [JMeter](/springside/springside4/wiki/Jmeter), [Node.js simulator](nodejs), [Profiler](/springside/springside4/wiki/Profiler)
+* [Test Overview](TestOverview), [Unit Test](UnitTest), [Selenium2](Selenium2)
+* [Performance Test Overview](Performace Test), [JMeter](Jmeter), [Node.js simulator](nodejs), [Profiler](Profiler)
 
 ###Environment
-* [Eclipse](/springside/springside4/wiki/Eclipse), [Maven](/springside/springside4/wiki/Maven), [Sonar](/springside/springside4/wiki/Sonar), [Git](/springside/springside4/wiki/Git), [Travis CI](/springside/springside4/wiki/Travis-CI)
-* [Jetty](/springside/springside4/wiki/Jetty), [Executable War](/springside/springside4/wiki/ExecutableWar)
+* [Eclipse](Eclipse), [Maven](Maven), [Sonar](Sonar), [Git](Git), [Travis CI](Travis-CI)
+* [Jetty](Jetty), [Executable War](ExecutableWar)
