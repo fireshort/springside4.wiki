@@ -1,4 +1,3 @@
-# Shiro Security
 ## Overview
 ### 1.权限模型
 除了够简单，Shiro与SpringSecurity的不同在于支持权限判断与角色判断两套API，代码里既可以简单的判断hasRole("administrator")，也可以更准确的判断hasPermission("Order:Approve")。
