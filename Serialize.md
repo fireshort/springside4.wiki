@@ -1,4 +1,4 @@
-Serialize(XML,JSON)
+#Serialize(XML,JSON)
 ##Overview
   想当年XML是标准的持久化格式，而Java的JAXB标准就很好，不鼓励再使用别的如XStream的类库了。  
 
