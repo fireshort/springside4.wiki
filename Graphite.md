@@ -8,6 +8,7 @@
 * 安装Python 2.7 http://www.python.org/download/
 * 安装Pip http://www.pip-installer.org/en/latest/installing.html
 * 安装Windows版的Twisted 12.3,不要随便装新版 https://pypi.python.org/pypi/Twisted/12.3.0
+* 安装pywin32, http://sourceforge.net/projects/pywin32/files/pywin32/Build%20218/pywin32-218.win32-py2.7.exe/download
 
 ### 1.2 安装
 * pip install whisper
