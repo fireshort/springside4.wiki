@@ -1,4 +1,3 @@
-#Hibernate Validator
 ##Overview
   JSR303 BeanValidator是JavaEE后期少有的实用规范了。既可以做REST/SOAP接口的参数校验，Spring MVC也与之绑定做了Form校验。
 
