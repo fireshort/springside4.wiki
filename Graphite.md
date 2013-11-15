@@ -6,7 +6,7 @@ windows安装说明： http://www.s2-industries.com/wordpress/blog
 ### 1.1 准备
 * 安装Python 2.7 http://www.python.org/download/
 * 安装Pip http://www.pip-installer.org/en/latest/installing.html
-* 安装Twisted http://www.lfd.uci.edu/~gohlke/pythonlibs/#twisted
+* 安装Windows版的Twisted http://www.lfd.uci.edu/~gohlke/pythonlibs/#twisted
 
 ### 1.2 安装
 * pip install whisper
@@ -19,8 +19,8 @@ windows安装说明： http://www.s2-industries.com/wordpress/blog
 ### 1.3 后处理
 * C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example
 * 修改carbon代码，以支持windows, idea from https://github.com/stephanstapel/carbon
-* 修改webapp\graphite\thirparty\pytz\__init_.py
-* 修改webapp\graphite\下所有的urls.py "from django.conf.urls import patterns, url, include"
+* 修改webapp\graphite\thirparty\pytz\__init_.py 在92行给tz_path随便赋值 tz_path = 'c:\python27\zoneinfo'
+* 如果装了最新版的Django, 修改webapp\graphite\下所有的urls.py 将"from django.conf.urls.defaults import *"改为"from django.conf.urls import patterns, url, include"
 * c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot
 
 ### 1.4 启动
