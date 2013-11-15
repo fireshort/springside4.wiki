@@ -1,4 +1,3 @@
-#ActiveMQ JMS
 ##没有话说，享受沉默
 
 Spring JMS +ActiveMQ 在showcase项目中已做了十分充分的演示，在SpringSide4.0中没有什么更新。
