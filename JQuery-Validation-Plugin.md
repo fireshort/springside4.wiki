@@ -1,5 +1,3 @@
-#JQuery Validate Plugin
-
 Official Site : http://jqueryvalidation.org/
 
 Document: http://validation.bassistance.de/documentation/
