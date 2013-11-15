@@ -1,4 +1,3 @@
-#System Protecion
 ## Overview
 系统保护有几种目标：
 
