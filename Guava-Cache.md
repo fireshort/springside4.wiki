@@ -1,4 +1,3 @@
-#Guava Cache
 
 简单缓存用ConcurrentHashMap本来就是传统，而Guava在Map的基础上，又玩出很多花样来，包括
 
