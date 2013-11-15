@@ -1,4 +1,3 @@
-#Executable War
 ##Overview
   看ThoughtWorks的技术雷达，里面提到了Micro-Service和Embedded Jetty。大家越来越喜欢用一个嵌入式Jetty加一个嵌入式的H2，不用依赖任何Container，就可以启动一个应用了。
 
