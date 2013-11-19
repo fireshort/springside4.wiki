@@ -9,8 +9,9 @@
 * 安装Pip http://www.pip-installer.org/en/latest/installing.html
 * 安装Windows版的Twisted 12.3,不要随便装新版 https://pypi.python.org/pypi/Twisted/12.3.0
 * 安装Windows版的pywin32, http://sourceforge.net/projects/pywin32/files/pywin32/Build%20218/pywin32-218.win32-py2.7.exe/download
+* 安装Windows版的GTK for Py2Cairo http://ftp.gnome.org/pub/GNOME/binaries/win32/pygtk/2.24/，要先用run as administrator 运行cmd，然后再在cmd里运行它。
 * 安装Windows版的Py2cairo http://www.lfd.uci.edu/~gohlke/pythonlibs/#pygtk
-* 安装Windows版的GTK for Py2Cairo http://ftp.gnome.org/pub/GNOME/binaries/win32/pygtk/2.24/pygtk-all-in-one-2.24.0.win32-py2.7.msi
+
 
 ### 1.2 安装
 * pip install whisper
@@ -18,12 +19,13 @@
 * pip install graphite-web --install-option="--prefix=c:\python27\graphite" --install-option="--install-lib=c:\python27\graphite\webapp"
 * pip install zope.interface
 * pip install Django==1.5
-* pip install django-tagging==0.3.1
+* pip install django-tagging
+* pip install pytz
 
 ### 1.3 后处理
 * C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example,C:\Python27\graphite\webapp\graphite下的local_settings.py.example 去掉example.
 * 修改carbon代码，以支持windows, idea from https://github.com/stephanstapel/carbon
-* 修改webapp\graphite\thirparty\pytz\__init_.py 在92行给tz_path随便赋值 tz_path = 'c:\python27\zoneinfo'
+* 修改webapp\graphite\thirparty\pytz\__init_.py 在92行给tz_path赋值 tz_path = 'C:\Python27\Lib\site-packages\pytz\zoneinfo'
 * c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot
 
 ### 1.4 启动
