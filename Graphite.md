@@ -9,6 +9,8 @@
 * 安装Pip http://www.pip-installer.org/en/latest/installing.html
 * 安装Windows版的Twisted 12.3,不要随便装新版 https://pypi.python.org/pypi/Twisted/12.3.0
 * 安装pywin32, http://sourceforge.net/projects/pywin32/files/pywin32/Build%20218/pywin32-218.win32-py2.7.exe/download
+* 安装Py2cairo http://www.lfd.uci.edu/~gohlke/pythonlibs/#pygtk
+* 安装GTK for Py2Cairo http://ftp.gnome.org/pub/GNOME/binaries/win32/pygtk/2.24/pygtk-all-in-one-2.24.0.win32-py2.7.msi
 
 ### 1.2 安装
 * pip install whisper
@@ -16,7 +18,7 @@
 * pip install graphite-web --install-option="--prefix=c:\python27\graphite" --install-option="--install-lib=c:\python27\graphite\webapp"
 * pip install zope.interface
 * pip install Django==1.5
-* pip install django-tagging==1.5
+* pip install django-tagging==0.3.1
 
 ### 1.3 后处理
 * C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example,C:\Python27\graphite\webapp\graphite下的local_settings.py.example 去掉example.
