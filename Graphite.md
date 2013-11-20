@@ -10,7 +10,7 @@
 * 安装SetupTool和Pip http://www.pip-installer.org/en/latest/installing.html
 * 安装Windows版的Twisted 12.3,不要随便装新版 https://pypi.python.org/pypi/Twisted/12.3.0
 * 安装Windows版的pywin32, http://sourceforge.net/projects/pywin32/files/pywin32/Build%20218/pywin32-218.win32-py2.7.exe/download
-* 安装Windows版的GTK for Py2Cairo http://ftp.gnome.org/pub/GNOME/binaries/win32/pygtk/2.24/，要先用run as administrator 运行cmd，然后再在cmd里运行它。
+* 安装Windows版的GTK for Py2Cairo http://ftp.gnome.org/pub/GNOME/binaries/win32/pygtk/2.24/ ，要先用run as administrator 运行cmd，再在cmd里运行它。
 * 安装Windows版的Py2cairo http://www.lfd.uci.edu/~gohlke/pythonlibs/#pygtk
 
 
