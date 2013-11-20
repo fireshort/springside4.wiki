@@ -4,7 +4,7 @@
 * 旧版官方安装说明：http://graphite.wikidot.com/quickstart-guide
 * 民间Windows安装小结： http://www.s2-industries.com/wordpress/blog
 
-### 1.1 准备
+### 1.1 手工下载安装
 * 安装Python 2.7 http://www.python.org/download/
 * 安装Pip http://www.pip-installer.org/en/latest/installing.html
 * 安装Windows版的Twisted 12.3,不要随便装新版 https://pypi.python.org/pypi/Twisted/12.3.0
@@ -24,13 +24,18 @@
 
 ### 1.3 后处理
 * C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example,C:\Python27\graphite\webapp\graphite下的local_settings.py.example 去掉example.
-* 修改carbon代码，以支持windows, idea from https://github.com/stephanstapel/carbon
+* 修改carbon代码，以支持windows。参考了 https://github.com/stephanstapel/carbon，在springside上做了个更简单的fork https://github.com/springside/carbon/，可以参考[提交记录](https://github.com/springside/carbon/commit/5e335b7753c6e6dda16ba9bcb0bcd37da471885a)自行修改，也可以下载下来，将C:\Python27\graphite\lib\carbon 和 C:\Python27\graphite\examples的内容直接覆盖掉。
 * 修改webapp\graphite\thirparty\pytz\__init_.py 在92行给tz_path赋值 tz_path = 'C:\Python27\Lib\site-packages\pytz\zoneinfo'
-* c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot
+* c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot，保存在内置的sqllite数据库里。
 
 ### 1.4 启动
 * C:\Python27\graphite\Scripts>carbon-cache.py start
 * django-admin.py runserver --pythonpath C:\Python27\graphite\webapp --settings graphite.settings 0.0.0.0:8080
+* python C:\Python27\graphite\examples\example-client.py 启动example-client，真正定时取得CPU数据。
 
+### 1.5 查看
+* DashBoard: http://localhost:8080/ 但此时默认dashborad对windows下的目录路径仍有小问题
+* 图片： http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min
+* Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
 
 
