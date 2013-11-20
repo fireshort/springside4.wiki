@@ -1,5 +1,6 @@
 ##Install on Windows
 
+### Reference
 * 新版官方安装说明文档(不完整)：http://graphite.readthedocs.org/en/latest/install.html 
 * 旧版官方安装说明：http://graphite.wikidot.com/quickstart-guide
 * 民间Windows安装小结： http://www.s2-industries.com/wordpress/blog
@@ -29,13 +30,12 @@
 * c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot，保存在内置的sqllite数据库里。
 
 ### 1.4 启动
-* C:\Python27\graphite\Scripts>carbon-cache.py start
-* django-admin.py runserver --pythonpath C:\Python27\graphite\webapp --settings graphite.settings 0.0.0.0:8080
-* python C:\Python27\graphite\examples\example-client.py 启动example-client，真正定时取得CPU数据。
+* 启动Carbon： C:\Python27\graphite\Scripts>carbon-cache.py start
+* 启动Web： django-admin.py runserver --pythonpath C:\Python27\graphite\webapp --settings graphite.settings 0.0.0.0:8080
+* 启动example-client：python C:\Python27\graphite\examples\example-client.py ，真正定时取得CPU数据。
 
 ### 1.5 查看
 * DashBoard: http://localhost:8080/ 但此时默认dashborad对windows下的目录路径仍有小问题
-* 图片： http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min
+* 图片: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min
 * Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
-
 
