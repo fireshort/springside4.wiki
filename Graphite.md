@@ -30,7 +30,7 @@ C:\Python27\graphite\webapp\graphite下的local_settings.py.example 去掉exampl
 
 **2.修改carbon代码，以支持windows**       
 参考了 https://github.com/stephanstapel/carbon ，在springside上做了个更简单的fork https://github.com/springside/carbon/     修改后的版本，损失了自动记录carbon占用CPU的能力。
-可以参考[提交记录](https://github.com/springside/carbon/commit/5e335b7753c6e6dda16ba9bcb0bcd37da471885a)自行修改，也可以下载下来(版本是0.9.12-SNAPSHOT，不会同步更新)，将C:\Python27\graphite\lib\carbon 和 C:\Python27\graphite\examples的内容直接覆盖掉。
+可以参考[提交记录](https://github.com/springside/carbon/commit/5e335b7753c6e6dda16ba9bcb0bcd37da471885a)自行修改，也可以下载下来(版本是0.9.13-SNAPSHOT，不会同步更新)，将C:\Python27\graphite\lib\carbon 和 C:\Python27\graphite\examples的内容直接覆盖掉。
 
 **3.修改graphite-web 代码，以支持windows**    
 在0.9.12版本上的修改如下：
