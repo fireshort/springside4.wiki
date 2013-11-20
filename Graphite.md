@@ -27,6 +27,7 @@
 * C:\Python27\graphite\conf 下的storage-schemas.conf.example 和 carbon.conf.example去掉example,C:\Python27\graphite\webapp\graphite下的local_settings.py.example 去掉example.
 * 修改carbon代码，以支持windows。参考了 https://github.com/stephanstapel/carbon ，在springside上做了个更简单的fork https://github.com/springside/carbon/ ，可以参考[提交记录](https://github.com/springside/carbon/commit/5e335b7753c6e6dda16ba9bcb0bcd37da471885a)自行修改，也可以下载下来(版本是0.9.12-SNAPSHOT，不会同步更新)，将C:\Python27\graphite\lib\carbon 和 C:\Python27\graphite\examples的内容直接覆盖掉。
 * 修改webapp\graphite\thirparty\pytz\__init_.py 在92行给tz_path赋值 tz_path = 'C:\Python27\Lib\site-packages\pytz\zoneinfo'
+* 修改webapp\graphite\storage.py 在153行metric_path = relative_path.replace('/','.')后面加一行metric_path = metric_path.replace('\\','.')
 * c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户名，如root/rootroot，保存在内置的sqllite数据库里。
 
 ### 1.4 启动
@@ -35,7 +36,6 @@
 * 启动example-client：python C:\Python27\graphite\examples\example-client.py ，真正定时取得CPU数据。
 
 ### 1.5 查看
-* DashBoard: http://localhost:8080/ 但此时默认dashborad对windows下的目录路径仍有小问题
+* DashBoard: http://localhost:8080/
 * 图片: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min
 * Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
-
