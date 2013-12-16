@@ -27,4 +27,4 @@ Queue本身也是一个削峰填谷的对系统保护有益的做法。
   [NetFlix的Hystrix项目](https://github.com/Netflix/Hystrix)则提供更多的功能，也更为通用，为目标1和目标2中的远程资源保护提供了良好支持，使得这一层保护的实现方式是最具有通用性的。
 
 ## Details
-* Hystrix，见[Hystrix](Hystrix)章节
+* Netflix Hystrix，见[Hystrix](Hystrix)章节。
