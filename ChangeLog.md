@@ -8,9 +8,9 @@
 
 * [Redis 演示改进](redis#10-springside)，在实际项目中不断修改，无数的提交记录。
 * [Hystrix](Hystrix)，对访问资源进行并发、延时、短路控制，防止系统雪崩。
-* [Metrics](Metrics)，自写度量数据报告组件，替代Yammer Codehale Metrics。
+* [Metrics](Metrics)，自写应用Metrics的报告组件，替代Yammer Codehale Metrics。
 * [Graphite](Graphite)， Metircs数据的存储与展示。
-* [Logstash](Logstash)日志中央式处理。
+* [Logstash](Logstash)，日志的中央式处理。
 * [JMeter](Jmeter)，对Showcase进行性能测试。
 * [JavaSimon](Profiler)，在性能测试中监控应用方法调用时间。
 * 修正性能测试中发现Restful Service的一些Bug。
