@@ -1,4 +1,4 @@
-#Jersey　Restful　Framework
+#Jersey　Restful　Framework (Deprecated)
 ##Overview
 Jersey与Spring MVC的概念很像，区别只是一个是JAX-RS标准，另一个不是。用哪一个问题都不大。Jersey无非标准些，涉及的东西少些，关于Restful控制更精确些，但有时候一个Spring MVC既对付Web Page，又对付Restful的Ajax请求，再对付Restful Service，也不错。
 
