@@ -15,13 +15,20 @@ Graphite基于Python，有三部分:
 
 ### 3. Functions & URL
 * [URL](http://graphite.readthedocs.org/en/latest/render_api.html)
-* [Functions](http://graphite.readthedocs.org/en/latest/functions.html)\
+* [Functions](http://graphite.readthedocs.org/en/latest/functions.html)
 
 示例：
 ```
-Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min
+Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&width=500&height=300
 Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
 ```
+重要函数：
+
+1. 将Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
+
+2. 图形下面显示最大小值，平均值：    
+&target=legendValue(rest.getuser.latency, ‘avg’, ‘max’, ‘si’)
+
 
 ### 4. DashBoard
 DashBoard有两种风格:    
@@ -31,7 +38,7 @@ DashBoard有两种风格:
 ### 5. HA 与 Scalable
 [Clustering Graphite](http://bitprophet.org/blog/2013/03/07/graphite/)
 
-* Carbon-Relay 支持将数据同时复制到两台服务器上的Carbon-Cache，实现HA。
+* Carbon-Relay 支持将数据同时复制到两台服务器上的Carbon-Cache，实现HA，但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
 * Carbon-Relay 通过更多关于Name的正则表达式的配置，可以sharding不同数据到Carbon-Cache上，实现Sharding。
 ```
 [example]
