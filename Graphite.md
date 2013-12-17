@@ -36,10 +36,13 @@ DashBoard有两种风格:
 2. 获取Graphite的Json，在浏览器用D3引擎重新渲染，Giraffe是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)
 
 ### 5. HA 与 Scalable
-[Clustering Graphite](http://bitprophet.org/blog/2013/03/07/graphite/)
+[Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
-* Carbon-Relay 支持将数据同时复制到两台服务器上的Carbon-Cache，实现HA，但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
-* Carbon-Relay 通过更多关于Name的正则表达式的配置，可以sharding不同数据到Carbon-Cache上，实现Sharding。
+[Carbon-Relay 介绍](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py)
+* Carbon-Replay 支持通过consistent-hashing或者relay-rules.conf文件中的关于Metric Name的正则表达式，将数据发送到不同的Carbon-Cache实体上，实现Sharding。
+* Carbon-Relay 还可以在relay-rules.conf中设置复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
+
+relay-rules.conf示例：
 ```
 [example]
 pattern = ^mydata\.foo\..+
