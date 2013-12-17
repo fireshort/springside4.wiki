@@ -1,5 +1,7 @@
 ### 1. 介绍
-官方文档 http://graphite.readthedocs.org
+* 新官方文档 http://graphite.readthedocs.org
+* 旧官方文档 http://graphite.wikidot.com
+* [The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)
 
 Graphite基于Python，有三部分:
 * Carboin：基于Twist的TCP Server，负责收集数据.
@@ -11,12 +13,19 @@ Graphite基于Python，有三部分:
 ### 2. Install Graphite 0.9.12 on Windows
 * [On Windows Details](Graphite-Windows) ，可能是全网唯一攻略。
 
-### 3. Functions
-* [Functions](http://graphite.readthedocs.org/en/latest/functions.html)
+### 3. Functions & URL
+* [URL](http://graphite.readthedocs.org/en/latest/render_api.html)
+* [Functions](http://graphite.readthedocs.org/en/latest/functions.html)\
+
+示例：
+```
+Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min
+Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
+```
 
 ### 4. DashBoard
-DashBoard有两种风格:\\
-1. 自己搞一个动态页面，用URL嵌入Graphite吐出来的图片\\
+DashBoard有两种风格:    
+1. 自己搞一个动态页面，用URL嵌入Graphite吐出来的图片     
 2. 获取Graphite的Json，在浏览器用D3引擎重新渲染，Giraffe是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)
 
 ### 5. HA 与 Scalable
@@ -33,3 +42,9 @@ servers = 10.1.2.3, 10.1.2.4:2004
 
 
 ### 6. Graphite vs RRDTool
+[Graphite的FAQ](http://graphite.wikidot.com/faq#toc8)专门提到了这点
+* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快100倍.....
+* 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进，比如因为有时间戳，可以插入不规则发生的数据和已过去的数据
+* Whisper可以同时写入批量数据，比如现在有10万个Counter要写，实在支持不了了，Carbon-Cache可以缓存若干数据，终于轮到那个Counter了，一次写入10条数据。
+* 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached，rrdcgi还没实验。
+* 对我们项目来说，更重要的是灵活的配置方式，可以更好的支持Dynamic Counter，或者多个节点上的数据输入，在取数据时url里带星号来进行汇总。
