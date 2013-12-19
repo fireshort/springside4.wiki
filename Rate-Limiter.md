@@ -46,7 +46,7 @@ Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多b
 * Bursty， burst = rate或另外的参数设置，初始token数量 = 0 。
 
 ### 4. 多个滑动的Buckets
-   不知道这种算法的业界命名是什么，原理也很简单，比如将原来的1秒划分为10个bucket。每个请求到来时，计算出当前时间属于哪个bucket，counter+1，然后计算当前bucket加上前9个bucket的值的总和看看是否达到TPS。
+   不知道这种算法的业界命名是什么，原理也很简单，将原来的1秒划分为N个bucket。每个请求到来时，计算出当前时间属于哪个bucket，bucket的counter+1，然后计算当前bucket加上前面N-1个bucket的counter总和，看看是否达到rate。
 
 ### 5. 两种算法比较
 * 滑动Buckets比Leaky Bucket需要更多的Counter, 有更大的运算量。
