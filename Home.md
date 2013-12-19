@@ -24,17 +24,18 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 
 * [Spring Data JPA](wiki/Spring-Data-JPA), [JPA/Hibernate](wiki/JPA), [MyBatis](wiki/MyBatis)
 * [DataBases Overview](wiki/DataBase), [H2 Database](wiki/H2-Database), [DataSource](wiki/DataSource), [Transaction](wiki/Transaction)
-* [NoSQL/Redis](wiki/Redis)
+* [NOSQL](wiki/NOSQL), [Redis](wiki/Redis)
 * [Cache Overview](wiki/Caching), [Guava Cache](wiki/Guava-Cache), [Ehcache](wiki/Ehcache), [Memcached](wiki/Memcached)
 
 ###Service
 
 * [Shiro Security](wiki/Shiro-Security), [Crypto](wiki/Crypto)
 * [Schedule/Quartz](wiki/Schedule)
-* [JMS/ActiveMQ](wiki/ActiveMQ), [JMX](wiki/JMX)
-* [System Protection](wiki/System-Protection), [Hystrix](wiki/Hystrix)
-* [Monitoring and Metrics](wiki/Monitoring-and-Metrics), [Graphite](wiki/Graphite)
-* [Logging/Slf4j/Logback](wiki/Log), [CentralizedLogging/Logstash](wiki/LogStash)
+* [JMS/ActiveMQ](wiki/ActiveMQ)
+* [JMX](wiki/JMX)
+* [System Protection](wiki/System-Protection), [Hystrix](wiki/Hystrix), [Rate Limiter](wiki/Rate-Limiter)
+* [Monitoring and Metrics](wiki/Monitoring-and-Metrics), [Metrics Library](wiki/Metric-Library), [Graphite](wiki/Graphite)
+* [Logging/Slf4j/Logback](wiki/Log), [Centralized Logging/Logstash](wiki/LogStash)
 
 ###General Library
 * [Spring](wiki/Spring)
