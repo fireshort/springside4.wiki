@@ -1,7 +1,7 @@
 ### 1. OverView
   做限流的时候，可以简单的控制并发，如果要更准确的控制TPS，则需要[Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法 或者经典的Sliding Window算法。
 
- [Leaky Bucket 与 Sliding Windows的比较](http://www.columbia.edu/~ww2040/ComparisonSlidingWindow.pdf)
+* [Leaky Bucket 与 Sliding Windows的比较](http://www.columbia.edu/~ww2040/ComparisonSlidingWindow.pdf)
 
 ### 2. Leaky Bucket 与 Token Bucket 算法
 
@@ -32,6 +32,8 @@ bool permissionGranted() {
   }
 }
 ```
+* [一段Ruby的真实代码](https://codeclimate.com/github/bensomers/improved-rack-throttle/Rack::Throttle::SlidingWindow)  
+
 [Token Bucket](http://en.wikipedia.org/wiki/Token_bucket) 是与 [Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket) 效果一样但方向相反的算法，更加容易理解。随着时间流逝，系统会按速率 1/rate 的时间间隔(如果rate=100，则间隔是10ms)往桶里加入Token(想象和漏洞漏水相反，有个水龙头在不断的加水)，如果桶已经满了就不再加了。新请求来临时，会各自拿走一个Token，如果没有Token可拿了就拒绝服务。
 
 ### 3. Guava RateLimiter
