@@ -28,7 +28,7 @@ bool permissionGranted() {
   }
 }
 ```
-[Token Bucket](http://en.wikipedia.org/wiki/Token_bucket) 是与 Leacky Bucket 的效果一样但方向相反的算法，而且更加容易理解。随着时间流逝，系统会按速率 1/rate 的时间间隔(如果rate=100，则间隔是10ms)往桶里加入Token(想象和漏洞漏水相反，有个水龙头在不断的)，如果桶已经满了就不再加了。请求来临时，会各自拿走一个Token，如果没有Token可拿了就拒绝服务。
+[Token Bucket](http://en.wikipedia.org/wiki/Token_bucket) 是与 Leacky Bucket 效果一样但方向相反的算法，更加容易理解。随着时间流逝，系统会按速率 1/rate 的时间间隔(如果rate=100，则间隔是10ms)往桶里加入Token(想象和漏洞漏水相反，有个水龙头在不断的加水)，如果桶已经满了就不再加了。新请求来临时，会各自拿走一个Token，如果没有Token可拿了就拒绝服务。
 
 ## Guava RateLimiter
 Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/RateLimiter.html)，实际上就实现了Token Bucket的算法。Google搜索看到有些开源项目，把自己写的ratelimiter换成了它。
