@@ -50,9 +50,11 @@ Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多b
    不知道这种算法的业界命名是什么，原理也很简单，比如将原来的1秒划分为10个bucket。每个请求到来时，计算出当前时间属于哪个bucket，counter+1，然后计算当前bucket加上前9个bucket的值的总和看看是否达到TPS。
 
 ### 5. 两种算法比较
-* 滑动Buckets比Leaky Bucket需要更多的Counter。
-* Leaky Bucket支持当系统有一段时间清闲之后，能接收一个较大的burst值，当然，也可以把burst值调到和rate一样大来禁止它。
+* 滑动Buckets比Leaky Bucket需要更多的Counter, 有更大的运算量。
 * 滑动Buckets需要实现滑动算法。
+* Leaky Bucket支持当系统有一段时间清闲之后，能接收一个较大的burst值，当然也可以把burst值调到和rate一样大来禁止它。
+
+因此个人比较倾向Leaky Bucket。
 
 ### 6. 集群而非单机的Rate Limiter
 用上Redis或Memcached，哪种算法都不会很难。但首先，你要有个Redis。
