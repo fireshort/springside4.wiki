@@ -1,5 +1,5 @@
 ## Leacky Bucket 与 Token Bucket 算法
-  做限流的时候，可以简单的控制并发，如果要更准确的控制TPS，要控制一秒之内发生的事情，则需要[Leacky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法。
+  做限流的时候，可以简单的控制并发，如果要更准确的控制TPS，要真正控制速度控制一秒之内发生的事情，则需要[Leacky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法。
 
   漏木桶算法简单的想象有一个木桶，有新请求就是不断的倒水进来，然后桶底下有个洞，按照固定的速率把水漏走，如果水进来的速度比漏走的快，桶可能就会满了，然后就拒绝请求。
 
