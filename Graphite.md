@@ -6,8 +6,8 @@
 Graphite performs two pretty simple tasks: storing numbers that change over time and graphing them. There has been a lot of software written over the years to do these same tasks. What makes Graphite unique is that it provides this functionality as a network service that is both easy to use and highly scalable. 
 
 Graphite基于Python，由三部分组成:
-* Carboin：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
-* Whisper: 类库，将数据存储成类似于RRDTool文件的，粒度随时间递减的数据。
+* Carbon：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
+* Whisper: 类库，将数据存储成RRD(round-robin-databas)的--数据粒度随时间递减的文件。
 * Graphite-Web：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，可以在URL里带有各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
 Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的支持。
@@ -28,18 +28,17 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 
 1. 将Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 
-2. 图形下面显示最大小值，平均值：    
+2. 图形下面显示数据的最大小值，平均值：    
 &target=legendValue(rest.getuser.latency, ‘avg’, ‘max’, ‘si’)
 
 ### 4. Carbon & Whisper
-1. 端口与协议
+####4.1  端口与协议
 * Carbon默认在2003端口启动TCP的，接收plain text数据，可配成UDP。
 * Carbon默认在2004端口，接收以Python的Pickle格式的数据。
 * Carbon默认在7002端口，支持Cache数据的查询。
 
-Counter数据来临时
-
-
+####4.2 流程
+Metric数据来临时，将写入不同的whisper文件，carbon.conf中有MAX_UPDATES_PER_SECOND=500的限制，如果海量数据来临时，数据就不会立刻写到文件里，而是被缓存起来。然后系统会按照谁有最多的没写入的data point排序，利用Whisper比RRDTool可以一次写入多个data point的优势，一次写入多个data point到一个数据文件。然后，当Graphite-Web开始画图时，它不但会去读whisper文件，还会通过7002端口，查询Carbon中来没来得及写入文件的Cache。
 
 ### 5. DashBoard
 DashBoard有两种风格:    
