@@ -10,16 +10,16 @@
 
   可见这里有两个变量，一个是桶的大小，支持流量突发增多时可以存多少的水(burst)，另一个是水桶漏洞的大小(rate)，可以简单的让burst等于rate，也可以让burst更大接收更多突发请求，伪代码如下：
 ```
-double rate;               // leak rate in calls/s given by the regulator
-double burst;              // bucket size in calls (normally constant)
+double rate;               // leak rate in calls/s
+double burst;              // bucket size in calls
 
-long long int refreshtime; // time for last water refresh
-double water;              // water at refreshtime
+long refreshTime;          // time for last water refresh
+double water;              // water count at refreshTime
 
 refreshWater() {
-  long long int now = gettimeofday();
-  water = max(0, water- (now - time)*rate); // 水随着时间流逝，不断流走，最多就流干到0.
-  time = now;
+  long  now = getTimeOfDay();
+  water = max(0, water- (now - refreshTime)*rate); // 水随着时间流逝，不断流走，最多就流干到0.
+  refreshTime = now;
 }
 
 bool permissionGranted() {
@@ -27,8 +27,7 @@ bool permissionGranted() {
   if (water < burst) { // 水桶还没满，继续加1
     water ++;
     return true;
-  }
-  else {
+  } else {
     return false;
   }
 }
