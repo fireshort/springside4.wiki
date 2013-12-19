@@ -11,14 +11,14 @@ double burst;              // bucket size in calls (normally constant)
 long long int refreshtime; // time for last level refresh
 double water;              // water at refreshtime
 
-refreshLevel() {
+refreshWater() {
   long long int now = gettimeofday();
-  water = max(0, water- (now - time)*rate); // 水随着时间流逝，不断流走,最多就流干到0.
+  water = max(0, water- (now - time)*rate); // 水随着时间流逝，不断流走，最多就流干到0.
   time = now;
 }
 
 bool permissionGranted() {
-  refreshlevel();
+  refreshWater();
   if (water < burst) { // 水桶还没满，继续加1
     water ++;
     return true;
