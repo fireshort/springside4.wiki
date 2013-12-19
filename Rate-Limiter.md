@@ -1,5 +1,5 @@
 ### 1. OverView
-  做限流(Rate Limit/Throttling)的时候，除了简单的控制并发如果要更准确的控制TPS，简单的做法是维护一个单位时间内的Counter，如判断单位时间已经过去，则将Counter置零。此做法被认为没有很好的处理单位时间的边界，比如可以在前一秒的最后一毫秒里和下一秒的第一毫秒触发最大的请求数，用另一个角度看，在2毫秒内发生了两倍的TPS。
+  做限流(Rate Limit/Throttling)的时候，除了简单的控制并发，如果要更准确的控制TPS，简单的做法是维护一个单位时间内的Counter，如判断单位时间已经过去，则将Counter置零。此做法被认为没有很好的处理单位时间的边界，比如可以在前一秒的最后一毫秒里和下一秒的第一毫秒触发最大的请求数，用另一个角度看，在2毫秒内发生了两倍的TPS。
 
   因此更平滑的算法如[Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法，又或者将原来单位时间内单一的Counter拆分为单位时间内多个滑动的Buckets。
 
@@ -36,7 +36,7 @@ bool permissionGranted() {
 
 [Token Bucket](http://en.wikipedia.org/wiki/Token_bucket) 是与 [Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket) 效果一样但方向相反的算法，更加容易理解。随着时间流逝，系统会按速率 1/rate 的时间间隔(如果rate=100，则间隔是10ms)往桶里加入Token(想象和漏洞漏水相反，有个水龙头在不断的加水)，如果桶已经满了就不再加了。新请求来临时，会各自拿走一个Token，如果没有Token可拿了就拒绝服务。
 
-### 2.2 Guava RateLimiter
+#### 2.2 Guava RateLimiter
 Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/RateLimiter.html)，实际上就实现了Token Bucket的算法。Google搜索看到有些开源项目的issues，要把自己写的Limiter换成了它。
 
 它支持两种获取permits接口，一种是如果拿不到立刻返回false，一种会阻塞等待一段时间看能不能拿到。
@@ -57,4 +57,4 @@ Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多b
 因此个人比较倾向Leaky Bucket。
 
 ### 6. 集群而非单机的Rate Limiter
-用上Redis或Memcached，哪种算法都不会很难。但首先，你要有个Redis。
+用上Redis或Memcached，哪种算法都不会难。但首先，你要有个Redis/Memcached。
