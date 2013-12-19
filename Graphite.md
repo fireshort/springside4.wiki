@@ -3,7 +3,7 @@
 * 旧官方文档 http://graphite.wikidot.com
 * [The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)
 
-Graphite1 performs two pretty simple tasks: storing numbers that change over time and graphing them. There has been a lot of software written over the years to do these same tasks. What makes Graphite unique is that it provides this functionality as a network service that is both easy to use and highly scalable. 
+Graphite performs two pretty simple tasks: storing numbers that change over time and graphing them. There has been a lot of software written over the years to do these same tasks. What makes Graphite unique is that it provides this functionality as a network service that is both easy to use and highly scalable. 
 
 Graphite基于Python，由三部分组成:
 * Carboin：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
