@@ -13,7 +13,7 @@ double water;              // water at refreshtime
 
 refreshLevel() {
   long long int now = gettimeofday();
-  water = max(0, level - (now - time)*rate); // 水随着时间流逝，不断流走,最多就流干到0.
+  water = max(0, water- (now - time)*rate); // 水随着时间流逝，不断流走,最多就流干到0.
   time = now;
 }
 
