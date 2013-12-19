@@ -8,7 +8,7 @@
 double rate;               // leak rate in calls/s given by the regulator
 double burst;              // bucket size in calls (normally constant)
 
-long long int refreshtime; // time for last level refresh
+long long int refreshtime; // time for last water refresh
 double water;              // water at refreshtime
 
 refreshWater() {
