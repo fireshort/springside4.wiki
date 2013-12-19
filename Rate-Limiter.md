@@ -1,18 +1,16 @@
 ## Leacky Bucket 与 Token Bucket 算法
-  做限流的时候，可以简单的控制并发，如果要更准确的控制TPS，控制一秒之内发生的事情，则需要[Leacky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法。
+  做限流的时候，可以简单的控制并发，如果要更准确的控制TPS，要控制一秒之内发生的事情，则需要[Leacky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法。
 
-  漏木桶算法简单的说可以想象有一个木桶，有新请求进来就是不断的倒水进来，然后桶底下有个洞，按照固定的速率把水漏走，如果水进来的速度比漏走的快，桶可能就会满了，然后就拒绝请求。
+  漏木桶算法简单的想象有一个木桶，有新请求就是不断的倒水进来，然后桶底下有个洞，按照固定的速率把水漏走，如果水进来的速度比漏走的快，桶可能就会满了，然后就拒绝请求。
 
-  可见这里有两个变量，一个是桶的大小，代表流量最高的时候可以有多少水(burst)，另一个是水桶漏洞的大小(rate)，伪代码如下：
+  可见这里有两个变量，一个是桶的大小，代表流量最高的时候可以存多少水(burst)，另一个是水桶漏洞的大小(rate)，伪代码如下：
 ```
 double rate;               // leak rate in calls/s given by the regulator
 double burst;              // bucket size in calls (normally constant)
 
-//state variables
 long long int refreshtime; // time for last level refresh
 double water;              // water at refreshtime
 
-// procedures
 refreshLevel() {
   long long int now = gettimeofday();
   water = max(0, level - (now - time)*rate); // 水随着时间流逝，不断流走,最多就流干到0.
