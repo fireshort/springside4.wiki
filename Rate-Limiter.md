@@ -33,10 +33,11 @@ bool permissionGranted() {
 [Token Bucket](http://en.wikipedia.org/wiki/Token_bucket) 是与 Leacky Bucket 的效果一样但方向相反的算法，而且更加容易理解。随着时间流逝，系统会按速率 1/rate 的时间间隔(如果rate=100，则间隔是10ms)往桶里加入Token(想象和漏洞漏水相反，有个水龙头在不断的)，如果桶已经满了就不再加了。请求来临时，会各自拿走一个Token，如果没有Token可拿了就拒绝服务。
 
 ## Guava RateLimiter
-Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/RateLimiter.html)，实际上就实现了Token Bucket的算法。Google看到有些开源项目，把自己自写写的ratelimiter换成google的。
+Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/RateLimiter.html)，实际上就实现了Token Bucket的算法。Google搜索看到有些开源项目，把自己写的ratelimiter换成了它。
 
-它支持两种获取permits接口，一种是如果拿不到立刻返回false，一种是阻塞等待一段时间看能不能过。
+它支持两种获取permits接口，一种是如果拿不到立刻返回false，一种会阻塞等待一段时间看能不能拿到。
 
 Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多burst的请求，而Token Bucket就要设置初始Token的数量。因此RateLimiter有两个子类，一个是Bursty，一个是WarmingUp。
-* Bursty的默认初始token数量是0，burst=rate或自行特别设置。
+
 * WarmingUp，burst = warmup时间/固定加水间隔(即1/rate)， 初始token数量 = burst。
+* Bursty， burst=rate或另外自行设置， 初始token数量 = 0 。
