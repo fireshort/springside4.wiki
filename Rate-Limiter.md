@@ -42,7 +42,7 @@ Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/j
 
 Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多burst的请求，而Token Bucket就要设置初始Token的数量。因此RateLimiter有两个子类，一个是WarmingUp，一个是Bursty。
 
-* WarmingUp，burst = warmup时间/固定token添加间隔(即1s/rate)，初始token数量 = burst，但有一定的算法保证系统平滑。
+* WarmingUp，burst = warmUp时间/固定token添加间隔(即上例那个10ms)，初始token数量 = burst，有算法保证系统平滑。
 * Bursty， burst = rate或另外的参数设置，初始token数量 = 0 。
 
 ### 4. 多个滑动的Buckets
