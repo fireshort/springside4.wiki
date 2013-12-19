@@ -3,12 +3,14 @@
 * 旧官方文档 http://graphite.wikidot.com
 * [The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)
 
-Graphite基于Python，有三部分:
-* Carboin：基于Twist的TCP Server，负责收集数据.
-* Twist: 存储成类似于RRDTool格式的精度递减数据.
-* Graphite-Web：提供一个基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)，输出图片或JSON数据，支持在URL里带有各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
+Graphite1 performs two pretty simple tasks: storing numbers that change over time and graphing them. There has been a lot of software written over the years to do these same tasks. What makes Graphite unique is that it provides this functionality as a network service that is both easy to use and highly scalable. 
 
-不考虑性能，Graphite非常完美。
+Graphite基于Python，由三部分组成:
+* Carboin：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
+* Whisper: 类库，将数据存储成类似于RRDTool文件的，粒度随时间递减的数据。
+* Graphite-Web：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，可以在URL里带有各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
+
+Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的支持。
 
 ### 2. Install Graphite 0.9.12 on Windows
 * [On Windows Details](Graphite-Windows) ，可能是全网唯一攻略。
