@@ -31,18 +31,27 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 2. 图形下面显示最大小值，平均值：    
 &target=legendValue(rest.getuser.latency, ‘avg’, ‘max’, ‘si’)
 
+### 4. Carbon & Whisper
+1. 端口与协议
+* Carbon默认在2003端口启动TCP的，接收plain text数据，可配成UDP。
+* Carbon默认在2004端口，接收以Python的Pickle格式的数据。
+* Carbon默认在7002端口，支持Cache数据的查询。
 
-### 4. DashBoard
+Counter数据来临时
+
+
+
+### 5. DashBoard
 DashBoard有两种风格:    
 1. 自己搞一个动态页面，用URL嵌入Graphite吐出来的图片     
 2. 获取Graphite的Json，在浏览器用D3引擎重新渲染，Giraffe是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)
 
-### 5. HA 与 Scalable
+### 6. HA 与 Scalable
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
 [Carbon-Relay 介绍](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py)
 * Carbon-Replay 支持通过consistent-hashing或者relay-rules.conf文件中的关于Metric Name的正则表达式，将数据发送到不同的Carbon-Cache实体上，实现Sharding。
-* Carbon-Relay 还可以在relay-rules.conf中设置复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
+* Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
 
 relay-rules.conf示例：
 ```
@@ -52,11 +61,9 @@ servers = 10.1.2.3, 10.1.2.4:2004
 ```
 * Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
-
-### 6. Graphite vs RRDTool
+### 7. Graphite vs RRDTool
 [Graphite的FAQ](http://graphite.wikidot.com/faq#toc8)专门提到了这点
-* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快100倍.....
-* 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进，比如因为有时间戳，可以插入不规则发生的数据和已过去的数据
-* Whisper可以同时写入批量数据，比如现在有10万个Counter要写，实在支持不了了，Carbon-Cache可以缓存若干数据，终于轮到那个Counter了，一次写入10条数据。
+* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快很多。
+* 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper可以同时写入批量数据，见上。
 * 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached，rrdcgi还没实验。
 * 对我们项目来说，更重要的是灵活的配置方式，可以更好的支持Dynamic Counter，或者多个节点上的数据输入，在取数据时url里带星号来进行汇总。
