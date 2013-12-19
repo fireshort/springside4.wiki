@@ -8,7 +8,7 @@ Graphite performs two pretty simple tasks: storing numbers that change over time
 Graphite基于Python，由三部分组成:
 * Carbon：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
 * Whisper: 类库，将数据存储成RRD(round-robin-databas)的--数据粒度随时间递减的文件。
-* Graphite-Web：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，可以在URL里带有各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
+* Graphite-Web：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里有各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
 Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的支持。
 
@@ -16,8 +16,8 @@ Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的
 * [On Windows Details](Graphite-Windows) ，可能是全网唯一攻略。
 
 ### 3. Functions & URL
-* [URL](http://graphite.readthedocs.org/en/latest/render_api.html)
-* [Functions](http://graphite.readthedocs.org/en/latest/functions.html)
+* [官方URL文档](http://graphite.readthedocs.org/en/latest/render_api.html)
+* [官方Functions文档](http://graphite.readthedocs.org/en/latest/functions.html)
 
 示例：
 ```
@@ -37,8 +37,13 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 * Carbon默认在2004端口，接收以Python的Pickle格式的数据。
 * Carbon默认在7002端口，支持Cache数据的查询。
 
-####4.2 流程
-Metric数据来临时，将写入不同的whisper文件，carbon.conf中有MAX_UPDATES_PER_SECOND=500的限制，如果海量数据来临时，数据就不会立刻写到文件里，而是被缓存起来。然后系统会按照谁有最多的没写入的data point排序，利用Whisper比RRDTool可以一次写入多个data point的优势，一次写入多个data point到一个数据文件。然后，当Graphite-Web开始画图时，它不但会去读whisper文件，还会通过7002端口，查询Carbon中来没来得及写入文件的Cache。
+####4.2 数据写入流程
+Metric数据来临时，将写入不同的whisper文件，[carbon.conf](http://graphite.readthedocs.org/en/latest/config-carbon.html)中有MAX_UPDATES_PER_SECOND=500的限制，如果海量数据来临时，数据就不会立刻写到文件里，而是被缓存起来。然后系统会按照谁有最多的没写入的data point排序，利用Whisper比RRDTool可以一次写入多个data point的优势，一次写入多个data point到一个数据文件。
+
+当Graphite-Web画图时，不但会去读whisper文件，还会通过7002端口，查询Carbon中没来得及写入文件的Cache。
+
+####4.2 数据压缩流程
+
 
 ### 5. DashBoard
 DashBoard有两种风格:    
@@ -48,16 +53,17 @@ DashBoard有两种风格:
 ### 6. HA 与 Scalable
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
-[Carbon-Relay 介绍](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py)
-* Carbon-Replay 支持通过consistent-hashing或者relay-rules.conf文件中的关于Metric Name的正则表达式，将数据发送到不同的Carbon-Cache实体上，实现Sharding。
-* Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
 
+* [Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 在carbon.conf中可以配置通过consistent-hashing或者relay-rules.conf中Metric Name的正则表达式进行sharding，将数据发送到不同的Carbon-Cache实体上，实现Sharding。    
 relay-rules.conf示例：
 ```
 [example]
 pattern = ^mydata\.foo\..+
 servers = 10.1.2.3, 10.1.2.4:2004
 ```
+* Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
+
+
 * Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
 ### 7. Graphite vs RRDTool
