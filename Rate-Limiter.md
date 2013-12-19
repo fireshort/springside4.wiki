@@ -1,7 +1,7 @@
 ### 1. OverView
-  做限流(Rate Limit/Throttling)的时候，除了简单的控制并发，如果要更准确的控制TPS，简单的做法是维护一个单位时间内的Counter，如判断单位时间已经过去，则将Counter置零。此做法被认为没有很好的处理单位时间的边界，比如可以在前一秒的最后一毫秒里和下一秒的第一毫秒触发最大的请求数，用另一个角度看，在2毫秒内发生了两倍的TPS。
+  做限流(Rate Limiting/Throttling)的时候，除了简单的控制并发，如果要更准确的控制TPS，简单的做法是维护一个单位时间内的Counter，如判断单位时间已经过去，则将Counter置零。此做法被认为没有很好的处理单位时间的边界，比如在前一秒的最后一毫秒里和下一秒的第一毫秒都触发了最大的请求数，从另一个角度看，在2毫秒内发生了两倍的TPS。
 
-  因此更平滑的算法如[Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--有漏洞的木桶算法，又或者将原来单位时间内单一的Counter拆分为单位时间内多个滑动的Buckets。
+  因此更平滑的算法如[Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--漏桶算法，又或者将原来单位时间内单一的Counter拆分为单位时间内多个滑动的Buckets。
 
 ### 2. Leaky Bucket 与 Token Bucket 算法
 #### 2.1 算法描述
