@@ -4,6 +4,8 @@
 
   所以看上了Node.js。
 
+另一个选择是DreamHead同学拿了Java Duke大奖，登上时代广场大屏幕的[Moco](https://github.com/dreamhead/moco)，可以用一段JSON控制模拟器的返回。
+
 ## How？
   Node.js的最简单版很吸引人，相信大部分人都是被下面的例子骗上贼船的。
 
