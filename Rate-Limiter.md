@@ -1,7 +1,7 @@
 ### 1. OverView
   做限流(Rate Limiting/Throttling)的时候，除了简单的控制并发，如果要准确的控制TPS，简单的做法是维护一个单位时间内的Counter，如判断单位时间已经过去，则将Counter重置零。此做法被认为没有很好的处理单位时间的边界，比如在前一秒的最后一毫秒里和下一秒的第一毫秒都触发了最大的请求数，将目光移动一下，就看到在两毫秒内发生了两倍的TPS。
 
-  因此更平滑的算法如[Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--漏桶算法，又或者将原来单位时间内单一的Counter拆分为单位时间内多个滑动的Buckets。
+  因此更平滑的算法如[Leaky Bucket](http://en.wikipedia.org/wiki/Leaky_bucket)--漏桶算法，又或者将原来单位时间内单一的Counter拆分为单位时间内的多个Buckets并滑动计算。
 
 ### 2. Leaky Bucket 与 Token Bucket 算法
 #### 2.1 算法描述
@@ -40,20 +40,26 @@ Google Guava中的[RateLimiter](http://docs.guava-libraries.googlecode.com/git/j
 
 它支持两种获取permits接口，一种是如果拿不到立刻返回false，一种会阻塞等待一段时间看能不能拿到。
 
-Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多burst的请求，而Token Bucket就要设置初始Token的数量。因此RateLimiter有两个子类，一个是WarmingUp，一个是Bursty。
+Leacky Bucket算法默认一开始水桶是空的，可以立即就接收最多burst的请求，而Token Bucket就要设置初始Token的数量。  
+RateLimiter有两个子类，一个是WarmingUp，一个是Bursty。
 
-* WarmingUp，burst = warmUp时间/固定token添加间隔(即上例那个10ms)，初始token数量 = burst，有算法保证系统平滑。
-* Bursty， burst = rate或另外的参数设置，初始token数量 = 0 。
+* WarmingUp，burst = warmUp时间/固定token添加间隔(即上例那个10ms)，初始token数量 = burst，有算法保证系统总是相对平滑。
+* Bursty， burst = rate或另外的参数设置，初始token数量 = 0 ，当系统冷了一段时间，支持突发到burst。
+
+Guava以micros为时间单位，计算token的变化。
 
 ### 4. 多个滑动的Buckets
    不知道这种算法的业界命名是什么，原理也很简单，将原来的1秒划分为N个bucket。每个请求到来时，计算出当前时间属于哪个bucket，bucket的counter+1，然后计算当前bucket加上前面N-1个bucket的counter总和，看看是否达到rate。
 
 ### 5. 两种算法比较
-* 滑动Buckets比Leaky Bucket需要更多的Counter, 有更大的运算量。
-* 滑动Buckets需要实现滑动算法。
+Leaky Bucket只维持一个桶内水量，每个请求过来时，一是水量加一，二是根据过去的时间减少水量。    
+滑动Buckets 维持多个桶，每个请求过来时，一是计算出当前桶，当前桶水量加一，二是获得前面多个bucket的水量合计，三是可能需要滚动桶。
+
+* 滑动Buckets比Leaky Bucket需要更多的Counter。
+* 滑动Buckets需要实现滑动算法，让旧桶过期回收，或置零循环重用。
 * Leaky Bucket支持当系统有一段时间清闲之后，能接收一个较大的burst值，当然也可以把burst值调到和rate一样大来禁止它。
 
-因此个人比较倾向Leaky Bucket。
+个人比较倾向Leaky Bucket。
 
 ### 6. 集群而非单机的Rate Limiter
 用上Redis或Memcached，哪种算法都不会难。但首先，你要有个Redis/Memcached。
