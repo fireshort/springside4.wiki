@@ -34,7 +34,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [JMS/ActiveMQ](wiki/ActiveMQ)
 * [JMX](wiki/JMX)
 * [System Protection](wiki/System-Protection), [Hystrix](wiki/Hystrix), [Rate Limiter](wiki/Rate-Limiter)
-* [Monitoring and Metrics](wiki/Monitoring-and-Metrics), [Metrics Library](wiki/Metric-Library), [Graphite](wiki/Graphite)
+* [Monitoring and Metrics](wiki/Monitoring-and-Metrics), [Metrics Library](wiki/Metrics-Library), [Graphite](wiki/Graphite)
 * [Logging/Slf4j/Logback](wiki/Log), [Centralized Logging/Logstash](wiki/LogStash)
 
 ###General Library
