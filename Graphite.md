@@ -31,7 +31,10 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 2. 图形下面显示数据的最大小值，平均值：    
 &target=legendValue(rest.getuser.latency, ‘avg’, ‘max’, ‘si’)
 
-URL:
+3. 累积summary
+&from=10minutes&target=integral(rest.getuser.counter)， 计算出10分钟内的counter的总值
+
+URL:    
 1. noCache=true
 结果默认会缓存30秒，如果每10秒看一次最新值，应设置noCache=true
 
