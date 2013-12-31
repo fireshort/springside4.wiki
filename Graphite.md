@@ -31,6 +31,10 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 2. 图形下面显示数据的最大小值，平均值：    
 &target=legendValue(rest.getuser.latency, ‘avg’, ‘max’, ‘si’)
 
+URL:
+1. noCache=true
+结果默认会缓存30秒，如果每10秒看一次最新值，应设置noCache=true
+
 ### 4. Carbon & Whisper
 ####4.1  端口与协议
 * Carbon默认在2003端口启动TCP的，接收plain text数据，可配成UDP。
