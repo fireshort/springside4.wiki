@@ -41,7 +41,7 @@ aliasByNode，将星星中的counter名称做Alias。
 exclude，单独剔除某个Counter。    
 
 3. 累计：  
-&target=summarize(sumSeries(accounts.\*.getUser.count), "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也其他其他avg,max,last。        
+&target=summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。        
 &target=integral(rest.getUser.count)，显示所有datapoint的逐渐累积值
 
 
