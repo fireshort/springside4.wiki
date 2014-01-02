@@ -28,13 +28,19 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 
 1. 将Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 
-2. 图形下面显示数据的最大小值，平均值：    
-&target=legendValue(rest.getuser.latency, ‘avg’, ‘max’, ‘si’)
+2. 图形增强：    
+* &target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值
+* &target=alias(threshold(60), "latency 60ms threshold")，在图形里显示警戒线
 
-3. 累积summary
-&from=10minutes&target=integral(rest.getuser.counter)， 计算出10分钟内的counter的总值
+3. 累计：
+* &target=sumSeries(stats.timers.accounts.*.getUser.count)，将星代表的代表counter合成一个值
+* &target=summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min")，按1分钟进行聚合而不是原来的10秒。
 
-URL:    
+4. 其他有趣的
+* Timeshift, 可以比较当前数值和一周前的数值： &target=alias(summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min"), "today")&target=alias(summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min"),"1w"), "last week")
+
+
+URL:        
 1. noCache=true
 结果默认会缓存30秒，如果每10秒看一次最新值，应设置noCache=true
 
@@ -50,7 +56,7 @@ Metric数据来临时，将写入不同的whisper文件，[carbon.conf](http://g
 当Graphite-Web画图时，不但会去读whisper文件，还会通过7002端口，查询Carbon中没来得及写入文件的Cache。
 
 ####4.2 数据压缩流程
-
+将10秒的数据降为1分钟数据时，默认是按平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf
 
 ### 5. DashBoard
 DashBoard有两种风格:    
@@ -60,7 +66,6 @@ DashBoard有两种风格:
 ### 6. HA 与 Scalable
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
-
 * [Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 在carbon.conf中可以配置通过consistent-hashing或者relay-rules.conf中Metric Name的正则表达式进行sharding，将数据发送到不同的Carbon-Cache实体上，实现Sharding。    
 relay-rules.conf示例：
 ```
@@ -69,8 +74,6 @@ pattern = ^mydata\.foo\..+
 servers = 10.1.2.3, 10.1.2.4:2004
 ```
 * Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
-
-
 * Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
 ### 7. Graphite vs RRDTool
@@ -79,3 +82,6 @@ servers = 10.1.2.3, 10.1.2.4:2004
 * 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper可以同时写入批量数据，见上。
 * 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached，rrdcgi还没实验。
 * 对我们项目来说，更重要的是灵活的配置方式，可以更好的支持Dynamic Counter，或者多个节点上的数据输入，在取数据时url里带星号来进行汇总。
+
+### 8. 参考资料
+* [Practical Guide to StatsD/Graphite Monitoring|http://matt.aimonetti.net/posts/2013/06/26/practical-guide-to-graphite-monitoring/]
