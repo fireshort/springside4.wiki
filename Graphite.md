@@ -46,7 +46,7 @@ exclude，单独剔除某个Counter。
 
 
 4. 其他有趣的：    
-Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(sumSeries(accounts.\*.getUser.count), "1min"), "today")&target=alias(summarize(sumSeries(accounts.\*.getUser.count), "1min"),"1w"), "last week")    
+Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")    
 movingAverage， 几个datapoint的移动平均值。    
 
 **3.3 URL参数**       
