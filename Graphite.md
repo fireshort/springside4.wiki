@@ -19,28 +19,28 @@ Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的
 * [官方URL文档](http://graphite.readthedocs.org/en/latest/render_api.html)
 * [官方Functions文档](http://graphite.readthedocs.org/en/latest/functions.html)
 
-示例：
+3.1 示例：
 ```
 Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&width=500&height=300
 Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
 ```
-重要函数：
+3.2 重要函数：
 
 1. 将Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 
 2. 图形增强：    
-* &target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值
-* &target=alias(threshold(60), "latency 60ms threshold")，在图形里显示警戒线
+&target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值    
+&target=alias(threshold(60), "latency 60ms threshold")，在图形里显示警戒线
 
-3. 累计：
-* &target=sumSeries(stats.timers.accounts.*.getUser.count)，将星代表的代表counter合成一个值
-* &target=summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min")，按1分钟进行聚合而不是原来的10秒。
+3. 累计：  
+&target=sumSeries(stats.timers.accounts.*.getUser.count)，将星代表的代表counter合成一个值    
+&target=summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min")，按1分钟进行聚合而不是原来的10秒。
 
-4. 其他有趣的
-* Timeshift, 可以比较当前数值和一周前的数值： &target=alias(summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min"), "today")&target=alias(summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min"),"1w"), "last week")
+4. 其他有趣的:    
+Timeshift, 可以比较当前数值和一周前的数值： &target=alias(summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min"), "today")&target=alias(summarize(sumSeries(stats.timers.accounts.*.getUser.count), "1min"),"1w"), "last week")
 
 
-URL:        
+3.3 URL:        
 1. noCache=true
 结果默认会缓存30秒，如果每10秒看一次最新值，应设置noCache=true
 
