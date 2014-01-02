@@ -7,7 +7,7 @@ Graphite performs two pretty simple tasks: storing numbers that change over time
 
 Graphite基于Python，由三部分组成:
 * Carbon：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
-* Whisper: 类库，将数据存储成RRD(round-robin-databas)的--数据粒度随时间递减的文件。
+* Whisper: 类库，将数据存储成RRD(round-robin-databas)的，数据粒度随时间递减的文件。数据粒度递减可以存储更长时间的数据。
 * Graphite-Web：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里有各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
 Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的支持。
