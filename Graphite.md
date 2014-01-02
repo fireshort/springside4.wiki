@@ -31,6 +31,7 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 2. 图形增强：    
 &target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值    
 &target=alias(threshold(60), "latency 60ms threshold")，在图形里显示警戒线
+&target=consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含不至于一个datapoint的数据，默认是算平均值，也可以设定取max,sum。
 
 3. 累计：  
 &target=sumSeries(stats.timers.accounts.*.getUser.count)，将星代表的代表counter合成一个值    
