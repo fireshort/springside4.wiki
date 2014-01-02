@@ -19,12 +19,12 @@ Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的
 * [官方URL文档](http://graphite.readthedocs.org/en/latest/render_api.html)
 * [官方Functions文档](http://graphite.readthedocs.org/en/latest/functions.html)
 
-3.1 示例：
+**3.1 示例：**
 ```
 Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&width=500&height=300
 Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
 ```
-3.2 重要函数：
+**3.2 重要函数：**
 
 1. 将自增长的Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 
@@ -51,7 +51,7 @@ Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=a
 movingAverage， 几个datapoint的移动平均值。
 
 
-3.3 URL:        
+**3.3 URL: **       
 1. noCache=true
 结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true
 
