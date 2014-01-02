@@ -50,11 +50,11 @@ Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=a
 movingAverage， 几个datapoint的移动平均值。    
 
 **3.3 URL参数**       
-1. noCache=true
-结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true
+1.noCache=true    
+结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true。
 
-2. drawNullAsZero=true
-没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置drawNullAsZero=true会把断点变成0。另外function中也有keepLastValue()的函数，让null等于最后一次的值。transformNull(webapp.pages.*.views,-1)，可以让默认值为-1。
+2.drawNullAsZero=true    
+没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置url参数drawNullAsZero=true会把断点变成0。另外函数中也有keepLastValue()，让null等于最后一次的值，或者transformNull(webapp.pages.*.views,-1)，可以让默认值为-1。
 
 ### 4. Carbon & Whisper
 ####4.1  端口与协议
