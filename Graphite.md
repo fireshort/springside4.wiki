@@ -29,24 +29,26 @@ Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loada
 1. 将自增长的Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 
 2. 图形增强：    
-&target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值    
-&target=alias(threshold(60), "latency 60ms threshold")，在图形里显示警戒线
-&target=consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含不至于一个datapoint的数据，默认是算平均值，也可以设定取max,sum。
+&target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值(last, avg, total, min, max)。    
+&target=threshold(60, "latency 60ms threshold","red")，在图形里显示警戒线。    
+&target=consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含不至于一个datapoint的数据，默认是算平均值，也可以设定取max,min,sum等。
 
-4. url上的星星:   
-url中的星星会选择出多个counter来，也就诞生了一系列其他需求。    
+4. url上的星星：   
+url中的星星会选择出多个counter来，也就诞生了一系列其他需求:     
+maxSeries, sumSeries，averageSeries，将星星代表的多个counter通过某个方式选出一个值来。      
 groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。    
-aliasByNode，将星星的值做Alias。
-exclude，单独剔除某个值
+aliasByNode，将星星中的值做Alias。    
+exclude，单独剔除某个Counter。    
 
 3. 累计：  
-&target=sumSeries(accounts.*.getUser.count)，将星代表的代表counter合成一个值    
-&target=summarize(sumSeries(accounts.*.getUser.count), "1min")，按1分钟进行聚合而不是原来的10秒。
-&target=integral(getUser.count)，显示所有datapoint的逐渐累积值
+&target=sumSeries(accounts.\*.getUser.count)，将星代表的代表counter合成一个值    
+&target=summarize(sumSeries(accounts.\*.getUser.count), "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也其他其他avg,max,last。        
+&target=integral(rest.getUser.count)，显示所有datapoint的逐渐累积值
 
 
-4. 其他有趣的:    
-Timeshift, 可以比较当前数值和一周前的数值： &target=alias(summarize(sumSeries(accounts.*.getUser.count), "1min"), "today")&target=alias(summarize(sumSeries(accounts.*.getUser.count), "1min"),"1w"), "last week")
+4. 其他有趣的：    
+Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(sumSeries(accounts.\*.getUser.count), "1min"), "today")&target=alias(summarize(sumSeries(accounts.\*.getUser.count), "1min"),"1w"), "last week")    
+movingAverage， 几个datapoint的移动平均值。
 
 
 3.3 URL:        
@@ -54,7 +56,7 @@ Timeshift, 可以比较当前数值和一周前的数值： &target=alias(summar
 结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true
 
 2. drawNullAsZero=true
-没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置drawNullAsZero=true会把断点变成0.
+没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置drawNullAsZero=true会把断点变成0。另外function中也有keepLastValue()的函数，让null等于最后一次的值。transformNull(webapp.pages.*.views,-1)，可以让默认值为-1。
 
 ### 4. Carbon & Whisper
 ####4.1  端口与协议
