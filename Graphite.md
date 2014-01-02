@@ -46,7 +46,7 @@ exclude，单独剔除某个Counter。
 
 
 4. 其他有趣的：    
-Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")    
+Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")。    
 movingAverage， 几个datapoint的移动平均值。    
 
 **3.3 URL参数**       
@@ -96,4 +96,5 @@ servers = 10.1.2.3, 10.1.2.4:2004
 * 对我们项目来说，更重要的是灵活的配置方式，可以更好的支持Dynamic Counter，或者多个节点上的数据输入，在取数据时url里带星号来进行汇总。
 
 ### 8. 参考资料
-* [Practical Guide to StatsD/Graphite Monitoring|http://matt.aimonetti.net/posts/2013/06/26/practical-guide-to-graphite-monitoring/]
+* [Practical Guide to StatsD/Graphite Monitoring](http://matt.aimonetti.net/posts/2013/06/26/practical-guide-to-graphite-monitoring/)
+* [10 Things I Learned Deploying Graphite — Kevin McCarthy](http://kevinmccarthy.org/blog/2013/07/18/10-things-i-learned-deploying-graphite/)
