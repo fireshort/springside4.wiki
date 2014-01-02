@@ -13,7 +13,7 @@ Graphite基于Python，由三部分组成:
 Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的支持。
 
 ### 2. Install Graphite 0.9.12 on Windows
-* [On Windows Details](Graphite-Windows) ，可能是全网唯一攻略。
+* [On Windows Details](Graphite-Windows) ，可能是全网唯一Windows平台安装攻略。
 
 ### 3. Functions & URL
 * [官方URL文档](http://graphite.readthedocs.org/en/latest/render_api.html)
