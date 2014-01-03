@@ -22,7 +22,7 @@ Graphite基于Python，由三部分组成：
 ```
 Image: http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&width=500&height=300
 Json: http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&format=json
-CSV：http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&format=csv
+CSV: http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&format=csv
 ```
 #### 3.2 重要函数
 Graphite的魅力在于它有非常多让人眼花缭乱的函数，每当有什么需求时，都可以先尝试翻看一下它的函数列表。这里稍微列举一些。
@@ -57,10 +57,10 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 1. 时间    
 关于时间各种定义见URL文档。可以定义绝对时间，比如from=04:00_19890601。可以定义一些奇葩的写法，比如&from=6pm+today等于今天六点以后，&from=monday等于最近的周一以后。 from默认是24小时以前，until默认是now。
     
-2.noCache=true    
+2. noCache=true    
 结果默认会按local_settings.py中的DEFAULT_CACHE_DURATION 缓存60秒，如果要每10秒刷新看一次最新值，应设置noCache=true。 另外，如果有配置memcached，缓存在memcached中，否则在Graphite-WebApp里。
 
-3.drawNullAsZero=true    
+3. drawNullAsZero=true    
 没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置url参数drawNullAsZero=true会把断点变成0。另外函数中也有keepLastValue()，让null等于最后一次的值，或者transformNull(webapp.pages.*.views,-1)，可以让默认值为-1。
 
 ### 4. Carbon & Whisper
@@ -77,7 +77,22 @@ Metric数据来临时，将写入不同的whisper文件，[carbon.conf](http://g
 如果数据来临的间隔低于Graphite刷新的间隔，Graphite只会取最后一个值。
 
 ####4.2 数据压缩流程
-将10秒的数据降为1分钟数据时，默认是按平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf
+数据的分布定义storage-schemas.conf中，默认是按10秒一个数据的方式，存一天的数据。超过一天的数据就没了。
+```
+[default_1min_for_1day]
+pattern = .*
+retentions = 10s:1d
+```
+
+Statsd建议改成
+```
+[stats]
+pattern = ^stats.*
+retentions = 10s:6h,1min:7d,10min:5y
+```
+
+将10秒的数据降为1分钟数据时，默认是按平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf。
+
 
 ### 5. DashBoard
 DashBoard有两种风格:    
