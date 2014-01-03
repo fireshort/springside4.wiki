@@ -20,8 +20,9 @@ Graphite基于Python，由三部分组成：
 
 #### 3.1 URL示例
 ```
-Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&width=500&height=300
-Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
+Image: http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&width=500&height=300
+Json: http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&format=json
+CSV：http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&format=csv
 ```
 #### 3.2 重要函数
 Graphite的魅力在于它有非常多让人眼花缭乱的函数，每当有什么需求时，都可以先尝试翻看一下它的函数列表。这里稍微列举一些。
@@ -30,6 +31,7 @@ Graphite的魅力在于它有非常多让人眼花缭乱的函数，每当有什
 url中可以带有星星或选择符，会选择出多个counter来，也就诞生了一系列其他需求：     
 ```
 &target=rest.getUser.count.*
+&target=rest.get*.count.*
 &target=rest.getUser.count.{succeeded,failed}
 ```
 * maxSeries，sumSeries，averageSeries，将星星代表的多个counter通过某个方式选出一个值来。比如sumSeries(rest.getUser.count.\*)，将星代表的counter合成一个值。     
@@ -47,15 +49,18 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 **3. 累计：**      
 * summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。        
 * integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。       
-* 将自增长的Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
-* Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")。    
+* 将自增长的Counter转化为TPS： perSecond(rest.getuser.totalCount)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(deriviative(rest.getuser.totalCount),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
+* Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.count, "1min"), "today")&target=alias(summarize(rest.getuser.count, "1min"),"1w"), "last week")。    
 * movingAverage， 几个datapoint的移动平均值。    
 
-#### 3.3 URL参数       
-1.noCache=true    
+#### 3.3 URL参数   
+1. 时间    
+关于时间各种定义见URL文档。可以定义绝对时间，比如from=04:00_19890601。可以定义一些奇葩的写法，比如&from=6pm+today等于今天六点以后，&from=monday等于最近的周一以后。 from默认是24小时以前，until默认是now。
+    
+2.noCache=true    
 结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true。
 
-2.drawNullAsZero=true    
+3.drawNullAsZero=true    
 没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置url参数drawNullAsZero=true会把断点变成0。另外函数中也有keepLastValue()，让null等于最后一次的值，或者transformNull(webapp.pages.*.views,-1)，可以让默认值为-1。
 
 ### 4. Carbon & Whisper
@@ -93,9 +98,10 @@ servers = 10.1.2.3, 10.1.2.4:2004
 ### 7. Graphite vs RRDTool
 [Graphite的FAQ](http://graphite.wikidot.com/faq#toc8)专门提到了这点
 * Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快很多。
-* 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper可以同时写入批量数据，见上。
-* 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached，rrdcgi还没实验。
-* 对我们项目来说，更重要的是灵活的配置方式，可以更好的支持Dynamic Counter，或者多个节点上的数据输入，在取数据时url里带星号来进行汇总。
+* 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper还可以同时写入批量数据，见上。
+* 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached和rrdcgi还没去做测试。
+* 对我们项目来说，更重要的是支持正则的灵活配置方式，可以更好的配置Dynamic Counter，或者多个节点上的数据输入，在取数据时可以url里带星号来进行汇总，见上。
+* Graphite支持函数，在用途上更有潜力。
 
 ### 8. 参考资料
 * [Practical Guide to StatsD/Graphite Monitoring](http://matt.aimonetti.net/posts/2013/06/26/practical-guide-to-graphite-monitoring/)
