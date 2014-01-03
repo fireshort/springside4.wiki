@@ -1,16 +1,15 @@
 ### 1. 介绍
 * 新官方文档 http://graphite.readthedocs.org
 * 旧官方文档 http://graphite.wikidot.com
-* [The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)
 
 Graphite performs two pretty simple tasks: storing numbers that change over time and graphing them. There has been a lot of software written over the years to do these same tasks. What makes Graphite unique is that it provides this functionality as a network service that is both easy to use and highly scalable. 
 
-Graphite基于Python，由三部分组成:
-* Carbon：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
-* Whisper: 类库，将数据存储成RRD(round-robin-databas)的，数据粒度随时间递减的文件。数据粒度递减可以存储更长时间的数据。
-* Graphite-Web：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里可以带各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
+Graphite基于Python，由三部分组成：
+* [Carbon](https://github.com/graphite-project/carbon)：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
+* [Whisper](https://github.com/graphite-project/whisper): 类库，将数据存储成RRD(round-robin-databas)文件，数据粒度随时间递减，可以存储更长时间的其据。其继承者是[Ceres](https://github.com/graphite-project/ceres)，不再固定文件大小。
+* [Graphite-Web](https://github.com/graphite-project/graphite-web)：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里可以带各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
-Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的支持。
+基于Python的单点性能可能不高，但Graphite有Cache、HA、Scalable方面的专门设计，详见[The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)。
 
 ### 2. Install Graphite 0.9.12 on Windows
 * [On Windows Details](Graphite-Windows) ，可能是全网唯一Windows平台安装攻略。
@@ -19,37 +18,41 @@ Python的单点性能可能不高，但Graphite有Cache，HA，Scalable方面的
 * [官方URL文档](http://graphite.readthedocs.org/en/latest/render_api.html)
 * [官方Functions文档](http://graphite.readthedocs.org/en/latest/functions.html)
 
-**3.1 示例**
+#### 3.1 URL示例
 ```
 Image: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&width=500&height=300
 Json: http://localhost:8080/render?from=-10minutes&until=now&target=system.loadavg_1min&format=json
 ```
-**3.2 重要函数**
+#### 3.2 重要函数
+Graphite的魅力在于它有非常多让人眼花缭乱的函数，每当有什么需求时，都可以先尝试翻看一下它的函数列表。这里稍微列举一些。
 
-1. 将自增长的Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
+**1. url上的星星：**       
+url中可以带有星星或选择符，会选择出多个counter来，也就诞生了一系列其他需求：     
+```
+&target=rest.getUser.count.*
+&target=rest.getUser.count.{succeeded,failed}
+```
+* maxSeries，sumSeries，averageSeries，将星星代表的多个counter通过某个方式选出一个值来。比如sumSeries(rest.getUser.count.\*)，将星代表的counter合成一个值。     
+* groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。
+* aliasByNode，将星星中的counter的名称做Alias，比如aliasByNode(rest.getUser.count.*)，alias就是succeeded或failed。更高级是aliasSub，可以用正则表达式取出counter名称里的某部分做alias。
+* exclude，单独剔除某个Counter，比如exclude(servers*.threads,"server02")
+* 只显示某些counter，比如highestAverage，highestMax，只显示最高数值的几个counter，又或者currentAbove，currentBelow，已current值等条件做过滤等等。
 
-2. 图形增强：    
-&target=legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值(last, avg, total, min, max)。    
-&target=threshold(60, "latency 60ms threshold","red")，在图形里显示警戒线。    
-&target=consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含了多个datapoint的数据，不用本函数，默认行为是算平均值，可以用本函数设为取max,min,sum等。
+**2. 图形增强：**          
+* legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值(last, avg, total, min, max)。
+* threshold(60, "latency 60ms threshold","red")，在图形里显示警戒线。    
+* consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含了多个datapoint的数据，不用本函数，默认行为是算平均值，可以用本函数设为取max,min,sum等。
 
-4. url上的星星：   
-url中的星星会选择出多个counter来，也就诞生了一系列其他需求：     
-maxSeries，sumSeries，averageSeries，将星星代表的多个counter通过某个方式选出一个值来。比如&target=sumSeries(accounts.\*.getUser.count)，将星代表的代表counter合成一个值。            
-groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。    
-aliasByNode，将星星中的counter名称做Alias。    
-exclude，单独剔除某个Counter。    
+**3. 累计：**      
+* summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。        
+* integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。
 
-3. 累计：  
-&target=summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。        
-&target=integral(rest.getUser.count)，显示所有datapoint的逐渐累积值
+**4. 其他:**         
+* 将自增长的Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
+* Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")。    
+* movingAverage， 几个datapoint的移动平均值。    
 
-
-4. 其他有趣的：    
-Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")。    
-movingAverage， 几个datapoint的移动平均值。    
-
-**3.3 URL参数**       
+#### 3.3 URL参数       
 1.noCache=true    
 结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true。
 
