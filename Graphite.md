@@ -117,7 +117,7 @@ servers = 10.1.2.3, 10.1.2.4:2004
 
 ### 7. Graphite vs RRDTool
 [Graphite的FAQ](http://graphite.wikidot.com/faq#toc8)专门提到了这点
-* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快很多。
+* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快2-3倍，读快2-5倍，因为C与Python的区别。。
 * 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper还可以同时写入批量数据，见上。
 * 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached和rrdcgi还没去做测试。
 * 对我们项目来说，更重要的是支持正则的灵活配置方式，可以更好的配置Dynamic Counter，或者多个节点上的数据输入，在取数据时可以url里带星号来进行汇总，见上。
