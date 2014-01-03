@@ -58,7 +58,7 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 关于时间各种定义见URL文档。可以定义绝对时间，比如from=04:00_19890601。可以定义一些奇葩的写法，比如&from=6pm+today等于今天六点以后，&from=monday等于最近的周一以后。 from默认是24小时以前，until默认是now。
     
 2.noCache=true    
-结果默认会缓存30秒，如果要每10秒刷新看一次最新值，应设置noCache=true。
+结果默认会按local_settings.py中的DEFAULT_CACHE_DURATION 缓存60秒，如果要每10秒刷新看一次最新值，应设置noCache=true。 另外，如果有配置memcached，缓存在memcached中，否则在Graphite-WebApp里。
 
 3.drawNullAsZero=true    
 没有流量，没有数据点插入时，在Graphite里数据是Null，图中的曲线会有断点，设置url参数drawNullAsZero=true会把断点变成0。另外函数中也有keepLastValue()，让null等于最后一次的值，或者transformNull(webapp.pages.*.views,-1)，可以让默认值为-1。
@@ -73,6 +73,8 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 Metric数据来临时，将写入不同的whisper文件，[carbon.conf](http://graphite.readthedocs.org/en/latest/config-carbon.html)中有MAX_UPDATES_PER_SECOND=500的限制，如果海量数据来临时，数据就不会立刻写到文件里，而是被缓存起来。然后系统会按照谁有最多的没写入的data point排序，利用Whisper比RRDTool可以一次写入多个data point的优势，一次写入多个data point到一个数据文件。
 
 当Graphite-Web画图时，不但会去读whisper文件，还会通过7002端口，查询Carbon中没来得及写入文件的Cache。
+
+如果数据来临的间隔低于Graphite刷新的间隔，Graphite只会取最后一个值。
 
 ####4.2 数据压缩流程
 将10秒的数据降为1分钟数据时，默认是按平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf
