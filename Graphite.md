@@ -33,10 +33,11 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 &target=rest.getUser.count.{succeeded,failed}
 ```
 * maxSeries，sumSeries，averageSeries，将星星代表的多个counter通过某个方式选出一个值来。比如sumSeries(rest.getUser.count.\*)，将星代表的counter合成一个值。     
-* groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。
+* groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。averageSeriesWithWildcards，sumSeriesWithWildcards也有类似效果。
 * aliasByNode，将星星中的counter的名称做Alias，比如aliasByNode(rest.getUser.count.*)，alias就是succeeded或failed。更高级是aliasSub，可以用正则表达式取出counter名称里的某部分做alias。
 * exclude，单独剔除某个Counter，比如exclude(servers*.threads,"server02")
-* 只显示某些counter，比如highestAverage，highestMax，只显示最高数值的几个counter，又或者currentAbove，currentBelow，已current值等条件做过滤等等。
+* 只显示某些counter，比如highestAverage，highestMax，只显示最高数值(还可以最低数值)的几个counter，又或者currentAbove，currentBelow，以last值(还可以是max,min,avg)等条件做过滤等等。
+* asPercent，以几个counter相对的百分比来显示。
 
 **2. 图形增强：**          
 * legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值(last, avg, total, min, max)。
@@ -45,9 +46,7 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 
 **3. 累计：**      
 * summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。        
-* integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。
-
-**4. 其他:**         
+* integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。       
 * 将自增长的Counter转化为TPS： &target=perSecond(rest.getuser.counter)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(nonNegativeDerivative(rest.getuser.counter),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 * Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.counter, "1min"), "today")&target=alias(summarize(rest.getuser.counter, "1min"),"1w"), "last week")。    
 * movingAverage， 几个datapoint的移动平均值。    
