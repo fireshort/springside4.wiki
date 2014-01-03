@@ -47,9 +47,10 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 * consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含了多个datapoint的数据，不用本函数，默认行为是算平均值，可以用本函数设为取max,min,sum等。
 
 **3. 累计：**      
-* summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。        
-* integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。       
+* summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。              
 * 将自增长的Counter转化为TPS： perSecond(rest.getuser.totalCount)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(deriviative(rest.getuser.totalCount),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
+* integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。 
+* hitcount, 将rate换算成count，能跨越各种时间长度。
 * Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.count, "1min"), "today")&target=alias(summarize(rest.getuser.count, "1min"),"1w"), "last week")。    
 * movingAverage， 几个datapoint的移动平均值。    
 
@@ -91,13 +92,15 @@ pattern = ^stats.*
 retentions = 10s:6h,1min:7d,10min:5y
 ```
 
-将10秒的数据降为1分钟数据时，默认是按平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf。
+将10秒的数据降为1分钟数据时，默认是算平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf。
 
 
 ### 5. DashBoard
 DashBoard有两种风格:    
 1. 自己搞一个动态页面，用URL嵌入Graphite吐出来的图片     
 2. 获取Graphite的Json，在浏览器用D3引擎重新渲染，Giraffe是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)
+
+[三方的Dashboard小结](http://dashboarddude.com/blog/2013/01/23/dashboards-for-graphite/)
 
 ### 6. HA 与 Scalable
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
