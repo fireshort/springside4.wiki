@@ -1,11 +1,12 @@
 ### 1. 介绍
+Graphite是一个Github项目，没有自己的独立域名网站，文档也host在专门存放文档的网站上。
 * 新官方文档 http://graphite.readthedocs.org
 * 旧官方文档 http://graphite.wikidot.com
 
-Graphite performs two pretty simple tasks: storing numbers that change over time and graphing them. There has been a lot of software written over the years to do these same tasks. What makes Graphite unique is that it provides this functionality as a network service that is both easy to use and highly scalable. 
+Graphite 专注于两个最简单的任务: 作为一个Scalable的Network Service，以精度随时间递减的方式存储Metrics数据，并支持以丰富的函数获取它们，以图片或者JSON的格式。
 
 Graphite基于Python，由三部分组成：
-* [Carbon](https://github.com/graphite-project/carbon)：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议。
+* [Carbon](https://github.com/graphite-project/carbon)：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议，因为够简单，所以Yammer Codahale Metrics， Collectd，Servo，Logstash，人人都有一个到Graphite的插件。
 * [Whisper](https://github.com/graphite-project/whisper): 类库，将数据存储成RRD(round-robin-databas)文件，数据粒度随时间递减，可以存储更长时间的其据。其继承者是[Ceres](https://github.com/graphite-project/ceres)，不再固定文件大小。
 * [Graphite-Web](https://github.com/graphite-project/graphite-web)：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里可以带各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
@@ -119,7 +120,7 @@ servers = 10.1.2.3, 10.1.2.4:2004
 [Graphite的旧版FAQ](http://graphite.wikidot.com/faq#toc8)和[这里](http://graphite.readthedocs.org/en/latest/whisper.html#differences-between-whisper-and-rrd)已经专门提到了两者比较
 * Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快2-3倍，读快2-5倍，因为C与Python的区别。。
 * 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper还可以同时写入批量数据，见上。
-* 对我们项目来说，Graphite提供TCP写入和Http读取的接口，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached和rrdcgi还没去做测试。
+* 对我们项目来说，Graphite提供TCP写入和Http读取的网络服务，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached和rrdcgi还没去做测试。
 * 对我们项目来说，更重要的是支持正则的灵活配置方式，可以更好的配置Dynamic Counter，或者多个节点上的数据输入，在取数据时可以url里带星号来进行汇总，见上。
 * Graphite支持函数，在用途上更有潜力。
 
