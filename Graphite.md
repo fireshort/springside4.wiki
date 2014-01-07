@@ -3,7 +3,7 @@ Graphite是一个Github项目，没有自己的独立域名网站，文档也hos
 * 新官方文档 http://graphite.readthedocs.org
 * 旧官方文档 http://graphite.wikidot.com
 
-Graphite 专注于两个最简单的任务: 作为一个Scalable的Network Service，以精度随时间递减的方式存储Metrics数据，并支持以丰富的函数获取它们，以图片或者JSON的格式。
+Graphite 专注于两个最简单的任务: 作为一个便捷且Scalable的Network Service，以精度随时间递减的方式存储Metrics数据，并支持以丰富的函数获取它们，以图片或者JSON的格式。
 
 Graphite基于Python，由三部分组成：
 * [Carbon](https://github.com/graphite-project/carbon)：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议，因为够简单，所以Yammer Codahale Metrics， Collectd，Servo，Logstash，人人都有一个到Graphite的插件。
