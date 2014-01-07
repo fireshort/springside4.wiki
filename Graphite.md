@@ -136,5 +136,5 @@ servers = 10.1.2.3, 10.1.2.4:2004
 
 ### 8. 参考资料
 * [Practical Guide to StatsD/Graphite Monitoring](http://matt.aimonetti.net/posts/2013/06/26/practical-guide-to-graphite-monitoring/)
-* [10 Things I Learned Deploying Graphite — Kevin McCarthy](http://kevinmccarthy.org/blog/2013/07/18/10-things-i-learned-deploying-graphite/)
+* [10 Things I Learned Deploying Graphite](http://kevinmccarthy.org/blog/2013/07/18/10-things-i-learned-deploying-graphite/)
 * http://obfuscurity.com/Tags/Graphite
