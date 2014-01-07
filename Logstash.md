@@ -5,5 +5,12 @@
 
 在日志的收集、转换、传输部分，[LogStash](http://logstash.net/)与[Fluentd](http://fluentd.org/)堪称一生之敌。基于各种原因，个人喜欢Logstash多一点。
 
+## 2.Logstash
+### 2.1 Overview
+   Logstash基于Ruby编写，因为种种原因，用JRuby将自己打包成一个可执行的Jar包，作者有详细解释：[Why JRuby](https://gist.github.com/jordansissel/978956)
+
+   Logstash作者现在ElasticSearch上班，所以Logstash + ElasticSearch(Storage) + Kibana(GUI) 是标准组合。
+
+   Logstash的特点之一是插件众多，分成Input/Output/Codec/Filter四大类别，所有人都可以fork一个logstash，写自己的插件，按一定的格式写好注释，然后发出一个pull request，作者看完就会merge代码，在网页上也会自动生成插件的文档。
 
 
