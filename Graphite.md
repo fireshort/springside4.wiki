@@ -35,11 +35,11 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 &target=rest.get*.count.*
 &target=rest.getUser.count.{succeeded,failed}
 ```
-* maxSeries，sumSeries，averageSeries，将星星代表的多个counter通过某个方式选出一个值来。比如sumSeries(rest.getUser.count.\*)，将星代表的counter合成一个值。     
+* 将星星代表的多个counter通过某个方式选出一个值来，比如 maxSeries，sumSeries，averageSeries。sumSeries(rest.getUser.count.\*)，将星代表的counter相加成一个值。     
 * groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。averageSeriesWithWildcards，sumSeriesWithWildcards也有类似效果。
 * aliasByNode，将星星中的counter的名称做Alias，比如aliasByNode(rest.getUser.count.*)，alias就是succeeded或failed。更高级是aliasSub，可以用正则表达式取出counter名称里的某部分做alias。
 * exclude，单独剔除某个Counter，比如exclude(servers*.threads,"server02")
-* 只显示某些counter，比如highestAverage，highestMax，只显示最高数值(还可以最低数值)的几个counter，又或者currentAbove，currentBelow，以last值(还可以是max,min,avg)等条件做过滤等等。
+* 只显示某些counter，比如highestAverage，highestMax，只显示最高数值(还可以最低数值)的几个counter，又或者currentAbove，currentBelow，以last值(还可以是max,min,avg值)做条件过滤等等。
 * asPercent，以几个counter相对的百分比来显示。
 
 **2. 图形增强：**          
@@ -47,7 +47,7 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 * threshold(60, "latency 60ms threshold","red")，在图形里显示警戒线。    
 * consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含了多个datapoint的数据，不用本函数，默认行为是算平均值，可以用本函数设为取max,min,sum等。
 
-**3. 累计：**      
+**3. 其他：**      
 * summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。              
 * 将自增长的Counter转化为TPS： perSecond(rest.getuser.totalCount)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(deriviative(rest.getuser.totalCount),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 * integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。 
@@ -72,21 +72,21 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 * Carbon默认在7002端口，支持Cache数据的查询。
 
 ####4.2 数据写入流程
-Metric数据来临时，将写入不同的whisper文件，[carbon.conf](http://graphite.readthedocs.org/en/latest/config-carbon.html)中有MAX_UPDATES_PER_SECOND=500的限制，如果海量数据来临时，数据就不会立刻写到文件里，而是被缓存起来。然后系统会按照谁有最多的没写入的data point排序，利用Whisper比RRDTool可以一次写入多个data point的优势，一次写入多个data point到一个数据文件。
+Metric数据来临时，将写入不同的whisper文件，[carbon.conf](http://graphite.readthedocs.org/en/latest/config-carbon.html)中有MAX_UPDATES_PER_SECOND=500的限制，如果海量数据来临时，数据就不会立刻写到文件里，而是被Buffer起来。然后系统会按照谁有最多的没写入的data point排序，利用Whisper比RRDTool可以一次写入多个data point的优势，一次写入多个data point到一个数据文件。
 
-当Graphite-Web画图时，不但会去读whisper文件，还会通过7002端口，查询Carbon中没来得及写入文件的Cache。
+当Graphite-Web画图时，不但会去读whisper文件，还会通过7002端口，查询Carbon中没来得及写入文件的Buffer。
 
-如果数据来临的间隔低于Graphite刷新的间隔，Graphite只会取最后一个值。
+如果数据来临的间隔低于Graphite刷新的间隔，Graphite只会取最后一个值。比如retentions = 10s:1d，而客户端每5秒发来一条数据，前一条数据会被丢弃。
 
 ####4.2 数据压缩流程
-数据的分布定义storage-schemas.conf中，默认是按10秒一个数据的方式，存一天的数据。超过一天的数据就没了。
+数据的分布定义storage-schemas.conf中，默认是按10秒一个数据的方式，存一天的数据。一天前的数据就没了。
 ```
 [default_1min_for_1day]
 pattern = .*
 retentions = 10s:1d
 ```
 
-Statsd建议改成
+Statsd建议改成从现在到6个小时前每10秒一个数据，从7个小时前到7天前每1分钟一个数据，7天前到5年前每10分钟一个数据，5年前的数据丢弃。
 ```
 [stats]
 pattern = ^stats.*
@@ -94,7 +94,17 @@ retentions = 10s:6h,1min:7d,10min:5y
 ```
 
 将10秒的数据降为1分钟数据时，默认是算平均值，但也可以按合计值，最大值，最小值等，一切尽在storage-aggregation.conf。
+```
+[sum]
+pattern = \.count$
+xFilesFactor = 0
+aggregationMethod = sum
 
+[default_average]
+pattern = .*
+xFilesFactor = 0.5
+aggregationMethod = average
+```
 
 ### 5. DashBoard
 DashBoard有两种风格:    
