@@ -144,7 +144,7 @@ servers = 10.1.2.3, 10.1.2.4:2004
 * Graphite支持函数，在用途上更有潜力。
 
 ### 8. 用户
-* 大客户：Github等
+* 大客户：Github，Instagram，豆瓣，Etsy等
 * 云服务：[playfairapp](https://playfairapp.com/)  statsd + Graphite
 
 ### 9. 参考资料
