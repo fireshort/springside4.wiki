@@ -6,7 +6,7 @@ Graphite是一个Github项目，没有自己的独立域名网站，文档也hos
 Graphite 专注于两个最简单的任务: 作为一个便捷且Scalable的Network Service，以精度随时间递减的方式存储Metrics数据，并支持以丰富的函数获取它们，以图片或者JSON的格式。
 
 Graphite基于Python，由三部分组成：
-* [Carbon](https://github.com/graphite-project/carbon)：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议，因为够简单，所以Yammer Codahale Metrics， Collectd，Servo，Logstash，人人都有一个到Graphite的插件。
+* [Carbon](https://github.com/graphite-project/carbon)：基于Twist的TCP Server，负责接收数据，用简单到死的文本协议，因为够简单，所以Yammer Codahale Metrics、Netflix Servo、StatsD、Collectd、Logstash，人人都有一个到Graphite的插件。
 * [Whisper](https://github.com/graphite-project/whisper): 类库，将数据存储成RRD(round-robin-databas)文件，数据粒度随时间递减，可以存储更长时间的其据。其继承者是[Ceres](https://github.com/graphite-project/ceres)，不再固定文件大小。
 * [Graphite-Web](https://github.com/graphite-project/graphite-web)：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里可以带各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
@@ -106,12 +106,15 @@ xFilesFactor = 0.5
 aggregationMethod = average
 ```
 
+####4.3 Whisper文件操作
+因为文件不是顺序写，所以硬盘使用SSD的性能更好。
+C:\Python27\Scripts\Whisper-* 脚本，可以对Whisper文件 查看、更新、Info、 在retention更改后重新更改大小。
+
 ### 5. DashBoard
 官方的DashBoard不算太好，因此有下列的替代品:  
 1. [Descartes](https://github.com/obfuscurity/descartes)是Graphite的维护者Jason Dixon 做的一个替代官方DashBoard。       
 2. 自己定制一个动态页面，用URL嵌入Graphite吐出来的图片。    
 2. 获取Graphite的Json，在浏览器用D3.js引擎重新渲染，[Giraffe](https://github.com/kenhub/giraffe)是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)，当然，也可以完全自己用D3.js定制。
-
 
 [三方的Dashboard小结](http://dashboarddude.com/blog/2013/01/23/dashboards-for-graphite/)
 
@@ -128,15 +131,23 @@ servers = 10.1.2.3, 10.1.2.4:2004
 * Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
 * Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
+无论HA还是Scalable，Graphite都没有包含如果一台机器倒了，再重启之后如何同步数据文件之类的问题，幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
+
+以上内容均为纸上谈兵，待验证。
+
 ### 7. Graphite vs RRDTool
 [Graphite的旧版FAQ](http://graphite.wikidot.com/faq#toc8)和[这里](http://graphite.readthedocs.org/en/latest/whisper.html#differences-between-whisper-and-rrd)已经专门提到了两者比较
-* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快2-3倍，读快2-5倍，因为C与Python的区别。。
+* Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快2-3倍，读快2-5倍，因为C与Python的区别。
 * 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper还可以同时写入批量数据，见上。
 * 对我们项目来说，Graphite提供TCP写入和Http读取的网络服务，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached和rrdcgi还没去做测试。
 * 对我们项目来说，更重要的是支持正则的灵活配置方式，可以更好的配置Dynamic Counter，或者多个节点上的数据输入，在取数据时可以url里带星号来进行汇总，见上。
 * Graphite支持函数，在用途上更有潜力。
 
-### 8. 参考资料
+### 8. 用户
+* 大客户：Github等
+* 云服务：[playfairapp](https://playfairapp.com/)  statsd + Graphite
+
+### 9. 参考资料
 * [Practical Guide to StatsD/Graphite Monitoring](http://matt.aimonetti.net/posts/2013/06/26/practical-guide-to-graphite-monitoring/)
 * [10 Things I Learned Deploying Graphite](http://kevinmccarthy.org/blog/2013/07/18/10-things-i-learned-deploying-graphite/)
-* http://obfuscurity.com/Tags/Graphite
+* [obfuscurity.com](http://obfuscurity.com/Tags/Graphite) Graphite维护者Jason Dixon的日志。
