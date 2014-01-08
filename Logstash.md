@@ -15,6 +15,8 @@
 ## 3. 经典部署模型
 LogStash Shipper(input:file, output:redis)-> Redis -> LogStash Collector(input:redis, output:Elastic Search) -> Elastic Search -> Kibana.
 
+![Logstash](http://logstash.net/docs/1.3.2/tutorials/getting-started-centralized-overview-diagram.png)
+
 ### 3.2 File
 
 ### 3.3 Redis
@@ -29,4 +31,3 @@ LogStash Shipper(input:file, output:redis)-> Redis -> LogStash Collector(input:r
 
 ## 5. 其他Input/Output
 ### 5.1 TCP
-
