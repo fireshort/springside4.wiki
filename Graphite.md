@@ -107,9 +107,11 @@ aggregationMethod = average
 ```
 
 ### 5. DashBoard
-DashBoard有两种风格:    
-1. 自己搞一个动态页面，用URL嵌入Graphite吐出来的图片     
-2. 获取Graphite的Json，在浏览器用D3引擎重新渲染，Giraffe是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)
+官方的DashBoard不算太好，因此有下列的替代品:  
+1. [Descartes](https://github.com/obfuscurity/descartes)是Graphite的维护者Jason Dixon 做的一个替代官方DashBoard。       
+2. 自己定制一个动态页面，用URL嵌入Graphite吐出来的图片。    
+2. 获取Graphite的Json，在浏览器用D3.js引擎重新渲染，[Giraffe](https://github.com/kenhub/giraffe)是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)，当然，也可以完全自己用D3.js定制。
+
 
 [三方的Dashboard小结](http://dashboarddude.com/blog/2013/01/23/dashboards-for-graphite/)
 
