@@ -28,22 +28,23 @@ CSV: http://localhost:8080/render?from=-10minutes&target=system.loadavg_1min&for
 #### 3.2 重要函数
 Graphite的魅力在于它有非常多让人眼花缭乱的函数，每当有什么需求时，都可以先尝试翻看一下它的函数列表。这里稍微列举一些。
 
-**1. url上的星星：**       
+**1. url上的通配符：**       
 url中可以带有星星或选择符，会选择出多个counter来，也就诞生了一系列其他需求：     
 ```
-&target=rest.getUser.count.*
-&target=rest.get*.count.*
-&target=rest.getUser.count.{succeeded,failed}
+&target=rest.getUser.count.*          
+&target=rest.get*.count.succeeded     
+&target=rest.getUser.count.{succeeded,failed}  
 ```
 * 将星星代表的多个counter通过某个方式选出一个值来，比如 maxSeries，sumSeries，averageSeries。sumSeries(rest.getUser.count.\*)，将星代表的counter相加成一个值。     
-* groupByNode，url中有两颗星星，将第1星星的数值组合，而第2颗的分开来显示。averageSeriesWithWildcards，sumSeriesWithWildcards也有类似效果。
-* aliasByNode，将星星中的counter的名称做Alias，比如aliasByNode(rest.getUser.count.*)，alias就是succeeded或failed。更高级是aliasSub，可以用正则表达式取出counter名称里的某部分做alias。
+* groupByNode，url中有两颗星星，将第1颗星星代表的多个Series组合，而第2颗代表的则分开来显示。    
+groupByNode(ganglia.by-function.*.*.cpu.load5,2,"sumSeries")，第一颗星代表服务器，第2颗星代表服务器，此函数将显示每台Server上所有函数的CPU总和。averageSeriesWithWildcards，sumSeriesWithWildcards也有类似效果。
+* aliasByNode，将星星中的counter的名称做Alias，比如aliasByNode(rest.getUser.count.*, 1)，alias就是succeeded或failed。更高级是aliasSub，可以用正则表达式取出counter名称里的某部分做alias。
 * exclude，单独剔除某个Counter，比如exclude(servers*.threads,"server02")
-* 只显示某些counter，比如highestAverage，highestMax，只显示最高数值(还可以最低数值)的几个counter，又或者currentAbove，currentBelow，以last值(还可以是max,min,avg值)做条件过滤等等。
+* 只显示某些counter，比如highestAverage，highestMax，只显示值最高(还可以是最低)的几个counter，又或者currentAbove，currentBelow，以last值(还可以是max,min,avg值)做条件过滤。
 * asPercent，以几个counter相对的百分比来显示。
 
 **2. 图形增强：**          
-* legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值(last, avg, total, min, max)。
+* legendValue(rest.getuser.latency, 'avg', 'max')，图形下面显示数据的最大小值、平均值(可以是last, avg, total, min, max)。
 * threshold(60, "latency 60ms threshold","red")，在图形里显示警戒线。    
 * consolidateBy(rest.getuser.latency, 'max')，如果看一周的曲线，图上的每个点包含了多个datapoint的数据，不用本函数，默认行为是算平均值，可以用本函数设为取max,min,sum等。
 
@@ -51,13 +52,13 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 * summarize(rest.getuser.latency, "1min")，按1分钟进行聚合而不是原来的10秒。聚合的方式默认是sum，也可以是avg,max,last。              
 * 将自增长的Counter转化为TPS： perSecond(rest.getuser.totalCount)，但当前版本此函数好像不存在，一个解决方式是：scaleToSeconds(deriviative(rest.getuser.totalCount),1) ,第一个函数先算出两个点之间的差值，第二个平均到每秒。
 * integral(rest.getUser.count)，显示所有datapoint的逐渐累积值。 
-* hitcount, 将rate换算成count，能跨越各种时间长度。
+* hitcount, 将rate换算成totalCount，能跨越各种时间长度。
 * Timeshift, 可以比较当前数值和一周前的数值(两条线)： &target=alias(summarize(rest.getuser.count, "1min"), "today")&target=alias(summarize(rest.getuser.count, "1min"),"1w"), "last week")。    
 * movingAverage， 几个datapoint的移动平均值。    
 
 #### 3.3 URL参数   
 1. 时间    
-关于时间各种定义见URL文档。可以定义绝对时间，比如from=04:00_19890601。可以定义一些奇葩的写法，比如&from=6pm+today等于今天六点以后，&from=monday等于最近的周一以后。 from默认是24小时以前，until默认是now。
+关于时间各种定义见URL文档。可以定义绝对时间，比如from=04:00_19890601。可以定义一些奇葩的写法，比如&from=6pm+today等于今天六点以后，&from=january+1等于1月1号以后，&from=monday等于离现在最近的周一以后。 from默认是24小时以前，until默认是now。
     
 2. noCache=true    
 结果默认会按local_settings.py中的DEFAULT_CACHE_DURATION 缓存60秒，如果要每10秒刷新看一次最新值，应设置noCache=true。 另外，如果有配置memcached，缓存在memcached中，否则在Graphite-WebApp里。
@@ -121,19 +122,31 @@ C:\Python27\Scripts\Whisper-* 脚本，可以对Whisper文件 查看、更新、
 ### 6. HA 与 Scalable
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
-* [Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 在carbon.conf中可以配置通过consistent-hashing或者relay-rules.conf中Metric Name的正则表达式进行sharding，将数据发送到不同的Carbon-Cache实体上，实现Sharding。    
+[Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 
+在carbon.conf中可以配置通过consistent-hashing或者relay-rules.conf中Metric Name的正则表达式进行sharding，将数据发送到不同的Carbon-Cache实体上，实现Sharding。    
 relay-rules.conf示例：
 ```
 [example]
 pattern = ^mydata\.foo\..+
 servers = 10.1.2.3, 10.1.2.4:2004
 ```
-* Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。但是如果一台机器倒了，需要另外有脚本在它重新启动时重新同步数据文件。
-* Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
+Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。
+
+Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
 无论HA还是Scalable，Graphite都没有包含如果一台机器倒了，再重启之后如何同步数据文件之类的问题，幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
 
+
+Carbon-Aggregrator，如果数据从多台服务器过来，但你其实只想看个总数，并不关心每台服务器上的计数，又或者数据过来的时间低于Graphite的datapoint的间隔，你又不想丢弃之前的数据，就可以放一个Carbon-Aggregrator在Carbon-Cache前面，类似StatsD的做一次聚合，才把聚合后的数据交给Carbon-Cache。不过Carbon-Aggregrator 只支持Sum和Avg两种计算方式。配置文件在carbon.conf的[aggregator]段落和aggregation-rules.conf
+```
+<env>.applications.<app>.all.requests (60) = sum <env>.applications.<app>.*.requests
+```
+上例，将多台server过来的数据，做一次60秒的聚合，名字叫<env>.applications.<app>.all.requests。其中<xxx>会用来自动匹配具体的名字，而*就会用来做聚合。
+
+
+
 以上内容均为纸上谈兵，待验证。
+
 
 ### 7. Graphite vs RRDTool
 [Graphite的旧版FAQ](http://graphite.wikidot.com/faq#toc8)和[这里](http://graphite.readthedocs.org/en/latest/whisper.html#differences-between-whisper-and-rrd)已经专门提到了两者比较
