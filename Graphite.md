@@ -137,7 +137,7 @@ Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS �
 无论HA还是Scalable，Graphite都没有包含如果一台机器倒了，再重启之后如何同步数据文件之类的问题，幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
 
 
-Carbon-Aggregrator，如果数据从多台服务器过来，但你其实只想看个总数，并不关心每台服务器上的计数，又或者数据过来的时间低于Graphite的datapoint的间隔，你又不想丢弃之前的数据，就可以放一个Carbon-Aggregrator在Carbon-Cache前面，类似StatsD的做一次聚合，才把聚合后的数据交给Carbon-Cache。不过Carbon-Aggregrator 只支持Sum和Avg两种计算方式。配置文件在carbon.conf的[aggregator]段落和aggregation-rules.conf
+[Carbon-Aggregrator](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-aggregator-py)，如果数据从多台服务器过来，但你其实只想看个总数，并不关心每台服务器上的计数，又或者数据过来的时间低于Graphite的datapoint的间隔，你又不想丢弃之前的数据，就可以放一个Carbon-Aggregrator在Carbon-Cache前面，类似StatsD的做一次聚合，把聚合后的数据交给Carbon-Cache，大幅降低其IO。不过Carbon-Aggregrator 只支持Sum和Avg两种计算方式。配置文件在carbon.conf的[aggregator]段落和aggregation-rules.conf
 ```
 <env>.applications.<app>.all.requests (60) = sum <env>.applications.<app>.*.requests
 ```
@@ -149,15 +149,21 @@ Carbon-Aggregrator，如果数据从多台服务器过来，但你其实只想�
 
 
 ### 7. Graphite vs RRDTool
-[Graphite的旧版FAQ](http://graphite.wikidot.com/faq#toc8)和[这里](http://graphite.readthedocs.org/en/latest/whisper.html#differences-between-whisper-and-rrd)已经专门提到了两者比较
+
+Whisper vs RRDTool
+
+* [Graphite的旧版FAQ](http://graphite.wikidot.com/faq#toc8)和[这里](http://graphite.readthedocs.org/en/latest/whisper.html#differences-between-whisper-and-rrd)已经专门提到了两者的比较。
 * Graphite自承[RRDTool](http://oss.oetiker.ch/rrdtool/)的单纯写入速度比它的Whisper快2-3倍，读快2-5倍，因为C与Python的区别。
-* 但Graphite开发自2006年，而RRDTool开发于199x年，Graphite作为后来者作了一些改进， 比如Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper还可以同时写入批量数据，见上。
+* 但Whisper因为有时间戳，可以插入不规则发生的数据和已过去的数据。Whisper还可以同时写入批量数据，见上。
+
+Graphite vs RRDTool
+
 * 对我们项目来说，Graphite提供TCP写入和Http读取的网络服务，当然比RRDTool基于文件操作灵活，RRDTool的rrdcached和rrdcgi还没去做测试。
 * 对我们项目来说，更重要的是支持正则的灵活配置方式，可以更好的配置Dynamic Counter，或者多个节点上的数据输入，在取数据时可以url里带星号来进行汇总，见上。
 * Graphite支持函数，在用途上更有潜力。
 
 ### 8. 用户
-* 大客户：Github，Instagram，豆瓣，Etsy等
+* 大客户：Github、Instagram、豆瓣、Etsy等
 * 云服务：[playfairapp](https://playfairapp.com/)  statsd + Graphite
 
 ### 9. 参考资料
