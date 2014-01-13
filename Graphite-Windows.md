@@ -45,7 +45,7 @@ c:\Python27\graphite\webapp\graphite>python manage.py syncdb 输入登录用户�
 ### 1.4 启动
 * 启动Carbon： C:\Python27\graphite\Scripts\carbon-cache.py start
 * 启动Web： django-admin.py runserver --pythonpath C:\Python27\graphite\webapp --settings graphite.settings 0.0.0.0:8080
-* 启动example-client：python C:\Python27\graphite\examples\example-client.py ，真正定时取得CPU数据。
+* 启动example-client：C:\Python27\graphite\examples\example-client.py ，真正定时取得CPU数据。
 
 ### 1.5 查看
 * DashBoard: http://localhost:8080/
