@@ -141,7 +141,7 @@ Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS �
 ```
 <env>.applications.<app>.all.requests (60) = sum <env>.applications.<app>.*.requests
 ```
-上例，将多台server过来的数据，做一次60秒的聚合，名字叫<env>.applications.<app>.all.requests。其中<xxx>会用来自动匹配具体的名字，而*就会用来做聚合。
+上例，将多台server过来的数据，做一次60秒的聚合，名字叫\<env\>.applications.\<app\>.all.requests。其中\<xxx\>会用来自动匹配具体的名字，而*就会用来做聚合。
 
 
 
