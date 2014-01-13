@@ -123,14 +123,14 @@ C:\Python27\Scripts\Whisper-* 脚本，可以对Whisper文件 查看、更新、
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
 [Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 
-在carbon.conf中可以配置通过consistent-hashing或者relay-rules.conf中Metric Name的正则表达式进行sharding，将数据发送到不同的Carbon-Cache实体上，实现Sharding。    
+支持垂直或者水平的分区，在carbon.conf的[relay]中配置RELAY_METHOD = consistent-hashing是水平分区，RELAY_METHOD = rules，然后配置relay-rules.conf中按Metric Name的正则表达式，将数据发送到不同的Carbon-Cache实体上是垂直分区。    
 relay-rules.conf示例：
 ```
 [example]
 pattern = ^mydata\.foo\..+
 servers = 10.1.2.3, 10.1.2.4:2004
 ```
-Carbon-Relay 还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。
+Carbon-Relay 如果采用consistent-hashing，还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。
 
 Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
