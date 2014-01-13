@@ -2,6 +2,7 @@
 Graphite是一个Github项目，没有自己的独立域名网站，文档也host在专门存放文档的网站上。
 * 新官方文档 http://graphite.readthedocs.org
 * 旧官方文档 http://graphite.wikidot.com
+* [The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)
 
 Graphite 专注于两个最简单的任务: 作为一个便捷且Scalable的Network Service，以精度随时间递减的方式存储Metrics数据，并支持以丰富的函数获取它们，以图片或者JSON的格式。
 
@@ -10,7 +11,7 @@ Graphite基于Python，由三部分组成：
 * [Whisper](https://github.com/graphite-project/whisper): 类库，将数据存储成RRD(round-robin-databas)文件，数据粒度随时间递减，可以存储更长时间的其据。其继承者是[Ceres](https://github.com/graphite-project/ceres)，不再固定文件大小。
 * [Graphite-Web](https://github.com/graphite-project/graphite-web)：基于Django的Web应用，支持[Restful的URL](http://graphite.readthedocs.org/en/latest/render_api.html)获取图片或JSON数据，URL里可以带各种[有用的函数](http://graphite.readthedocs.org/en/latest/functions.html)。
 
-基于Python的单点性能可能不高，但Graphite有Cache、HA、Scalable方面的专门设计，详见[The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)。
+基于Python的单点性能可能不高，但Graphite有Cache、HA、Scalable方面的专门设计。
 
 ### 2. Install Graphite 0.9.12 on Windows
 * [On Windows Details](Graphite-Windows) ，可能是全网唯一Windows平台安装攻略。
@@ -130,9 +131,12 @@ relay-rules.conf示例：
 pattern = ^mydata\.foo\..+
 servers = 10.1.2.3, 10.1.2.4:2004
 ```
+
 Carbon-Relay 如果采用consistent-hashing，还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。
 
-Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
+为了使用更多的CPU，一台机器上可以起一个Graphite-Web实例，多个Carbon-Cache实例，而使用同一个Whisper文件目录，因为sharding的原因，两个实例是不会写同一个whiper文件的，此时，Graphite-Web的local_settings.py里的CARBONLINK_HOSTS里要配置多个carbon。
+
+Graphite-Web 先读本地的whisper文件，如果读到了Metric就走正常流程,如果本地没有这个Metric，就通过 local_settings.py里的CLUSTER_SERVERS查询其他Graphite-Web Server。
 
 HA环境下，如果一台机器倒了，再重启之后如何从另一台机器上同步最新数据？Cluster环境下，如果增加后端的Carbon-Cache实例，一致性哈希到每台机上的metric会有变化，如何重新Balance已存在的数据？ 幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
 
