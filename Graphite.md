@@ -123,7 +123,7 @@ C:\Python27\Scripts\Whisper-* 脚本，可以对Whisper文件 查看、更新、
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
 [Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 
-支持垂直或者水平的分区将数据发送到不同的Carbon-Cache实体上。在carbon.conf的[relay]中配置RELAY_METHOD = consistent-hashing是水平分区，配置RELAY_METHOD = rules，然后配置relay-rules.conf中按Metric Name的正则表达式是垂直分区。    
+支持垂直或者水平的分区，将Metric发送到不同的Carbon-Cache实体上(同名的Metric总是发送到同一个Cache实体)。在carbon.conf的[relay]中配置RELAY_METHOD = consistent-hashing是水平分区，配置RELAY_METHOD = rules，然后配置relay-rules.conf中按Metric Name的正则表达式是垂直分区。    
 relay-rules.conf示例：
 ```
 [example]
@@ -134,7 +134,7 @@ Carbon-Relay 如果采用consistent-hashing，还可以在carbon.conf里定义fa
 
 Graphite-Web 通过 local_settings.py里的CLUSTER_SERVERS和 CARBONLINK_HOSTS 两个变量，从多个数据源读取并汇总数据实现sharding。
 
-无论HA还是Scalable，Graphite都没有包含如果一台机器倒了，再重启之后如何同步数据文件之类的问题，幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
+HA环境下，如果一台机器倒了，再重启之后如何同步数据文件？Cluster环境下，如果增加后端的Carbon-Cache实例，一致性哈希到每台机上的metric会有变化，如何重新Balance已存在的数据？ 幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
 
 
 [Carbon-Aggregrator](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-aggregator-py)，如果数据从多台服务器过来，但你其实只想看个总数，并不关心每台服务器上的计数，又或者数据过来的时间低于Graphite的datapoint的间隔，你又不想丢弃之前的数据，就可以放一个Carbon-Aggregrator在Carbon-Cache前面，类似StatsD的做一次聚合，把聚合后的数据交给Carbon-Cache，大幅降低其IO。不过Carbon-Aggregrator 只支持Sum和Avg两种计算方式。配置文件在carbon.conf的[aggregator]段落和aggregation-rules.conf
