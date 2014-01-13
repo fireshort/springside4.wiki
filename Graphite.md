@@ -123,7 +123,7 @@ C:\Python27\Scripts\Whisper-* 脚本，可以对Whisper文件 查看、更新、
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
 
 [Carbon-Relay](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-relay-py) 
-支持垂直或者水平的分区，在carbon.conf的[relay]中配置RELAY_METHOD = consistent-hashing是水平分区，RELAY_METHOD = rules，然后配置relay-rules.conf中按Metric Name的正则表达式，将数据发送到不同的Carbon-Cache实体上是垂直分区。    
+支持垂直或者水平的分区将数据发送到不同的Carbon-Cache实体上。在carbon.conf的[relay]中配置RELAY_METHOD = consistent-hashing是水平分区，配置RELAY_METHOD = rules，然后配置relay-rules.conf中按Metric Name的正则表达式是垂直分区。    
 relay-rules.conf示例：
 ```
 [example]
