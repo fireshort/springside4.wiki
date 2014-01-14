@@ -129,7 +129,7 @@ relay-rules.conf示例：
 ```
 [example]
 pattern = ^mydata\.foo\..+
-servers = 10.1.2.3, 10.1.2.4:2004
+servers = 10.1.2.3, 10.1.2.4:2004  //会复制到所有server上(HA)
 ```
 
 Carbon-Relay 如果采用consistent-hashing，还可以在carbon.conf里定义factory=2， 复制数据到两台服务器上的Carbon-Cache，实现HA。
@@ -139,7 +139,17 @@ Carbon-Relay 如果采用consistent-hashing，还可以在carbon.conf里定义fa
 Graphite-Web 先读本地的whisper文件，如果读到了Metric就走正常流程,如果本地没有这个Metric，就通过 local_settings.py里的CLUSTER_SERVERS查询其他Graphite-Web Server。
 
 HA环境下，如果一台机器倒了，再重启之后如何从另一台机器上同步最新数据？Cluster环境下，如果增加后端的Carbon-Cache实例，一致性哈希到每台机上的metric会有变化，如何重新Balance已存在的数据？ 幸亏有一个[carbonate](https://github.com/jssjr/carbonate)项目把这个脏活干了，比如carbon-sync, 看这个命令的名字就感觉亲切。
+```
+LOCAL_IP="$1"
 
+for h in $(carbon-hosts) ; do  //访问所有host
+  (
+    ssh $h -- carbon-list |       //列出该host上所有metric
+    carbon-sieve -n $LOCAL_IP |   //再列出本机有的metric
+    carbon-sync -s $h             //同步重合的metric
+  ) &
+done
+```
 
 [Carbon-Aggregrator](http://graphite.readthedocs.org/en/latest/carbon-daemons.html#carbon-aggregator-py)，如果数据从多台服务器过来，但你其实只想看个总数，并不关心每台服务器上的计数，又或者数据过来的时间低于Graphite的datapoint的间隔，你又不想丢弃之前的数据，就可以放一个Carbon-Aggregrator在Carbon-Cache前面，类似StatsD的做一次聚合，把聚合后的数据交给Carbon-Cache，大幅降低其IO。不过Carbon-Aggregrator 只支持Sum和Avg两种计算方式。配置文件在carbon.conf的[aggregator]段落和aggregation-rules.conf
 ```
