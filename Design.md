@@ -31,9 +31,9 @@
 
 追求高性能的应用，如各种Web服务，当然就是[MyBatis](http://code.google.com/p/mybatis/)了。如果项目再简单点，Spring JDBC其实也不错。
 
-**传统数据库**: 无非还是Oracle与MySQL的选择，如果你恨MySQL还是Oracle家的东西，可以考虑越来越多人用的，语法和Oracle很像的Postgresql。
+**传统数据库**: 无非Oracle与MySQL的选择，如果你恨MySQL依然是Oracle家的东西，可以考虑越来越多人用的，语法和Oracle很像的Postgresql。
 
-**NOSQL数据库**: 国内用的比较多的还是[Redis](www.redis.io)和MongoDB.Redis更像一个数据结构服务器，暴露各种数据结构的专有API。而MongoDB将数据存成BSON格式，也提供类似SQL的查询语句，更像一个schema-less的数据库。
+**NOSQL数据库**: 国内用的比较多的还是[Redis](www.redis.io)和MongoDB。Redis更像一个数据结构服务器，暴露各种数据结构的专有API。而MongoDB将数据存成BSON格式，也提供类似SQL的查询语句，更像一个schema-less的数据库。
 
 **数据库连接池**: Apache DBCP本来一统江湖，现在被人批评又慢又复杂，所以有了[Tomcat JDBC](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html)，另外温少的Druid也是一个选择。
 
@@ -50,6 +50,8 @@
 
 **JMX**: [Jolokia](http://www.jolokia.org/)能将JMX中的MBean以Restful+JSON的方式暴露出来，使JMX这个古老的，在平台互通中显得有点封闭的协议重新焕发了青春。而Spring-Jmx将普通POJO注释一下就变成MBean也非常方便。
 
+**其他Production Feature**: 用[Hystrix](https://github.com/Netflix/Hystrix)对访问资源进行并发、延时、短路控制，防止系统雪崩。而监控方便包括自己写的[Metrics Reporter](Metrics)和[Graphite](http://graphite.readthedocs.org)。
+
 ## 4. Utilizes
 **General**： [Apache Commons Lang](http://commons.apache.org/lang/)说是伴着我们长大的也不为过，3.0版连package名也改了，全面支持泛型。 [Guava](http://code.google.com/p/guava-libraries/) 是Google新鲜推出的优雅产品。但说它会一桶天下又不定，因为它有时候太新潮了，反而用不惯。比如StringUtils我还是喜欢用Apache的，IO也同样是[Apache Commons IO](http://commons.apache.org/io/)的好使。
 
@@ -59,7 +61,7 @@
 
 **Email**： Spring自带的Email封装挺好用的。
 
-**Logging**: [Slf4j](http://www.slf4j.org/)作为入口，早就替代了Apache Common Logging了，下面的实现Log4j 1.x 被批判太多同步方法太慢，Log4j作者的后作Logback就好很多了，但社区似乎不甘心log在一家QOS公司手里，又在推动log4j2.0的发展，目前还是beta版。
+**Logging**: [Slf4j](http://www.slf4j.org/)作为入口，早就替代了Apache Common Logging了，下面的实现Log4j 1.x 被批判太多同步方法太慢，Log4j作者的后作Logback就好很多了，但社区似乎不甘心log在一家QOS公司手里，又在推动log4j2.0的发展，目前还是beta版。另外选择[Logstash](http://logstash.net/)做日志的中央式处理。
 
 最后，[Freemarker](http://www.freemarker.org/)虽然不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。HttpClient用[Apache HttpClient](http://hc.apache.org/)还是用JDK自带的要看情况，简单的用JDK，需要keep alive什么的用Apache。
 
@@ -69,6 +71,8 @@
 **Mock**： [Mockito](http://code.google.com/p/mockito/)的API比老牌的EasyMock更为优雅，而[PowerMock](http://code.google.com/p/powermock/)则能配合Mockito完成static方法，函数内部new 出来的对象这些Mockito做不了的mock。
 
 **Functional Test**：[Selenium](http://seleniumhq.org/)与WebDriver的合并后，最大改进是原来基于javascript的方案， 变成了直接调用浏览器的核心API，性能好了。
+
+**Performance/Stability Test**: [Jmeter]作为测试工具是最成熟的，Gatling还需要时间成熟。
 
 ## 6. Development Environment
   JDK6这样没什么兼容性问题又成熟得一塌糊涂的版本建议大家都升级吧。JDK7也不错，有G1垃圾收集器和Try-Catch新语法的语法糖。 
