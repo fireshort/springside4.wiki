@@ -1,4 +1,4 @@
-版本：V3.0.3 2013-8-1 ([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)
+版本：V3.0.4 2014-1-16 ([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)，针对Redis 2.6版。
 
 ## 1. Overview
 ### 1.1 资料
@@ -434,7 +434,13 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里：
 * https://github.com/MSOpenTech/redis/tree/2.6/bin/release
 
-## 9. 成功案例
+## 9. 单元测试、集成测试
+[NoSQL Unit](https://github.com/lordofthejars/nosql-unit) 是使用了Redis的项目的福音，它提供三个功能：
+1. 嵌入式的Jedis实例，用于单元测试，但好像还不能模仿Lua脚本吧。在springside-extension的JedisTemplateTest里使用了它。
+1. ManagedRedis，可控制已安装在机器上的redis，可用集成测试。将在下个迭代试用。
+1. 将数据定义在json文件里，可以在测试时装载数据或校验redis中的数据。
+
+## 10. 成功案例
 注：下文中的链接都是网站的架构描述文档。
 
 [Twitter](http://www.infoq.com/presentations/Real-Time-Delivery-Twitter)和[新浪微博](http://www.infoq.com/cn/presentations/tfl-sina-weibo-platform-redis-practice)， 都属于将Redis各种数据结构用得出神入化的那种，如何发布大V如奥巴马的消息是它们最头痛的问题。
@@ -462,18 +468,18 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 * [Discourge](https://github.com/discourse/discourse)，号称是为下一个十年打造的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 * 情色网站 YouPorn，使用 Redis 进行数据存储，Redis 服务器每秒处理30万个页面请求，每小时会记录8-15GB数据。
 
-## 10. In SpringSide
+## 11. In SpringSide
 extension modules项目封装了常用的函数与场景，showcase example的src/demo/redis目录里有各场景的benchmark测试。
 
-### 10.1 Jedis Template
+### 11.1 Jedis Template
 典型的Spring Template风格，和JdbcTemplate，HibernateTemplate一样，封装从JedisPool获取与归还Connecton的代码，有带返回值与无返回值两种返回接口。同时，对最常用的Jedis调用，直接封装了一系列方法。
 
-### 10.2 Scheduler与Master Elector
+### 11.2 Scheduler与Master Elector
 Scheduler实现了基于Redis的高并发单次定时任务分发。具体选型见[Scheduler](Schedule)章节。
 
 Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper，Hazelcast实现的效果类似。
 
-### 10.3 Showcase中的Demo
+### 11.3 Showcase中的Demo
 计有Session，Counter，Scheduler 与 Master Elector四款。
 
 ## 附录
