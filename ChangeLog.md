@@ -6,11 +6,10 @@
 原来是4.1.0版未完成事业的补完。不过久久不能发布，又拖出几个新feature来了，杂七杂八，到了时候就发布的版本。
 
 * [Redis 演示改进](redis#11-in-springside)，在实际项目中不断修改，无数的提交记录，实现JedisTemplate、Scheduler、Master Elector，尝试使用NoSQLUnit测试。
-* [Monitor and Metrics](Monotior-and-Metrics) 包括了 1.[Metrics](Metrics)，自写应用Metrics的报告组件，替代Yammer Codehale Metrics，2.[Graphite](Graphite)， Metircs数据的存储与展示。
+* [Monitor and Metrics](Monotior-and-Metrics) 包括了[Metrics Reporter](Metrics)，自写应用Metrics的报告组件，替代Yammer Codehale Metrics，和[Graphite](Graphite)， Metircs数据的存储与展示。
 * [Hystrix](Hystrix)，对访问资源进行并发、延时、短路控制，防止系统雪崩。
 * [Logstash](Logstash)，尝试日志的中央式处理。
-* [JMeter](Jmeter)，对Showcase进行性能测试。
-* [JavaSimon](Profiler)，在性能测试中监控应用方法调用时间。
+* [JMeter](Jmeter)，对Showcase进行性能测试，[JavaSimon](Profiler)，在性能测试中监控应用方法调用时间。
 * 修正性能测试中发现Restful Service的一些Bug。
 * Tomcat Maven插件，运行Tomcat，以及打包包含嵌入式Tomcat的可运行包。 
 * 将springside-test合并到springside-core与springside-extension中，解决springside-test与springside-core的循环依赖。
