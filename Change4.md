@@ -14,6 +14,7 @@
 *  对[所有Utils类](GeneralUtilizes)(SpringSide Core, Google Guava, Apache Commons Lange3, Jackson, JodaTime, Dozer...)的演示大升级。
 *  单元测试转用[Mockito + PowerMock](UnitTest)的Mock组合。
 *  [功能测试架构大升级](TestOverview)，[Spring Profile](Spring)管理多个运行环境，并演示[Selenium2.x](Selenium2)
+*  性能测试，使用[JMeter](jmeter)发送请求和[JavaSimon](Profiler)度量方法调用与延时。
 *  开发时[嵌入式Jetty](Jetty)的使用方法大升级， 同时演示基于嵌入式Jetty的[可运行War包](ExecutableWar)的打包。
 *  [travis-ci](Travis-CI)集成测试将springside保护起来，并重新制定[Sonar](Sonar)的规则。
 *  [m2e插件](Eclipse#21-m2eclipse)正式接班代替mvn eclipse:eclipse。
@@ -21,4 +22,3 @@
 
 ## 进一步阅读 
 * [完整ChangeLog](ChangeLog)
-* [未来RoadMap](RoadMap)
