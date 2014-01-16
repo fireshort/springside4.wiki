@@ -3,17 +3,18 @@
 * 未来版本功能，见[RoadMap](RoadMap)。
 * 开发中的4.1.1版和4.2.0版，分别见issues中的[4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 和[4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
 
-##4.2.0 杂七杂八版 未发布
-原来是4.1.0版未完成事业的补完。不过久久不能发布，又拖出几个新feature来了。
+##4.2.0 杂七杂八版  --2014.1.16
+原来是4.1.0版未完成事业的补完。不过久久不能发布，又拖出几个新feature来了，杂七杂八，到了时候就发布的版本。
 
-* [Redis 演示改进](redis#10-springside)，在实际项目中不断修改，无数的提交记录。
-* [Hystrix](Hystrix)，对访问资源进行并发、延时、短路控制，防止系统雪崩。
+* [Redis 演示改进](redis#11-in-springside)，在实际项目中不断修改，无数的提交记录，实现JedisTemplate、Scheduler、Master Elector，尝试使用NoSQLUnit测试。
 * [Monitor and Metrics](Monotior-and-Metrics) 包括了 1.[Metrics](Metrics)，自写应用Metrics的报告组件，替代Yammer Codehale Metrics，2.[Graphite](Graphite)， Metircs数据的存储与展示。
-* [Logstash](Logstash)，日志的中央式处理。
+* [Hystrix](Hystrix)，对访问资源进行并发、延时、短路控制，防止系统雪崩。
+* [Logstash](Logstash)，尝试日志的中央式处理。
 * [JMeter](Jmeter)，对Showcase进行性能测试。
 * [JavaSimon](Profiler)，在性能测试中监控应用方法调用时间。
 * 修正性能测试中发现Restful Service的一些Bug。
 * Tomcat Maven插件，运行Tomcat，以及打包包含嵌入式Tomcat的可运行包。 
+* 将springside-test合并到springside-core与springside-extension中，解决springside-test与springside-core的循环依赖。
 
 ##4.1.0.GA版 -- 2013.7.18
 4.0版发布大半年之后的超人归来版。 
