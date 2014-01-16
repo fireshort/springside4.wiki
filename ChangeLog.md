@@ -1,7 +1,7 @@
 ## 概览
 * 4.0版主要改动，见[What's New in 4.0](Change4)。
 * 未来版本功能，见[RoadMap](RoadMap)。
-* 开发中的4.1.1版和4.2.0版，分别见issues中的[4.1.1 Milestone](https://github.com/springside/springside4/issues?milestone=10) 和[4.2.0 Milestone](https://github.com/springside/springside4/issues?milestone=9) 。
+* 开发中的4.3.0版，分别见issues中的[4.3.0 Milestone](https://github.com/springside/springside4/issues?milestone=9)。
 
 ##4.2.0 杂七杂八版  --2014.1.16
 原来是4.1.0版未完成事业的补完。不过久久不能发布，又拖出几个新feature来了，杂七杂八，到了时候就发布的版本。
