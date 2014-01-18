@@ -3,8 +3,8 @@
 ##1. Mock对象(Mockito 与 PowerMock)
 内容较多，详见[Mock](Mock)。
 
-##2. AssertJ与Assert语句
-内容较多，详见[Assert](assert)。
+##2. AssertJ写的Assert语句
+内容较多，详见[AssertJ](AssertJ)。
 
 ##3. Spring ApplicationContext Testcase
 
