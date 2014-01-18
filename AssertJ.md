@@ -58,12 +58,12 @@ assertThat(myList).as("list should be empty").isEmpty();
 ```java
 assertThat(userList).extracting("name").contains("calvin", "kevin");
 ```
-* Date的比较可以忽略时间上一些毫秒级的不同，只要是同一秒，或者相差在一秒内的就算对，比如凌晨0点的第6.9秒与第7.3秒在一秒以内。
+* Date的比较可以忽略时间上毫秒级的不同，只要是秒上的数值一样，或者绝对这相差在一秒内的就算对。类似的还有同一天，同一小时。
 ```java
 assertThat(date1).isEqualToIgnoringSeconds(date2);
 assertThat(date1).isInSameSecondWindowAs(date2);
 ```
-*  isXmlEqualTo忽略XML字符串之间格式化之间的差别，只比较实际内容。如果还有isJsonEqualTo就好了。
+*  isXmlEqualTo忽略XML字符串之间换行缩进这种格式上的差别，只比较实际内容。如果还有isJsonEqualTo就好了。
 ```java
 assertThat(oneLineXml).isXmlEqualTo(expectedXml);
 ```
