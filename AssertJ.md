@@ -2,7 +2,7 @@
 AssertJ网站: https://github.com/joel-costigliola/assertj-core
 
 JUnit自己的Assert.assertEquals(String message, String expected, String actual); 是公认的烂API，你很难记住三个参数的位置。    
-所以后来有了Hamcrest改成一个从左到右的读法，assertThat(actual, equalTo(expected)); 但仍然不是很让人满意。    
+所以后来收编了Hamcrest改成一个从左到右的读法，assertThat(actual, equalTo(expected)); 但实际写起来并不顺手。    
 所以后来又有了小三Fest Assertion上位，但它后来又不怎么更新了，最后fork了一个活跃的AssertJ出来，最新的代码是这样写的：
 
 ```
