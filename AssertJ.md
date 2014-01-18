@@ -1,5 +1,5 @@
 ## Overview
-* [AssertJ网站](https://github.com/joel-costigliola/assertj-core)
+* AssertJ网站: https://github.com/joel-costigliola/assertj-core
 
 JUnit自己的Assert.assertEquals(String message, String expected, String actual); 是公认的烂API，你很难记住三个参数的位置。    
 所以后来有了Hamcrest改成一个从左到右的读法，assertThat(actual, equalTo(expected)); 但仍然不是很让人满意。    
@@ -49,8 +49,11 @@ try {
 
 ## 没在上例里演示的技巧
 
-* 加入错误描述，比如assertThat(myList).as("list should be empty").isEmpty()，as()要写在测试的前面。
-* 下一个版本，assertThat()可以简写成BDD风格的then()，更短。
+* 下一个版本，把打酱油的assertThat()可以简写成BDD风格的then()，更短。
+* as函数，加入错误描述，as要写在测试的前面。
+```java
+assertThat(myList).as("list should be empty").isEmpty();
+```
 * extracting函数，用字符串定义需要反射取出的属性/方法，比如遍历一个List，将里面每个对象的属性拿出来判断。
 ```java
 assertThat(userList).extracting("name").contains("calvin", "kevin");
@@ -60,7 +63,10 @@ assertThat(userList).extracting("name").contains("calvin", "kevin");
 assertThat(date1).isEqualToIgnoringSeconds(date2);
 assertThat(date1).isInSameSecondWindowAs(date2);
 ```
-* assertThat(oneLineXml).isXmlEqualTo(expectedXml); 忽略XML字符串之间格式化之间的差别，只比较实际内容。
+*  isXmlEqualTo忽略XML字符串之间格式化之间的差别，只比较实际内容。
+```java
+assertThat(oneLineXml).isXmlEqualTo(expectedXml);
+```
 * 两个Bean之间逐个比较某些特定的fields而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等。
 * File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)，有或者用contenOf()
 ```
