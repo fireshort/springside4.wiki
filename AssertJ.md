@@ -77,7 +77,7 @@ assertThat(date1).isInSameSecondWindowAs(date2);
 assertThat(oneLineXml).isXmlEqualTo(expectedXml);
 ```
 * 两个Bean之间只比较某些特定的fields，而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等，比如比较数据库里查出来的actual对象与这边厢new出来的expected对象时就会用到。
-* File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)，有或者用contenOf()，用上字符串比较的一些函数。
+* File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)，有或者是contenOf()，可以用上StringAssert里的函数。
 ```
 File xFile = writeFile("xFile", "The Truth Is Out There");
 assertThat(contentOf(xFile)).startsWith("The Truth").contains("Is Out");
