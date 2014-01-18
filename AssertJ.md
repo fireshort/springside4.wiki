@@ -58,7 +58,7 @@ assertThat(myList).as("list should be empty").isEmpty();
 ```java
 assertThat(userList).extracting("name").contains("calvin", "kevin");
 ```
-* Date的比较可以忽略时间上毫秒级的不同，只要是秒上的数值一样，或者绝对这相差在一秒内的就算对。类似的还有同一天，同一小时。
+* Date的比较可以忽略时间上毫秒级的不同，只要是秒上的数值一样，或者绝对值相差在一秒内的就算对。类似的还有同一天，同一小时。
 ```java
 assertThat(date1).isEqualToIgnoringSeconds(date2);
 assertThat(date1).isInSameSecondWindowAs(date2);
@@ -67,8 +67,8 @@ assertThat(date1).isInSameSecondWindowAs(date2);
 ```java
 assertThat(oneLineXml).isXmlEqualTo(expectedXml);
 ```
-* 两个Bean之间逐个比较某些特定的fields而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等。
-* File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)，有或者用contenOf()
+* 两个Bean之间只比较某些特定的fields，而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等。
+* File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)，有或者用contenOf()，用上字符串比较的一些函数。
 ```
 File xFile = writeFile("xFile", "The Truth Is Out There");
 assertThat(contentOf(xFile)).startsWith("The Truth").contains("Is Out");
