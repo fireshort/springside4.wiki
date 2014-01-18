@@ -47,7 +47,16 @@ try {
 
 另外，你应该已经配置了Eclipse的static import总是给* 而不是展开：Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1。
 
-## 没在上例里演示的技巧
+## 批量替换JUnit Assert到AssertJ
+在官网有在Intellij[用正则表达式替换的例子](https://github.com/joel-costigliola/assertj-core/wiki/Converting-JUnit-assertions-to-AssertJ-Assertions)，把assertEquals(expected, actual) 替换为assertThat(actual).isEqualTo(expected)，及其它assertNull(), assertTrue()等的转换
+
+在Eclipse上正则的语法略有不同，可参考下面Eclipse的例子自行编写：
+```
+Search:  assertEquals\((.*), (.*)\);
+Replace: assertThat\($2\).isEqualTo($1);
+```
+
+## 没在前面例子里演示的技巧
 
 * 下一个版本，把打酱油的assertThat()可以简写成BDD风格的then()，更短。
 * as函数，加入错误描述，as要写在测试的前面。
