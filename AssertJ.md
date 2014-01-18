@@ -57,6 +57,7 @@ assertThat(date1).isInSameSecondWindowAs(date2);
 ```
 * assertThat(oneLineXml).isXmlEqualTo(expectedXml); 忽略XML字符串之间格式化之间的差别，只比较实际内容。
 * 两个Bean之间逐个比较某些特定的fields而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等。
+* File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)
 * 不在assert错误时立刻抛出异常，而是所有assert跑完后一次过抛出，免得fix完一个问题，再执行测试又才看到另一个。
 ```java
   SoftAssertions softly = new SoftAssertions();
