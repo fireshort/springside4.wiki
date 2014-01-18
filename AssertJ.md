@@ -54,16 +54,16 @@ try {
 ```java
 assertThat(myList).as("list should be empty").isEmpty();
 ```
-* extracting函数，用字符串定义需要反射取出的属性/方法，比如遍历一个List，将里面每个对象的属性拿出来判断。
+* extracting函数，用字符串定义需要反射取出的属性/方法，比如遍历一个List，将里面每个对象的属性拿出来判断。当然，用名字反射永远的问题就是属性/函数改名的时候不能自动重构。
 ```java
 assertThat(userList).extracting("name").contains("calvin", "kevin");
 ```
-* Date的比较可以忽略时间上一些毫秒级的不同，只要是同一秒，或者相差在一秒内的就算对。
+* Date的比较可以忽略时间上一些毫秒级的不同，只要是同一秒，或者相差在一秒内的就算对，比如凌晨0点的第6.9秒与第7.3秒在一秒以内。
 ```java
 assertThat(date1).isEqualToIgnoringSeconds(date2);
 assertThat(date1).isInSameSecondWindowAs(date2);
 ```
-*  isXmlEqualTo忽略XML字符串之间格式化之间的差别，只比较实际内容。
+*  isXmlEqualTo忽略XML字符串之间格式化之间的差别，只比较实际内容。如果还有isJsonEqualTo就好了。
 ```java
 assertThat(oneLineXml).isXmlEqualTo(expectedXml);
 ```
