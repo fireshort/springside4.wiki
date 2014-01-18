@@ -40,15 +40,15 @@ assertThat(ringBearers).hasSize(4)
 ## 在Eclipse里的配置
 要从Junit的assertEquals()方便的换成assertThat()，重要一点是Eclipse能自动提示你import static org.assertj.core.api.Assertions.*; 在Eclipse 点击 preferences > Java > Editor > Content assist > Favorites > New Type，加入org.assertj.core.api.Assertions，[IntelliJ的方法](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks#how-to-configure-your-ide-to-directly-get-assertthat-with-code-completion-)类似。
 
-另外，假设你已经配置了Eclipse，static import总是给* 而不展开。Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.
+另外，假设你已经配置了Eclipse，static import总是给* 而不是展开。Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.
 
 ## 没在上例里演示的技巧
 
-* 加入描述的语法是assertThat(myList).as("list should be empty").isEmpty()，as()要写在测试的前面。
+* 加入错误描述，比如assertThat(myList).as("list should be empty").isEmpty()，as()要写在测试的前面。
 * 下一个版本，assertThat()可以简写成BDD风格的then()，更短。
-* 有extracting函数，用字符串定义需要反射取出的属性/方法，比如遍历一个，将里面每个对象的属性拿出来判断。
+* extracting函数，用字符串定义需要反射取出的属性/方法，比如遍历一个List，将里面每个对象的属性拿出来判断。
 ```java
-* assertThat(userList).extracting("name").contains("calvin", "kevin")
+assertThat(userList).extracting("name").contains("calvin", "kevin");
 ```
 * Date的比较可以忽略时间上一些毫秒级的不同，只要是同一秒，或者相差在一秒内的就算对。
 ```java
@@ -56,11 +56,12 @@ assertThat(date1).isEqualToIgnoringSeconds(date2);
 assertThat(date1).isInSameSecondWindowAs(date2);
 ```
 * assertThat(oneLineXml).isXmlEqualTo(expectedXml); 忽略XML字符串之间格式化之间的差别，只比较实际内容。
-* 两个Bean之间逐个比较某些特定的Field而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等。
-* 不在assert错误时立刻跑出异常，而是所有assert跑完后一次过抛出，免得fix完一个问题，再执行测试又才看到另一个。
+* 两个Bean之间逐个比较某些特定的fields而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等。
+* 不在assert错误时立刻抛出异常，而是所有assert跑完后一次过抛出，免得fix完一个问题，再执行测试又才看到另一个。
 ```java
   SoftAssertions softly = new SoftAssertions();
   softly.assertThat(mansion.guests()).as("Living Guests");
   softly.assertThat(mansion.kitchen()).as("Kitchen");
   softly.assertAll();
 ```
+* 更多技巧留意[官方的Tips-and-tricks](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks)
