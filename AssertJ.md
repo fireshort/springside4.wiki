@@ -45,7 +45,7 @@ try {
 ## 在Eclipse里的配置
 要从Junit的assertEquals()方便的换成assertThat()，重要一点是你在代码里打完assertThat，Eclipse能自动提示你import static org.assertj.core.api.Assertions.*; 在Eclipse 点击 preferences > Java > Editor > Content assist > Favorites > New Type，加入org.assertj.core.api.Assertions，[IntelliJ的方法](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks#how-to-configure-your-ide-to-directly-get-assertthat-with-code-completion-)类似。
 
-另外，你应该已经配置了Eclipse的static import总是给* 而不是展开：Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1。
+另外，你应该已经配置了Eclipse的static import总是给* 而不是展开：preferences > Java > Code Style > Organize Import, 设置Number of static imports needed of * to 1。
 
 ## 批量替换JUnit Assert到AssertJ
 在官网有在Intellij[用正则表达式替换的例子](https://github.com/joel-costigliola/assertj-core/wiki/Converting-JUnit-assertions-to-AssertJ-Assertions)，把assertEquals(expected, actual) 替换为assertThat(actual).isEqualTo(expected)，及其它assertNull(), assertTrue()等的转换
