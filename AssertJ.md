@@ -1,5 +1,5 @@
 ## Overview
-* AssertJ网站: https://github.com/joel-costigliola/assertj-core
+AssertJ网站: https://github.com/joel-costigliola/assertj-core
 
 JUnit自己的Assert.assertEquals(String message, String expected, String actual); 是公认的烂API，你很难记住三个参数的位置。    
 所以后来有了Hamcrest改成一个从左到右的读法，assertThat(actual, equalTo(expected)); 但仍然不是很让人满意。    
@@ -40,12 +40,12 @@ try {
 }
 ```
 
-可见，新的语法，可以更顺畅的从左往右读，可以连续的测试，而且对各种常见对象都做了封装，包括Class，基本对象，基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的collection和Joda-time。
+可见，新的语法，可以更顺畅的从左往右读，可以连续的测试，而且对各种常见对象都做了封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的几种集合和Joda-time。
 
 ## 在Eclipse里的配置
 要从Junit的assertEquals()方便的换成assertThat()，重要一点是你在代码里打完assertThat，Eclipse能自动提示你import static org.assertj.core.api.Assertions.*; 在Eclipse 点击 preferences > Java > Editor > Content assist > Favorites > New Type，加入org.assertj.core.api.Assertions，[IntelliJ的方法](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks#how-to-configure-your-ide-to-directly-get-assertthat-with-code-completion-)类似。
 
-另外，假设你已经配置了Eclipse，static import总是给* 而不是展开。Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.
+另外，假设你已经配置了Eclipse，static import总是给* 而不是展开：Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1。
 
 ## 没在上例里演示的技巧
 
