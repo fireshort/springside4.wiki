@@ -21,8 +21,7 @@
 ##2.功能测试
 推荐使用嵌入式jetty，实现容器外的测试，省去打包，部署的时间。Jetty只在整个测试过程中启动一次，详见[Jetty](Jetty)章节。  
 
-为了实现功能测试可在本地运行以及执行速度更高的目标，除了Jetty外，各种数据库，缓存，JMS等外部资源，都尽量使用嵌入式版本或用模拟器代替。
-像Memcached的JMemcached的替代(见springside-extension中的MemcachedSimulator)，Mail Server用GreenMail替代(见MailServerSimulator), JMS中ActiveMQ的嵌入式地址等。
+为了实现功能测试可在本地运行以及执行速度更高的目标，除了Jetty外，各种数据库，缓存，JMS等外部资源，都尽量使用嵌入式版本或用模拟器代替，详见[Simulator](Simulator)章节。
 
 对于GUI界面的测试，暂时最好的依然是Selenium2。同样的使用JVM退出的钩子，Selenium也只在整个过程中启动一次。
 详见[Selenium2](Selenium2)章节。
