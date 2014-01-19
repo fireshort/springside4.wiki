@@ -3,10 +3,10 @@
 
 ## 嵌入式的版本
 * 数据库： H2
-* Redis/MongoDB: NoSQLUnit ，见springside-extension中的RestTemplate的测试。
+* Redis/MongoDB： NoSQLUnit ，见springside-extension中的RestTemplate的测试。
 * Memcached：JMemcached， 见springside-extension中的MemcachedSimulator。
-* JMS: ActiveMQ自带嵌入式版本，见Showcase中JMS的配置
-* Mail Server，GreenMail 见springside-extension中的MailServerSimulator
+* JMS：ActiveMQ自带嵌入式版本，见Showcase中JMS的配置
+* Mail Server：GreenMail 见springside-extension中的MailServerSimulator
 
 ## 远端服务的模拟
 * [Node.js](nodejs) ，node.js编写的模拟器方便动态修改，支持tcp与http, 而且支持高并发，适合性能测试时使用。
