@@ -34,24 +34,22 @@ Assert语句最好用AssertJ来编写，详见[AssertJ](AssertJ)章节。
 ###3.1 数据库
 在单元测试中，推荐使用In-Memory的嵌入式H2，在功能测试中，可使用持久化到文件的嵌入式H2，也可以使用实际的生产数据库类型。
 
-
-DBUnit既可以在测试里启动，也可以用ant/maven插件运行，手工刷新开发数据库到默认数据状态。
-
 ###3.3 Random Data
 SpringSide core中封装了一个RandomData工具类，产生各种随机数据。
 
-数据操作原来使用DBUnit，后来简单点，在spring-core中封装了一个DataFixtures，调用Spring JDBC，加载Classpath中的sql文件并执行。
 
 ###3.3 数据刷新策略
 ###3.2 数据刷新
 
-之前使用DBUnit， 但后来觉得它在服务器上用命令行来执行时并不方便(需要dbunit/jdbc的jar包等)， 后来为了减少项目的使用技术，使用会普通的sql放置测试数据。
+之前使用DBUnit， 用csv/xml文件来定义数据，但后来觉得它在服务器上用命令行来执行时并不方便(需要dbunit/jdbc的jar包等)， 也为了减少项目的使用技术，使用会普通的sql放置测试数据。
+
+在springside-core中封装了DataFixtures类， 可以读取配置文件中的连接参数获得远程数据库的连接然后刷新测试数据库。详见每个项目的BaseFunctionalTestCase对DataFixtures的使用。
 
 在Unit Test中， 因为Spring会自动rollback所有事务，因此在全部测试周期内，只需要执行初始化sql一次，初始化默认数据一次, 在applicationContext的H2定义中定义SQL即可。
 
-在Functional Test中，事务会真实发生，所以设置总共执行sql一次，而在每个Test Class开始前刷新一次数据，也可根据情况在某些test method前刷新特殊数据，在springside-core中封装了DataFixtures类， 可以读取配置文件中的连接参数获得远程数据库的连接然后刷新测试数据库。详见每个项目的BaseFunctionalTestCase对DataFixtures的使用。 
+在Functional Test中，事务会真实发生，所以设置总共执行sql一次，而在每个Test Class开始前刷新一次数据，也可根据情况在某些test method前刷新特殊数据。
 
-在bin/refresh-db.bat中，通过maven执行sql刷新开发数据库。
+在bin/refresh-db.bat中，通过maven，靠maven的ant-run插件调用ant的sql插件，执行sql刷新开发数据库。
 
 ## Spring Profile
 开发，单元测试和集成测试，以及实际生产环境，会用到不同的数据库和模拟器，和数据刷新策略，Spring3.1提供了很好的profile管理， 详见[Spring](Spring)章节。
