@@ -14,7 +14,9 @@
 
 单元测试又有完全使用Mock隔离的，和部分使用外部资源如数据库两类。
 
-建议所有不直接依赖于外部资源(数据库，JMS等)都使用Mock的方式进行屏蔽隔离。 Mock的方案推荐Mokito+PowerMock，详见[Unit Test](UnitTest)章节。
+建议所有不直接依赖于外部资源(数据库，JMS等)都使用Mock的方式进行屏蔽隔离。 Mock的方案推荐Mokito+PowerMock，详见[Mock](Mock)章节。
+
+Assert语句最好用AssertJ来编写，详见[AssertJ](AssertJ)章节。
 
 有些依赖外部资源，如JPAMappingTest，或者需要大量的预设数据，或者所需对象由Spring通过FactoryBean创建等等，你直觉如果使用了Mock，测试的性价比就相当低时，就使用基于Spring Runner的测试。详见[Unit Test](UnitTest)章节。
 
@@ -33,10 +35,12 @@
 在单元测试中，推荐使用In-Memory的嵌入式H2，在功能测试中，可使用持久化到文件的嵌入式H2，也可以使用实际的生产数据库类型。
 
 
-DBUnit既可以在测试里启动，也可以用ant/maven插件运行，手工刷新开发数据库到默认数据状态
+DBUnit既可以在测试里启动，也可以用ant/maven插件运行，手工刷新开发数据库到默认数据状态。
 
 ###3.3 Random Data
 SpringSide core中封装了一个RandomData工具类，产生各种随机数据。
+
+数据操作原来使用DBUnit，后来简单点，在spring-core中封装了一个DataFixtures，调用Spring JDBC，加载Classpath中的sql文件并执行。
 
 ###3.3 数据刷新策略
 ###3.2 数据刷新
