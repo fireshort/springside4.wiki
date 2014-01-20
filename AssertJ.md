@@ -40,7 +40,7 @@ try {
 }
 ```
 
-可见，新的语法，可以更顺畅的从左往右读，可以Fluent API连续的测试，而且对各种常见对象都做了封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的几种集合和Joda-time。
+可见，新的语法，可以更顺畅的从左往右读，可以用Fluent API连续的测试，而且对各种常见对象都有一些很方便的测试方法封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的几种集合和Joda-time。
 
 ## 在Eclipse里的配置
 要从Junit的assertEquals()方便的换成assertThat()，重要一点是你在代码里打完assertThat，Eclipse能自动提示你import static org.assertj.core.api.Assertions.*; 在Eclipse 点击 preferences > Java > Editor > Content assist > Favorites > New Type，加入org.assertj.core.api.Assertions，[IntelliJ的方法](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks#how-to-configure-your-ide-to-directly-get-assertthat-with-code-completion-)类似。
