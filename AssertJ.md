@@ -40,7 +40,7 @@ try {
 }
 ```
 
-可见，新的语法，可以更顺畅的从左往右读，可以连续的测试，而且对各种常见对象都做了封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的几种集合和Joda-time。
+可见，新的语法，可以更顺畅的从左往右读，可以Fluent API连续的测试，而且对各种常见对象都做了封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的几种集合和Joda-time。
 
 ## 在Eclipse里的配置
 要从Junit的assertEquals()方便的换成assertThat()，重要一点是你在代码里打完assertThat，Eclipse能自动提示你import static org.assertj.core.api.Assertions.*; 在Eclipse 点击 preferences > Java > Editor > Content assist > Favorites > New Type，加入org.assertj.core.api.Assertions，[IntelliJ的方法](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks#how-to-configure-your-ide-to-directly-get-assertthat-with-code-completion-)类似。
@@ -72,11 +72,11 @@ assertThat(userList).extracting("name").contains("calvin", "kevin");
 assertThat(date1).isEqualToIgnoringSeconds(date2);
 assertThat(date1).isInSameSecondWindowAs(date2);
 ```
-*  isXmlEqualTo忽略XML字符串之间换行缩进这种格式上的差别，只比较实际内容。如果还有isJsonEqualTo就好了。
+*  isXmlEqualTo忽略XML字符串之间换行缩进这种格式上的差别，只比较实际内容。issJsonEqualTo用[JSON-Unit项目](https://github.com/lukas-krecan/JsonUnit)，也有类似fluent API。
 ```java
 assertThat(oneLineXml).isXmlEqualTo(expectedXml);
 ```
-* 两个Bean之间只比较某些特定的fields，而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等，比如比较数据库里查出来的actual对象与这边厢new出来的expected对象时就会用到。
+* 两个Bean之间只比较某些特定的fields，而不是用equals()函数比较，isEqualToIgnoringGivenFields，isEqualToComparingOnlyGivenFields，isEqualToIgnoringNullFields 等，比如比较数据库里查出来的actual对象与这边厢new出来的expected对象，可能会少一些属性的时候就会用到。
 * File有hasContent(String expected)，InputStream有hasContentEqualTo(InputStream expected)，有或者是contenOf()，可以用上StringAssert里的函数。
 ```
 File xFile = writeFile("xFile", "The Truth Is Out There");
