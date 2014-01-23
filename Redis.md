@@ -436,9 +436,12 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 
 ## 9. 单元测试、集成测试
 [NoSQL Unit](https://github.com/lordofthejars/nosql-unit) 是使用了Redis的项目的福音，它提供三个功能：
-1. 嵌入式的Jedis实例，用于单元测试，但好像还不能模仿Lua脚本吧。在springside-extension的JedisTemplateTest里使用了它。
+1. 嵌入式的Jedis实例，用于单元测试。在springside-extension的JedisTemplateTest里使用了它。
 1. ManagedRedis，可控制已安装在机器上的redis，可用集成测试。将在下个迭代试用。
 1. 将数据定义在json文件里，可以在测试时装载数据或校验redis中的数据。
+
+但嵌入式的Redis，不能模仿Lua脚本。而ManagedRedis也不支持Windows上的Redis。
+
 
 ## 10. 成功案例
 注：下文中的链接都是网站的架构描述文档。
