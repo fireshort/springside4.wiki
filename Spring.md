@@ -4,7 +4,8 @@ Spring4.0是[SpringSource](http://spring.io/)从VMWare到了其子公司[Pivotal
 * 支持规范，第三方类库的升级，并deprecate了一些过时的功能。
 * 支持组合Annotation, 比如@RestController就组合了@Controller和@ReponseBody，因此在每个直接返回内容而不是jsp路径的Restful方法里就不需要写@ReponseBody了。
 * 提供了一个Spring的pom文件，只要每个项目都在dependencyManagement里import一次，就保证所有spring子模块的版本一致，不用再一个个穷举。dependencies里声明spring模块的时候也不用再写版本号。但缺点是import好像不能继承，必须要每个项目都import一次。
-```
+
+```xml
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
