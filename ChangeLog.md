@@ -2,6 +2,16 @@
 * 4.0版主要改动，见[What's New in 4.0](Change4)。
 * 开发中的4.3.0版，分别见issues中的[4.3.0 Milestone](https://github.com/springside/springside4/issues?milestone=9)。
 
+##4.2.1 八和九生版 --2014.1.26
+SpringSide的发布越来越有窦大仙的风格，东一下西一下，随便拨弄一下后，《五鹊六雁》之后就是《八和九生》 。
+
+* [Spring 4.0](Spring)，好像对普通用户影响不大。
+* [BDD测试](BDD)，尝试使用ScalaTest编写BDD风格的功能测试。
+* [assertJ](AssertJ)，测试里全面使用最新上位的assertj。
+* [Apache HttpClient 4.3 Fluent API]，演示Java里终于有了一个HttpClient。
+* 上一版本遗留的一些小问题。
+
+
 ##4.2.0 杂七杂八版  --2014.1.16
 原来是4.1.0版未完成事业的补完。不过久久不能发布，又拖出几个新feature来了，杂七杂八，到了时候就发布的版本。
 
