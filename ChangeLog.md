@@ -3,7 +3,7 @@
 * 开发中的4.3.0版，分别见issues中的[4.3.0 Milestone](https://github.com/springside/springside4/issues?milestone=11)。
 
 ##4.2.1 八和九生版 --2014.1.26
-SpringSide的发布越来越有窦大仙的风格，东一下西一下，随便拨弄一下后，《五鹊六雁》之后就是《八和九生》 。
+SpringSide的发布越来越有窦大仙的风格，东玩一下，西玩一下，《五鹊六雁》之后就是《八和九生》 
 
 * [Spring 4.0](Spring#wiki-1-spring-40)，好像对普通用户影响不大。
 * [BDD测试](BDD)，尝试使用ScalaTest编写BDD风格的功能测试。
