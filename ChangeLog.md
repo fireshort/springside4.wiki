@@ -7,7 +7,7 @@ SpringSide的发布越来越有窦大仙的风格，东一下西一下，随便�
 
 * [Spring 4.0](Spring#wiki-1-spring-40)，好像对普通用户影响不大。
 * [BDD测试](BDD)，尝试使用ScalaTest编写BDD风格的功能测试。
-* [assertJ](AssertJ)，测试里全面使用最新上位的assertj。
+* [AssertJ](AssertJ)，测试里全面使用最新上位的assertj。
 * [Apache HttpClient 4.3 Fluent API](HttpClient#wiki-21-httpclient43-fluent-api)，演示Java里终于有了一个HttpClient。
 * 上一版本遗留的一些小问题。
 
