@@ -1,5 +1,5 @@
 ##1. Spring 4.0
-Spring4.0是[SpringSource](http://spring.io/)从VMWare到了其子公司[Pivotal](http://gopivotal.com/oss)后的第一个发行版本，但对于普通用户来说变化不大。
+Spring4.0是[SpringSource](http://spring.io/)从VMWare到了其子公司[Pivotal](http://gopivotal.com/oss)后的第一个发行版本，但对于普通用户来说变化不大，近期的重头戏还是在[Spring-Boot](https://github.com/spring-projects/spring-boot/)上。
 
 * 支持规范，第三方类库的升级，并deprecate了一些过时的功能。
 * 支持组合Annotation, 比如@RestController就组合了@Controller和@ReponseBody，因此在每个直接返回内容而不是jsp路径的Restful方法里就不需要写@ReponseBody了。
