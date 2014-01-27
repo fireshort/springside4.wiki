@@ -33,4 +33,4 @@ String resultString = executor.execute(Request.Get(url)).returnContent().asStrin
 
 ##Spring RestTemplate/Jersey Client
   简单情形下，直接用Spring自带RestTemplate即可，见[Spring Restful](SpringRestful)章节。
-  当觉得不够用时，可尝试使用Jersey Client， 见[Jersey(久无更新)](Jersey)章节，Jersey也是Jax-RS2.0规范对于Client端的参考实现，不过好久没用过Jersey了。
+  当觉得不够用时，可尝试使用Jersey Client， Jersey也是Jax-RS2.0规范对于Client端的参考实现，不过好久没用过Jersey了。
