@@ -1,7 +1,3 @@
-## 概览
-* 4.0版主要改动，见[What's New in 4.0](Change4)。
-* 开发中的4.3.0版，分别见issues中的[4.3.0 Milestone](https://github.com/springside/springside4/issues?milestone=11)。
-
 ##4.2.1 八和九生版 --2014.1.26
 SpringSide的发布越来越有窦大仙的风格，东玩一下，西玩一下，《五鹊六雁》之后就是《八和九生》 
 
