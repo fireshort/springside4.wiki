@@ -2,7 +2,7 @@
 SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参考示例，是JavaEE世界中的主流技术选型，最佳实践的总结与演示。
 
 ## Download
- [4.2.1 八和九生版](/springside/springside4/archive/V4.2.1.GA.zip) ，窦大仙风格的版本， see the [ChangeLog](wiki/ChangeLog)。
+ [4.2.1 八和九生版](/springside/springside4/archive/V4.2.1.GA.zip) ，窦大仙风格的发布版本， see the [ChangeLog](wiki/ChangeLog)。
 
 ## Important Resource
 * [Quick Start](wiki/QuickStart) -- 快速开始指南
@@ -44,7 +44,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [General Utilizes](wiki/General-Utilizes), [JSON/JAXB](wiki/Serialize), [Date](wiki/DateTime), [Email](wiki/Email)
 
 ###Test
-* [Test Overview](wiki/Test-Overview), [Unit Test/Mockito/AssertJ](wiki/Unit-Test), [Selenium2](wiki/Selenium2), [BDD]
+* [Test Overview](wiki/Test-Overview), [Unit Test/Mockito/AssertJ](wiki/Unit-Test), [Selenium2](wiki/Selenium2), [BDD](BDD)
 * [Performance Test Overview](wiki/Performace-Test), [JMeter](wiki/Jmeter),  [Profiler](wiki/Profiler)
 * [Simulator Overview](wiki/Simulator), [Node.js Simulator](wiki/nodejs)
 
