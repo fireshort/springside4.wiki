@@ -7,6 +7,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 ## Important Resource
 * [Quick Start](wiki/QuickStart) -- 快速开始指南
 * [Design](wiki/Design) -- 设计与选型文档
+* [Tutorial](wiki/Tutorial) -- CRUD页面编写教程
 * [OSChina讨论区](http://www.oschina.net/p/springside/)
 * [江南白衣的微博](http://www.weibo.com/calvin1978) 
 
