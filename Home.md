@@ -18,7 +18,8 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [SiteMesh](wiki/SiteMesh), [YUICompressor](wiki/YUI-Compressor)
 
 ###WebService
-* [Restful Service](wiki/Spring-Restful-Service), [JAX-WS/CXF](wiki/CXF), [Http Client](wiki/HttpClient)
+* [Spring Restful Service](wiki/Spring-Restful-Service), [JAX-WS/CXF](wiki/CXF)
+* [Http Client](wiki/HttpClient)
 
 ###Data
 
