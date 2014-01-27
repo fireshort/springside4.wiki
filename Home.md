@@ -44,7 +44,7 @@ SpringSide是以Spring Framework为核心的，Pragmatic风格的JavaEE应用参
 * [General Utilizes](wiki/General-Utilizes), [JSON/JAXB](wiki/Serialize), [Date](wiki/DateTime), [Email](wiki/Email)
 
 ###Test
-* [Test Overview](wiki/Test-Overview), [Unit Test/Mockito/AssertJ](wiki/Unit-Test), [Selenium2](wiki/Selenium2)
+* [Test Overview](wiki/Test-Overview), [Unit Test/Mockito/AssertJ](wiki/Unit-Test), [Selenium2](wiki/Selenium2), [BDD]
 * [Performance Test Overview](wiki/Performace-Test), [JMeter](wiki/Jmeter),  [Profiler](wiki/Profiler)
 * [Simulator Overview](wiki/Simulator), [Node.js Simulator](wiki/nodejs)
 
