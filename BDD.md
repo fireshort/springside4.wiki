@@ -52,7 +52,9 @@ class UserManagerSpec extends FeatureSpec with GivenWhenThen with Matchers with 
 1. 在scala-ide.org安装Eclipse插件，记得勾选安装scalatest模块。同时将项目Enable Scala Nature。
 1. 在pom.xml里引入scala test插件，见showcas的pom.xml里的bdd-test profile。
 
-先启动Showcase，然后会自行mvn test -Pbdd-test， 运行效果会打印如下，也会生成好读的html报告。如果出错，信息就只达到出错的那一步。
+先启动Showcase，然后会自行mvn test -Pbdd-test， 运行效果会打印如下。也会生成好读的html报告，既是需求列表，也是测试报告。
+
+如果用例出错，信息就只打到出错的那一步。
 ```
 UserManagerSpec:
 Feature: User Managament
