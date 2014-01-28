@@ -12,11 +12,34 @@ BDD正宗的做法是Cucumber(黄瓜)的[JVM版](https://github.com/cucumber/cuc
 ![](http://jbehave.org/images/Images.002.png)
 
 ## 3.ScalaTest
-
-showcase里的代码:  [examples/showcase/src/test/scala/account/UserManagerSpec.scala](https://github.com/springside/springside4/blob/master/examples/showcase/src/test/scala/account/UserManagerSpec.scala)
+### 3.1 showcase里的示例代码:  [examples/showcase/src/test/scala/account/UserManagerSpec.scala](https://github.com/springside/springside4/blob/master/examples/showcase/src/test/scala/account/UserManagerSpec.scala)
 
 ```java
-class UserManagerSpec extends FeatureSpec with GivenWhenThen with Matchers with BeforeAndAfterAll with WebBrowser
+class UserManagerSpec extends FeatureSpec with GivenWhenThen with Matchers with BeforeAndAfterAll with WebBrowser {
+
+  implicit val webDriver: WebDriver = new FirefoxDriver
+  val host = "http://localhost:8080/showcase"
+
+  feature("User Managament") {
+    info("As a administrator")
+    info("i want to list and edit the current users, but i don't want to add new user")
+
+    scenario("Edit user1") {
+      Given("Go to user management page")
+      goToUserManagementPage()
+      Given("Login as admin if necessary")
+      loginAsAdminIfNecessary()
+
+      When("Edit user1 with new name")
+      click on id("editLink-user")
+      textField("name").value = "user_foo"
+      click on id("submit_btn")
+
+      Then("user1 with new name display in user edit page")
+      click on id("editLink-user")
+      textField("name").value should be("user_foo")
+    }
+}
 ```
 这个UserManagerSpec多重继承了ScalaTest的多个特征：
 * FeatureSpec 和 GiveWhenThen，看起来最BDD的组织形式，支持feature/scenario关键字来组织cases，以及的info/markup的消息语句，还有标准的given/when/then关键字，scalatest里还有其他几种风格，见[Selecting testing styles](http://scalatest.org/user_guide/selecting_a_style)
@@ -24,4 +47,23 @@ class UserManagerSpec extends FeatureSpec with GivenWhenThen with Matchers with 
 * BeforeAndAfterAll ，与JUnit里的概念相同。
 * WebBrowser，关于Selenium的DSL，可以写成 click on id("q")，见[Using Selenium](http://scalatest.org/user_guide/using_selenium)
 
+### 3.2 如何开始
+1. 在www.scala-lang.org下载Scala。
+1. 在scala-ide.org安装Eclipse插件，记得勾选安装scalatest模块。同时将项目Enable Scala Nature。
+1. 在pom.xml里引入scala test插件，见showcas的pom.xml里的bdd-test profile。
 
+先启动Showcase，然后会自行mvn test -Pbdd-test， 运行效果会打印如下，也会生成好读的html报告。如果出错，信息就只达到出错的那一步。
+```
+UserManagerSpec:
+Feature: User Managament
+  As a administrator 
+  i want to list and edit the current users, but i don't want to add a new use 
+  Scenario: Edit user1
+    Given Go to user management page 
+    Given Login as admin if necessary 
+    When Edit user1 with new name 
+    Then user1 with new name display in user edit page 
+
+Run completed in 56 seconds, 586 milliseconds.
+Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
+```
