@@ -8,7 +8,12 @@ Springside的showcase里用命令行简单的调用
 java -jar yuicompressor-*.jar -o ..\src\main\webapp\static\showcase.min.css ..\src\main\webapp\static\showcase.css
 ```
 
-可惜它那个批量转换一批文件的语法，但*.css的语法在Windows机器上不支持，只好一个个文件定义了。
+可惜它那个批量转换一批文件的语法，但*.css的语法在Windows机器上不支持。在Linux上自动将一批*.css转换成*-min.css
+
+```
+  java -jar yuicompressor-*.jar -o '.css$:-min.css' *.css
+```
+
 
 
 另外有一个更牛的[wro4j项目](https://code.google.com/p/wro4j/)，不但可以基于YUICompressor压缩文件，还可以将多个js/css文件组合成一个大文件(开发时分成多个文件便于管理，发布给客户时组合成减少交互次数)，还支持编译时(Maven)和运行时执行。
