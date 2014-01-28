@@ -34,8 +34,11 @@ url中可以带有星星或选择符，会选择出多个counter来，也就诞�
 ```
 &target=rest.getUser.count.*          
 &target=rest.get*.count.succeeded     
-&target=rest.getUser.count.{succeeded,failed}  
+&target=rest.getUser.count.{succeeded,failed}
+&target=rest.server[1-20].getUser.count    
 ```
+注意，因为url中的每个.代表了实际存储文件的一个目录层次，graphite的代码也是一层层目录的推进匹配，所以不能用rest.* 选出 rest.getUser.count
+
 * 将星星代表的多个counter通过某个方式选出一个值来，比如 maxSeries，sumSeries，averageSeries。sumSeries(rest.getUser.count.\*)，将星代表的counter相加成一个值。     
 * groupByNode，url中有两颗星星，将第1颗星星代表的多个Series组合，而第2颗代表的则分开来显示。    
 groupByNode(ganglia.by-function.*.*.cpu.load5,2,"sumSeries")，第一颗星代表服务器，第2颗星代表服务器，此函数将显示每台Server上所有函数的CPU总和。averageSeriesWithWildcards，sumSeriesWithWildcards也有类似效果。
