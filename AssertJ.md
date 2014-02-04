@@ -1,5 +1,5 @@
 ## Overview
-AssertJ网站: https://github.com/joel-costigliola/assertj-core
+AssertJ网站: http://joel-costigliola.github.io/assertj/
 
 JUnit自己的Assert.assertEquals(String message, String expected, String actual); 是公认的烂API，你很难记住三个参数的位置。    
 所以后来收编了Hamcrest改成一个从左到右的读法，assertThat(actual, equalTo(expected)); 但实际写起来并不顺手。    
@@ -40,7 +40,7 @@ try {
 }
 ```
 
-可见，新的语法，可以更顺畅的从左往右读，可以用Fluent API连续的测试，而且对各种常见对象都有一些很方便的测试方法封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guva里的几种集合和Joda-time。
+可见，新的语法，可以更顺畅的从左往右读，可以用Fluent API连续的测试，而且对各种常见对象都有一些很方便的测试方法封装，包括Class, 基本对象, 基本类型, Collections, Map, Date, Exception, File，还有扩展模块支持Guava里的几种集合和Joda-time。
 
 ## 在Eclipse里的配置
 要从Junit的assertEquals()方便的换成assertThat()，重要一点是你在代码里打完assertThat，Eclipse能自动提示你import static org.assertj.core.api.Assertions.*; 在Eclipse 点击 preferences > Java > Editor > Content assist > Favorites > New Type，加入org.assertj.core.api.Assertions，[IntelliJ的方法](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks#how-to-configure-your-ide-to-directly-get-assertthat-with-code-completion-)类似。
@@ -48,13 +48,14 @@ try {
 另外，你应该已经配置了Eclipse的static import总是给* 而不是展开：preferences > Java > Code Style > Organize Import, 设置Number of static imports needed of * to 1。
 
 ## 批量替换JUnit Assert到AssertJ
-在官网有在Intellij[用正则表达式替换的例子](https://github.com/joel-costigliola/assertj-core/wiki/Converting-JUnit-assertions-to-AssertJ-Assertions)，把assertEquals(expected, actual) 替换为assertThat(actual).isEqualTo(expected)，及其它assertNull(), assertTrue()等的转换
+官网上有[批量转换Junit Assert的介绍](http://joel-costigliola.github.io/assertj/assertj-core-converting-junit-assertions-to-assertj.html)，可以用它提供的Linux Shell脚本，也可以在Intellij里用正则表达式来替换，把assertEquals(expected, actual) 替换为assertThat(actual).isEqualTo(expected)，及其它assertNull(), assertTrue()等的转换
 
-在Eclipse上正则的语法略有不同，可参考下面Eclipse的例子自行编写：
+在Eclipse上正则的语法略有不同，可参考下面的例子自行编写：
 ```
 Search:  assertEquals\((.*), (.*)\);
 Replace: assertThat\($2\).isEqualTo($1);
 ```
+另外
 
 ## 没在前面例子里演示的技巧
 
@@ -90,4 +91,5 @@ assertThat(contentOf(xFile)).startsWith("The Truth").contains("Is Out");
   softly.assertThat(mansion.kitchen()).as("Kitchen");
   softly.assertAll();
 ```
-* 更多技巧留意[官方的Tips-and-tricks](https://github.com/joel-costigliola/assertj-core/wiki/Tips-and-tricks)
+* 更多技巧留意[官方的AssertJ Core features highlight](http://joel-costigliola.github.io/assertj/assertj-core-features-highlight.html)
+* 更多例子见[官方的Examples项目](https://github.com/joel-costigliola/assertj-examples)
