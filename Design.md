@@ -33,7 +33,7 @@
 
 **传统数据库**: 无非Oracle与MySQL的选择，如果你恨MySQL依然是Oracle家的东西，可以考虑越来越多人用的，语法和Oracle很像的Postgresql。
 
-**NOSQL数据库**: 国内用的比较多的还是[Redis](www.redis.io)和MongoDB。Redis更像一个数据结构服务器，暴露各种数据结构的专有API。而MongoDB将数据存成BSON格式，也提供类似SQL的查询语句，更像一个schema-less的数据库。
+**NOSQL数据库**: 国内用的比较多的还是[Redis](http://www.redis.io)和MongoDB。Redis更像一个数据结构服务器，暴露各种数据结构的专有API。而MongoDB将数据存成BSON格式，也提供类似SQL的查询语句，更像一个schema-less的数据库。
 
 **数据库连接池**: Apache DBCP本来一统江湖，现在被人批评又慢又复杂，所以有了[Tomcat JDBC](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html)，另外温少的Druid也是一个选择。
 
@@ -63,10 +63,10 @@
 
 **Logging**: [Slf4j](http://www.slf4j.org/)作为入口，早就替代了Apache Common Logging了，下面的实现Log4j 1.x 被批判太多同步方法太慢，Log4j作者的后作Logback就好很多了，但社区似乎不甘心log在一家QOS公司手里，又在推动log4j2.0的发展，目前还是beta版。另外选择[Logstash](http://logstash.net/)做日志的中央式处理。
 
-最后，[Freemarker](http://www.freemarker.org/)虽然不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。HttpClient用[Apache HttpClient](http://hc.apache.org/)还是用JDK自带的要看情况，简单的用JDK，需要keep alive什么的用Apache。
+最后，[Freemarker](http://www.freemarker.org/)虽然不用来做页面Template，平时用来生成点东西也不错的。 [JodaTime](http://joda-time.sourceforge.net/)这种要直接加入JDK的就不多说它了。HttpClient建议用[Apache HttpClient](http://hc.apache.org/)好过JDK自带。
 
 ## 5. Test
-**Unit Test**： [JUnit](http://www.junit.org/)始终是正统，TestNG的功能如测试用例分组它也慢慢支持了。
+**Unit Test**： [JUnit](http://www.junit.org/)始终是正统，TestNG的功能如测试用例分组它也慢慢支持了。[AssertJ](http://joel-costigliola.github.io/assertj/) 是目前最好的Assert语句库。
 
 **Mock**： [Mockito](http://code.google.com/p/mockito/)的API比老牌的EasyMock更为优雅，而[PowerMock](http://code.google.com/p/powermock/)则能配合Mockito完成static方法，函数内部new 出来的对象这些Mockito做不了的mock。
 
@@ -77,7 +77,7 @@
 ## 6. Development Environment
   JDK6这样没什么兼容性问题又成熟得一塌糊涂的版本建议大家都升级吧。JDK7也不错，有G1垃圾收集器和Try-Catch新语法的语法糖。 
 
-  用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。
+  用[Jetty7](http://www.eclipse.org/jetty/)是因为它的嵌入式版本做得好，集成测试不用部署直接就开跑了。开发时一般也不用Eclipse插件，直接自己在代码里启动了，省下打包拷贝War文件的时间。Tomcat现在也有嵌入式版本了，而Jetty最新版要JDK7。
 
   用[H2 Database](http://www.h2database.com/)，既是嵌入式的，又可以持久化到文件用Web Console查看，性能还是嵌入式中最好的。
 
