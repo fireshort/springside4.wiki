@@ -23,11 +23,11 @@
 
   Idle连接的处理方式：
   1. 当大于maxIdle后，连接return到池时会被直接释放。    
-  2. 清理线程每隔timeBetweenEvictionRunsMillis运行一次(默认5秒，如果设置为\<0时则清理线程不运行)，检查所有idle连接:      
-a.当idle连接数 \> minIdle数，检查每个idle连接，如果它的idle时间超过minEvictableIdleTimeMillis(默认60秒)则释放    
+  2. 清理线程每隔timeBetweenEvictionRunsMillis运行一次(默认5秒，如果设置为\<0时则清理线程不运行):         
+a.如果当前idle连接数 \> minIdle数，检查每个idle连接，如果它的idle时间超过minEvictableIdleTimeMillis(默认60秒)则释放    
 b.如果设置了testOnIdle=true(默认为false)以及validationQuery(如select 1 for mysql/h2/postsql, select 1 from dual for Oracle)，则会对每个idle连接执行validate语句进行校验。
 
-因为MySQL也会在服务端将idle过久的连接断掉，所以如果使用MySQL，要在连接池端处理好Idle。这里与DBCP略有不同，如果还想按minEvictableIdleTimeMillis回收，必须将minIdle值设为0，让它每次都对所有连接进行idle时间校验。另外timeBetweenEvictionRunsMillis和minEvictableIdleTimeMillis的值也可以适当调整。另外DBCP中的numTestsPerEvictionRun属性已失效，会对全部连接进行测试。
+因为MySQL也会在服务端将idle过久的连接断掉，所以如果使用MySQL，要在连接池端处理好idle连接。这里与DBCP略有不同，如果还想按minEvictableIdleTimeMillis回收，必须将minIdle值设为0，让它每次都对所有连接进行idle时间校验。另外timeBetweenEvictionRunsMillis和minEvictableIdleTimeMillis的值也可以适当调整。另外DBCP中的numTestsPerEvictionRun属性已失效，会对全部连接进行测试。
 
   为了防止应用忘记把连接还到连接池，可以设置removeAbandoned(默认为false)，借出连接超过removeAbandonedTimeout(默认60秒)的连接就会被干掉，也是在前面的清理线程中进行检查。
 
