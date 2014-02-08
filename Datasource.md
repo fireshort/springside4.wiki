@@ -12,24 +12,24 @@
 			<!-- Connection Pooling Info -->
 			<property name="maxActive" value="${jdbc.pool.maxActive}" />
 			<property name="maxIdle" value="${jdbc.pool.maxIdle}" />
-			<property name="maxIdle" value="0" />
+			<property name="minIdle" value="0" />
 			<property name="defaultAutoCommit" value="false" />
 		</bean>
 ```
 
-  defaultAutoCommit=false好像是必须设置的，否则事务好像会不灵光。maxActive和maxIdle的默认值是100，minIdle的默认值是10，建议设为0以免浪费。
+  defaultAutoCommit=false好像是必须设置的，否则事务好像会不灵光。maxActive和maxIdle的默认值是100，可按需设置。minIdle的默认值是10，建议设为0以免浪费。
 
-  maxWait(默认30秒)，如果池里已没有连接，会尝试等待一下，等到30秒才抛错。
+  maxWait(默认30秒)，如果池里已没有连接可用，会尝试等待一下，等到30秒才抛错。
 
   Idle连接的处理方式：
-  1. 当大于maxIdle后，连接return到池时直接丢弃。    
+  1. 当大于maxIdle后，连接return到池时会被直接释放。    
   2. 清理线程每隔timeBetweenEvictionRunsMillis运行一次(默认5秒，如果设置为\<0时则清理线程不运行)，检查所有idle连接:      
-a.当idle连接数 \> minIdle数，每个idle连接的idle时间超过minEvictableIdleTimeMillis(默认60秒)则回收    
-b.如果设置了testOnIdle=true(默认为false)以及validationQuery(如select 1 for mysql/h2/postsql, select 1 from dual for Oracle)，则会执行validate语句。
+a.当idle连接数 \> minIdle数，检查每个idle连接，如果它的idle时间超过minEvictableIdleTimeMillis(默认60秒)则释放    
+b.如果设置了testOnIdle=true(默认为false)以及validationQuery(如select 1 for mysql/h2/postsql, select 1 from dual for Oracle)，则会对每个idle连接执行validate语句进行校验。
 
-因为MySQL也会在服务端将idle过久的连接断掉，所以如果使用MySQL，要在连接池端处理好Idel。这里与DBCP略有不同，如果还想按minEvictableIdleTimeMillis回收，必须将minIdle值设为0，让它每次都校验。另外timeBetweenEvictionRunsMillis和minEvictableIdleTimeMillis的值也可以适当调整。另外DBCP中的numTestsPerEvictionRun属性已失效，会执行全部测试。
+因为MySQL也会在服务端将idle过久的连接断掉，所以如果使用MySQL，要在连接池端处理好Idle。这里与DBCP略有不同，如果还想按minEvictableIdleTimeMillis回收，必须将minIdle值设为0，让它每次都对所有连接进行idle时间校验。另外timeBetweenEvictionRunsMillis和minEvictableIdleTimeMillis的值也可以适当调整。另外DBCP中的numTestsPerEvictionRun属性已失效，会对全部连接进行测试。
 
-  防止应用忘记return connection to pool，可以设置removeAbandoned(默认为false)，借出Connection超过60秒(removeAbandonedTimeout)的连接就会被干掉，也是在清理线程中执行。
+  为了防止应用忘记把连接还到连接池，可以设置removeAbandoned(默认为false)，借出连接超过removeAbandonedTimeout(默认60秒)的连接就会被干掉，也是在前面的清理线程中进行检查。
 
 还有[Tomcat JDBC的新feature](http://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html#Tomcat_JDBC_Enhanced_Attributes)可供进一步阅读。
 
