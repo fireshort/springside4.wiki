@@ -116,13 +116,28 @@ aggregationMethod = average
 C:\Python27\Scripts\Whisper-* 脚本，可以对Whisper文件 查看、更新、Info、 在retention更改后重新更改大小。
 
 ### 5. DashBoard
-官方的DashBoard不算太好，因此有下列的替代品:
-1. [Grafana] (http://grafana.org/)  和ElasticSearch的Kabana同一个风格，是目前最好的DashBoard。
-2. [Descartes](https://github.com/obfuscurity/descartes)是Graphite的维护者Jason Dixon 做的一个替代官方DashBoard，Ruby编写。       
+#### 5.1 overview
+官方的DashBoard不算太好，因此有下列的替代品:    
+1. [Grafana] (http://grafana.org/)  和ElasticSearch的Kibana同一个风格，是目前最好的DashBoard。
+2. 其他的Dashboard都不太好，比如[Descartes](https://github.com/obfuscurity/descartes)是Graphite的维护者Jason Dixon 做的一个替代官方DashBoard，Ruby编写。[三方的Dashboard小结](http://dashboarddude.com/blog/2013/01/23/dashboards-for-graphite/)     
 3. 自己定制一个动态页面，用URL嵌入Graphite吐出来的图片。    
-4. 获取Graphite的Json，在浏览器用D3.js引擎重新渲染，[Giraffe](https://github.com/kenhub/giraffe)是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)，当然，也可以完全自己用D3.js定制。
+4. 获取Graphite的Json，在浏览器用D3.js引擎重新渲染，[Giraffe](https://github.com/kenhub/giraffe)是一个典型的实现，[Demo](http://kenhub.github.io/giraffe/#dashboard=Demo&timeFrame=1d)，当然，也可以完全自己用D3.js定制。    
 
-[三方的Dashboard小结](http://dashboarddude.com/blog/2013/01/23/dashboards-for-graphite/)
+Grafana既有用户体验良好的Dashboard，也支持用户动态创建编辑保存DashBoard，是最省心省力的选择。
+
+#### 5.2 Grafana
+#### 5.2.1 安装
+Grafana是一个纯粹的html/js 应用，丢进任何Web容器里即可。不过Grafana需要ajax 查询Graphite-Web内容，会有跨域访问的限制，需要修改Graphite Web的容器支持跨域访问，不过我的做法是直接把Grafana丢进Graphite Web的Content里，修改一下Url Mapping文件。
+
+Grafana目前的版本更新非常迅速，可经常留意。
+
+#### 5.2.2 Tips
+* 它要求ElasticsSearch来存储多个DashBoard的定义文件，如果实在没有装ElasticSearch，也可以JSON文件的干活，Export出JSON文件，然后上传回它的目录。
+* 可选择白色风格的DashBoard。
+* 和Kibana一样，在时间轴上拖拉一段时间来细化时间的选择是最炫的演示效果。
+* 如果需要动态的DashBoard，也可以用javascript来实现。
+* Template也是它的一大功能。
+
 
 ### 6. HA 与 Scalable
 [Clustering Graphite Blog](http://bitprophet.org/blog/2013/03/07/graphite/)
