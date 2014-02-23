@@ -1,5 +1,5 @@
 ### 1. 介绍
-Graphite是一个Github项目，没有自己的独立域名网站，文档也host在专门存放文档的网站上。
+[Graphite](https://github.com/graphite-project/)是一个Github项目，没有自己的独立域名网站，文档也host在专门存放文档的网站上。
 * 新官方文档 http://graphite.readthedocs.org
 * 旧官方文档 http://graphite.wikidot.com
 * [The Architecture of Open Source Applications: Graphite](http://www.aosabook.org/en/graphite.html)
