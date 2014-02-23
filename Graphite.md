@@ -136,7 +136,8 @@ Grafana目前的版本更新非常迅速，可经常留意。
 * 可选择白色风格的DashBoard。
 * 和Kibana一样，在时间轴上拖拉一段时间来细化时间的选择是最炫的演示效果。
 * 如果需要动态的DashBoard，也可以用javascript来实现。[Scripted dashboards](https://github.com/torkelo/grafana/wiki/Scripted-dashboards)
-* Templating也是它的一大功能，比如可以快速切换多台服务器。[Templating](https://github.com/torkelo/grafana/wiki/Getting-started#wiki-templating)
+* Templating也是它的一大功能，比如可以快速切换多台服务器，[Templating](https://github.com/torkelo/grafana/wiki/Getting-started#wiki-templating)。
+* 一些界面相关的function，图形设置里已直接支持，不需要再写成function，比如Legends和Threshold。
 
 
 ### 6. HA 与 Scalable
