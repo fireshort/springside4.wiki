@@ -132,13 +132,14 @@ Grafana是一个纯粹的html/js 应用，丢进任何Web容器里即可。不�
 Grafana目前的版本更新非常迅速，可经常留意。
 
 #### 5.2.2 Tips
-* 它要求ElasticsSearch来存储多个DashBoard的定义文件，如果实在没有装ElasticSearch，也可以JSON文件的干活，Export出JSON文件，然后上传回它的目录。
-* 一般人不喜欢黑色，可选择白色风格的DashBoard。
+* 它要求ElasticsSearch来存储多个DashBoard的定义文件，如果实在没有装ElasticSearch，也可以JSON文件的干活，Export出JSON文件(Save
+->Advanced->Export Schema)，然后上传回它的/app/dashboards目录。
+* 一般人不喜欢黑色，可选择白色风格的DashBoard，在右上角的DashBoard Configuration里选择style为light。
 * 和Kibana一样，在时间轴上拖拉一段时间来细化时间的选择是最炫的演示效果。
 * 如果需要动态的DashBoard，也可以用javascript来实现。[Scripted dashboards](https://github.com/torkelo/grafana/wiki/Scripted-dashboards)
 * Templating也是它的一大功能，比如可以快速切换多台服务器，[Templating](https://github.com/torkelo/grafana/wiki/Getting-started#wiki-templating)。
 * 一些界面相关的function，图形设置里已直接支持，不需要再写成function，比如Legends，Threshold，draw null as zero。
-* Y轴智能单位，比如Kb,Mb,Gb自动转换。
+* Y轴智能单位支持ms和byte的智能转换，比如转换为Kb,Mb,Gb。
 
 
 ### 6. HA 与 Scalable
