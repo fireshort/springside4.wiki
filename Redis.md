@@ -4,7 +4,7 @@
 ### 1.1 资料
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费。
 * [作者Antirez的博客] (http://antirez.com/)，[Antirez维护的Redis推特](https://twitter.com/redisfeed)。
-* [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学的翻译。
+* [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学的翻译，同时还有Redis官网几篇重要文档的翻译。
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是huangz同学的巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
 * [NoSQL Fan里的Redis分类] (http://blog.nosqlfan.com/topics/redis)
@@ -208,7 +208,7 @@ redis-benchmark -t SET -c 100 -n 10000000 -r 10000000 -d 256
 * 其他需要考虑的内存包括：    
   1.AOF rewrite过程中对新写入命令的缓存(rewrite结束后会merge到新的aof文件)，留意"Background AOF buffer size: 80 MB"的字样。    
   2.负责与Slave同步的Client的缓存，默认设置master需要为每个slave预留不高于256M的缓存(见5.1持久化)。
-* 当最大内存到达时，按照配置的Policy进行处理， 默认策略为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。
+* 当最大内存到达时，按照配置的Policy进行处理， 默认策略为volatile-lru，对设置了expire time的key进行LRU清除(不是按实际expire time)。如果沒有数据设置了expire time或者policy为noeviction，则直接报错，但此时系统仍支持get之类的读操作。 另外还有几种policy，比如volatile-ttl按最接近expire time的，allkeys-lru对所有key都做LRU。见Redis的文档：[Redis as an LRU cache](http://redis.io/topics/lru-cache)
 
 ###4.2 内存占用
 * 测试表明，string类型需要90字节的额外代价，就是说key 1个字节，value 1个字节时，还是需要占用92字节的长度，而上面的benchmark的记录就占用了367个字节。其他类型可根据文档自行计算或实际测试一下。
@@ -216,14 +216,19 @@ redis-benchmark -t SET -c 100 -n 10000000 -r 10000000 -d 256
 * Redis内部用了[ziplist](http://www.redisbook.com/en/latest/compress-datastruct/ziplist.html)/[intset](http://www.redisbook.com/en/latest/compress-datastruct/intset.html)这样的压缩结构来减少hash/list/set/zset的存储，默认当集合的元素少于512个且最长那个值不超过64字节时使用，可配置。
 * 用make 32bit可以编译出32位的版本，每个指针占用的内存更小，但只支持最大4GB内存。
 
-###4.4 水平分区，Sharding
+###4.4 水平分区，Sharding，Partition
+* Redis文档：[Partitioning](http://redis.io/topics/partitioning)
 * 其实，大内存加上垂直分区也够了，不一定非要沙丁一把。
 * Jedis支持在客户端做分区，局限是不能动态re-sharding， 有分区的master倒了，不能减少分区必须用slave顶上。要增加分区的话，呃.....
 * antire在博客里提到了[Twemproxy](http://www.antirez.com/news/44)，一个Twitter写的Proxy，但它在发现节点倒掉后，只会重新计算一致性哈希环，把数据存到别的master去，而不是集成Sentinel指向新由slave升级的master，像Memcached一样的做法也只适合做Cache的场景。
 
-Redis-Cluster是今年工作重点，支持automatic re-sharding， 采用和Hazelcast类似的算法，总共有N个分区(eg.N=1024)，每台Server负责若干个分区。
-* 在客户端先hash出key 属于哪个分区，随便发给一台server，server会告诉它真正哪个Server负责这个分区，缓存下来，下次还有该分区的请求就直接发到地儿了。
+Redis-Cluster在3.0版发布，支持自动re-sharding，Redis文档：[集群教程](http://redis.readthedocs.org/en/latest/topic/cluster-tutorial.html)
+*  采用和Hazelcast类似的算法，总共有N个分区(eg.N=1024)，每台Server负责若干个分区，而且在Server间共享此信息，而不是像Memcached那样每台Server直接在一致性哈希环上占一块地方。
+* 在客户端先用一致性哈希出key 属于哪个分区，随便发给一台server，server会告诉它真正哪个Server负责这个分区，客户端缓存下来，下次还有该分区的请求就直接发到地儿了。
 * Re-sharding时，会将某些分区的数据移到新的Server上，完成后各Server周知分区<->Server映射的变化，因为分区数量有限，所以通讯量不大。 在迁移过程中，客户端缓存的依然是旧的分区映射信息，原server对于已经迁移走的数据的get请求，会返回一个临时转向的应答，客户端先不会更新Cache。等迁移完成了，就会像前面那样返回一条永久转向信息，客户端更新Cache，以后就都去新server了。
+* 目前问题：1. 事务和Lua脚本如果涉及到不同分区的Key如何解决，2. 创建Cluster Node的命令是Ruby写的，要有Ruby才能跑。
+
+
 
 ## 5. 高可用性
 
