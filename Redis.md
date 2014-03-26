@@ -358,7 +358,7 @@ Jedis正在集成sentinel，已经支持了sentinel的一些指令，但还没�
 Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http://www.antirez.com/news/33)。
 
 ### 5.5 Geographic Replication
-没有特别支持，依然用Master Slave复制，[3Scale想出了诸如用压缩的SSH隧道降低传输量等方法](http://3scale.github.io/2012/07/25/fun-with-redis-replication/)。
+依然用Master Slave复制，支持Active-Standby模式的Geographic Replication，主要用于容灾数据恢复，或者在site1倒掉时，启动备用系统指向备库。[3Scale想出了诸如用压缩的SSH隧道降低传输量等方法](http://3scale.github.io/2012/07/25/fun-with-redis-replication/)，可以设置远端的Slave的优先级为0，则site2上的slave永远不会被选举成master，master只会在site1的slave中产生。
 
 ## 6. 运维
 
@@ -439,6 +439,7 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
  
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里：
 * https://github.com/MSOpenTech/redis/tree/2.6/bin/release
+× https://github.com/msopenTech/redis/tree/2.8.4_msopen
 
 ## 9. 单元测试、集成测试
 [NoSQL Unit](https://github.com/lordofthejars/nosql-unit) 是使用了Redis的项目的福音，它提供三个功能：
