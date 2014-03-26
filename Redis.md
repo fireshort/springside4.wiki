@@ -1,4 +1,4 @@
-版本：V3.0.4 2014-1-16 ([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)，针对Redis 2.6版。
+版本：V3.1 2014-3-36 ([@江南白衣](http://weibo.com/calvin1978)版权所有，转载请保留出处)，针对Redis 2.8版。
 
 ## 1. Overview
 ### 1.1 资料
@@ -15,14 +15,14 @@
 
 丰富的数据结构，超越了一般的Key-Value数据库而被认为是一个数据结构服务器。组合各种结构，限制Redis用途的是你自己的想象力，作者自己捉刀写的[用途入门](http://oldblog.antirez.com/post/take-advantage-of-redis-adding-it-to-your-stack.html)。
 
-因为是个人作品，Redis目前只有2.3万行代码，Keep it simple的死硬做法，使得普通公司而不需淘宝那个级别的文艺公司也可以吃透它。
+因为是个人作品，Redis2.6版只有2.3万行代码，Keep it simple的死硬做法，使得普通公司而不需淘宝那个级别的文艺公司也可以吃透它。
 [Redis宣言](http://oldblog.antirez.com/post/redis-manifesto.html)就是作者的自白，我最喜欢其中的“代码像首诗”，”设计是一场与复杂性的战斗“，“Coding是一件艰苦的事情，唯一的办法是享受它。如果它已不能带来快乐就停止它。为了防止这一天的出现，我们要尽量避免把Redis往乏味的路上带。”
 
-让人又爱又恨的单线程架构，使得代码不用处理平时最让人头痛的并发而大幅简化，也不用老是担心作者的并发有没有写对，但也带来CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
+让人又爱又恨的单线程架构，使得代码不用处理平时最让人头痛的并发而大幅简化，也不用老是担心作者的并发有没有写对，但也带来单CPU的瓶颈，而且单线程被慢操作所阻塞时，其他请求的延时变得不确定。
 
 那Redis不是什么？
 * Redis 不是Big Data，数据都在内存中，无法以T为单位。
-* 在Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力。
+* 在Redis 3.0的Redis-Cluster发布并被稳定使用之前，Redis没有真正的平滑水平扩展能力。
 * Redis 不支持Ad-Hoc Query，提供的只是数据结构的API，没有SQL一样的查询能力。
 
 ### 1.3 Feature速览
@@ -30,13 +30,13 @@
 * 五种数据结构：String / Hash / List / Set / Ordered Set。
 * 数据过期时间支持。
 * 不完全的事务支持。
-* 服务端脚本：使用Lua Script编写，类似存储过程的作用。
-* PubSub：捞过界的消息一对多发布订阅功能，起码Redis-Sentinel使用了它。
+* 服务端脚本：使用Lua Script编写，作用类似存储过程。
+* PubSub：捞过界的消息一对多发布订阅功能，起码Redis-Sentinel在使用它。
 * 持久化：支持定期导出内存的Snapshot 与 记录写操作日志的Append Only File两种模式。
-* Replication：Master-Slave模式，Master可连接多个只读Slave，暂无专门的Geographic Replication支持。
-* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave，独立的仲裁节点模式有效防止脑裂。
+* Replication：Master-Slave模式，Master可连接多个只读Slave，Geographic Replication也只支持Active-Standby。
+* Fail-Over：Redis-Sentinel节点负责监控Master节点，在master失效时提升slave。
 * Sharding：开发中的Redis-Cluser。
-* 动态配置：所有参数可用命令行动态配置不需重启，并重新写回配置文件中，对云上的大规模部署非常合适。
+* 动态配置：所有参数可用命令行动态配置不需重启，2.8版可以重新写回配置文件中，对云上的大规模部署非常合适。
 
 ### 1.4 八卦
 * 作者是意大利的Salvatore Sanfilippo(antirez)，又是VMWare大善人聘请了他专心写Redis。
@@ -47,7 +47,7 @@
 
 ## 2. 数据结构
 ### 2.1 Key
-* Key 不能太长，比如1024字节，但antirez也不喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:1234:reply.to"。
+* Key 不能太长，比如1024字节，但antirez也不喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:12345:reply.to"。
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "keys a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9 过期数据清除。
