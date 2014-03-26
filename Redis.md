@@ -469,6 +469,7 @@ Windows版本方便对应用的本地开发调试，但Redis并没有提供，�
 * [日本微信](http://tech.naver.jp/blog/?p=1420) ，Redis在前负责异步Job Queue和O(n)的数据，且作为O(n*t)数据的cache，HBase在后，负责O(n*t)数据， n是用户，t是时间。
 * [StackOverflow] (http://highscalability.com/blog/2011/3/3/stack-overflow-architecture-update-now-at-95-million-page-vi.html) ，2 Redis servers for distribute caching，好穷好轻量。 
 * [Github](https://github.com/blog/530-how-we-made-github-fast)，任务系统[Resque](http://github.com/defunkt/resque)的存储。
+* [Digg](http://www.fastcolabs.com/3014663/open-company/inside-the-tech-stack-digg-used-to-replace-google-reader)，用来做页面计数器之类的。
 * [Discourge](https://github.com/discourse/discourse)，号称是为下一个十年打造的论坛系统， We use Redis for our job queue, rate limiting, as a cache and for transient data，刚好和我司的用法一样。
 * 情色网站 YouPorn，使用 Redis 进行数据存储，Redis 服务器每秒处理30万个页面请求，每小时会记录8-15GB数据。
 
