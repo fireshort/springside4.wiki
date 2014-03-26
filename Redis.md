@@ -49,6 +49,7 @@
 ### 2.1 Key
 * Key 不能太长，比如1024字节，但antirez也不喜欢太短如"u:1000:pwd"，要表达清楚意思才好。他私人建议用":"分隔域，用"."作为单词间的连接，如"comment:12345:reply.to"。
 * [Keys](http://redis.readthedocs.org/en/latest/key/keys.html)，返回匹配的key，支持通配符如 "keys a*" 、 "keys a?c"，但不建议在生产环境大数据量下使用。
+* [SCAN][http://redis.readthedocs.org/en/latest/key/scan.html]命令，针对Keys的改进，支持分页查询Key。在迭代过程中，Keys有增删怎么办？要锁定写操作么？--不会，不做任何保证，撞大运，甚至同一条key可能会被返回多次。
 * [Sort] (http://redis.readthedocs.org/en/latest/key/sort.html)，对集合按数字或字母顺序排序后返回或另存为list，还可以关联到外部key等。因为复杂度是最高的O(N+M*log(M))(N是集合大小，M 为返回元素的数量)，有时会安排到slave上执行。
 * [Expire](http://redis.readthedocs.org/en/latest/key/expire.html)/[ExpireAt](http://redis.readthedocs.org/en/latest/key/expireat.html)/[Persist](http://redis.readthedocs.org/en/latest/key/persist.html)/[TTL](http://redis.readthedocs.org/en/latest/key/ttl.html)，关于Key超时的操作。默认以秒为单位，也有p字头的以毫秒为单位的版本， Redis的内部实现见2.9 过期数据清除。
 
@@ -135,7 +136,7 @@ Redis2.6内置的[Lua Script支持](http://redis.readthedocs.org/en/latest/scrip
 * [Lua](http://www.lua.org/)自称是在Script语言里关于快的标准，Redis选择了它而不是流行的JavaScript。
 * 因为Redis的单线程架构，整个Script默认是在一个事务里的。 
 * Script里涉及的所有Key尽量用变量，从外面传入，使Redis一开始就知道你要改变哪些key，为了日后做水平分区做准备。如果涉及的key在不同服务器......
-* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以任何时候执行返回的哈希值都是一样的。
+* Eval每次传输一整段Script比较费带宽，可以先用[Script Load](http://redis.readthedocs.org/en/latest/script/script_load.html)载入script，返回哈希值。然后用[EvalHash](http://redis.readthedocs.org/en/latest/script/evalsha.html)执行。因为就是SHA-1，所以任何时候执行返回的哈希值都是一样的。Replicate时，2.6版还是会传整段Script到Slave，2.8版改进了。
 * 内置的Lua库里还很贴心的带了CJSON，可以处理json字符串。
 * Script一旦执行则不容易中断，中断了也会有不可知后果，因此最好在开发环境充分测试了再上线。
 * 一段用Redis做Timer的示例代码，下面的script被定期调用，从以触发时间为score的sorted set中取出已到期的Job，放到list中给Client们blocking popup。
@@ -374,7 +375,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 #### 6.3.1 三条路
 * 可以配置文件中编写。
 * 可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888。
-* 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且在新版本里还可以执行 [Config Rewrite](http://antirez.com/news/54) 将改动写回到文件中，不过全部默认值都会打印出来，可能会破坏掉原来的文件的排版，注释。
+* 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且在2.8版里还可以执行 [Config Rewrite](http://redis.readthedocs.org/en/latest/server/config_rewrite.html) 将改动写回到文件中，原配置文件里有的项会就地更改，没有的项而且不是默认值的，写在文件最后。如果写入过程中crash，所有修改都不会发生。
 
 #### 6.3.2 安全保护    
 * 在配置文件里设置密码：requirepass foobar。 
@@ -485,27 +486,33 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 ### 11.3 Showcase中的Demo
 计有Session，Counter，Scheduler 与 Master Elector四款。
 
+## 12. What is new in Redis 2.8
+* [SCAN][http://redis.readthedocs.org/en/latest/key/scan.html]命令，分页匹配遍历所有的Key。
+* [NEW] EVALSHA can now be replicated as such, without requiring to be expanded to a full EVAL for the replication link, 节约了同步的带宽。
+* [CONFIG REWRITE][http://redis.readthedocs.org/en/latest/server/config_rewrite.html] 将命令行动态改变的配置写回到配置文件。
+
 ## 附录
 ### 附录1： 对redis.conf默认配置的修改
 #### Master上
-* daemonize no ->  yes ，启动daemonize模式，注意如果用daemon工具启动redis-server时设回false。
+* maxmemory，设置为可用内存的一半.
 * logfile stdout -> /var/log/redis/redis.log ，指定日志文件
-* 注释掉RDB的所有触发规则，在Master不保存RDB文件。
-* dir ./ -> /var/data/redis，指定持久化文件及临时文件目录.
-* maxmemory，设置为可用内存/2.
-* (可选)appendonly no->yes，打开AOF文件.
+* dir ./ -> /var/lib/redis，指定持久化文件及临时文件目录.
+* (可选)daemonize no ->  yes ，启动daemonize模式，注意如果用daemon工具启动redis-server时设回false。
+* appendonly no->yes，打开AOF文件.
 * auto-aof-rewrite-percentage 100, 综合考虑硬盘大小，可接受重启加载延时等尽量的大，减少AOF rewrite频率.
 * auto-aof-rewrite-min-size 64mb，同上，起码设为5G.
-* client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新进行全同步。
+*(可选)注释掉RDB的所有触发规则，在Master不保存RDB文件。
+*  client-output-buffer-limit slave 256mb 64mb 60. 考虑Traffic及Slave同步是RDB加载所需时间，正确设置避免buffer撑爆client被关掉后又要重新进行全同步。
 * 安全配置，可选。
 
 #### Slave上
-* 设置RDB保存频率，因为RDB只作为Backup工具，只保留15分钟的规则，设置为15分钟保存一次就够了save 900 1。 
-* (可选)slaveof 设置master地址，也可动态设定。
+* 设置RDB保存频率，因为RDB只作为Backup工具，设置为30分钟保存一次就够了save 1800 1。 
 * repl-timeout 60, 适当加大比如120，避免master实际还没倒掉就认为master倒了。
+* (可选)slaveof 设置master地址，也可动态设定。
 
 ### 附录2：版本变更历史
-* 3.0.1版-3.0.3版 2013-8-1，在微博发布后反应良好，持续修改。
+* 3.1版 20 2014-3-24 增加Redis 2.8内容
+* 3.0.1版-3.0.3版 2013-8-1-2014-1-24，在微博发布后反应良好，持续修改。
 * 3.0版 2013-6-29，在公司Workshop后修订，提高wiki的可读性而不只是简单的记录知识点。
 
 ### 附录3：其他参考资料
