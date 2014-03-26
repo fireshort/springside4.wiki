@@ -502,7 +502,6 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 * Masters can stop accepting writes if not enough slaves with a given maximum latency are connected. 默认为0.
 * Slaves explicitly ping masters now, a master is able to detect a timed out slave independently??
 * When instance is turned from slave to master now inherits the old master replication offset when possible. This improves the Sentinel failover procedure.
-redis-cli now supports a new --intrinsic-latency mode that is able to meter the latency of a system due to kernel / hypervisor. How to use it is explained at http://redis.io/topics/latency.
 
 
 ## 附录
