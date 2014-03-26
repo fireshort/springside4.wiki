@@ -501,7 +501,6 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 
 * PUBSUB command for Pub/Sub introspection capabilities.
 * Masters can stop accepting writes if not enough slaves with a given maximum latency are connected. 默认为0.
-* When instance is turned from slave to master now inherits the old master replication offset when possible. This improves the Sentinel failover procedure.
 
 
 ## 附录
