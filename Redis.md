@@ -375,7 +375,7 @@ Redis作者也在博客里抱怨[怎么没有人做Dynamo-style 的client](http:
 #### 6.3.1 三条路
 * 可以配置文件中编写。
 * 可以在启动时的命令行配置，redis-server --port 7777 --slaveof 127.0.0.1 8888。
-* 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且在2.8版里还可以执行 [Config Rewrite](http://redis.readthedocs.org/en/latest/server/config_rewrite.html) 将改动写回到文件中，原配置文件里有的项会就地更改，没有的项而且不是默认值的，写在文件最后。如果写入过程中crash，所有修改都不会发生。
+* 云时代大规模部署，把配置文件满街传显然不是好的做法， 可以用redis-cli执行[Config Set](http://redis.readthedocs.org/en/latest/server/config_set.html)指令， 修改所有的参数，达到维护人员最爱的不重启服务而修改参数的效果，而且新里还可以执行 [Config Rewrite](http://redis.readthedocs.org/en/latest/server/config_rewrite.html) 将改动写回到文件中，原配置文件里有的项会就地更改，新的项而且不是默认值的，写在文件最后。如果写入过程中crash，所有修改都不会发生。
 
 #### 6.3.2 安全保护    
 * 在配置文件里设置密码：requirepass foobar。 
@@ -487,9 +487,23 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 计有Session，Counter，Scheduler 与 Master Elector四款。
 
 ## 12. What is new in Redis 2.8
-* [SCAN][http://redis.readthedocs.org/en/latest/key/scan.html]命令，分页匹配遍历所有的Key。
-* [NEW] EVALSHA can now be replicated as such, without requiring to be expanded to a full EVAL for the replication link, 节约了同步的带宽。
-* [CONFIG REWRITE][http://redis.readthedocs.org/en/latest/server/config_rewrite.html] 将命令行动态改变的配置写回到配置文件。
+* 全新的Sentinel实现，健壮性和需要自行实现的部分大幅减少。
+* [CONFIG REWRITE](http://redis.readthedocs.org/en/latest/server/config_rewrite.html)将命令行CONFIG SET动态改变的配置写回到配置文件。
+* [SCAN](http://redis.readthedocs.org/en/latest/key/scan.html)命令，分页匹配遍历所有的Key。
+* EVALSHA 可被直接Repliate，不需要翻译成EVAl，节约了Replicate的带宽。
+* 提升了Expired keys的收集算法，在CPU繁忙时也不会累积大量超时的Key??
+* 说了很久的半同步，Slave暂时断开时不需要做全同步。
+* 支持IPv6，并可绑定多个IP地址。
+* ps能分得清一台机器上的多个redis，或者是fork出来的bgrewrite/aofrewrite进程了，进程名会带上端口号和是否子进程的标识。
+
+其他没有使用或没搞懂的new feature：
+
+* PUBSUB command for Pub/Sub introspection capabilities.
+* Masters can stop accepting writes if not enough slaves with a given maximum latency are connected. 默认为0.
+* Slaves explicitly ping masters now, a master is able to detect a timed out slave independently??
+* When instance is turned from slave to master now inherits the old master replication offset when possible. This improves the Sentinel failover procedure.
+redis-cli now supports a new --intrinsic-latency mode that is able to meter the latency of a system due to kernel / hypervisor. How to use it is explained at http://redis.io/topics/latency.
+
 
 ## 附录
 ### 附录1： 对redis.conf默认配置的修改
