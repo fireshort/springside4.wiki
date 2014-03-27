@@ -494,7 +494,7 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 计有Session，Counter，Scheduler 与 Master Elector四款。
 
 ## 12. What is new in Redis 2.8
-* 全新的Sentinel实现，健壮性和需要自行实现的部分大幅减少。
+* 全新的Sentinel实现，Setinel会在配置文件持久化谁是master，也会让每台slave持久化新的mater，重新起来的节点如果错误的把自己当成maser，sentinel也会发出slaveof的指令纠正它，原来要自行实现的脚本都可以去掉了。
 * [CONFIG REWRITE](http://redis.readthedocs.org/en/latest/server/config_rewrite.html)将命令行CONFIG SET动态改变的配置写回到配置文件。
 * [SCAN](http://redis.readthedocs.org/en/latest/key/scan.html)命令，分页匹配遍历所有的Key。
 * EVALSHA 可被直接Repliate，不需要翻译成EVAl，节约了Replicate的带宽。
