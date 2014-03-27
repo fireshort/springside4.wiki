@@ -494,18 +494,18 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 计有Session，Counter，Scheduler 与 Master Elector四款。
 
 ## 12. What is new in Redis 2.8
-* 全新的Sentinel实现，Setinel会在配置文件持久化谁是master，也会让每台slave持久化新的mater，重新起来的节点如果错误的把自己当成maser，sentinel也会发出slaveof的指令纠正它，原来要自行实现的脚本都可以去掉了。
+* 全新的Sentinel实现，Setinel会在自己配置文件持久化谁是最新master，也会让每台redis-server持久化新的mater，重新起来的节点如果错误的把自己当成maser，sentinel也会发出slaveof的指令纠正它，原来要自行实现的脚本都可以去掉了。
 * [CONFIG REWRITE](http://redis.readthedocs.org/en/latest/server/config_rewrite.html)将命令行CONFIG SET动态改变的配置写回到配置文件。
 * [SCAN](http://redis.readthedocs.org/en/latest/key/scan.html)命令，分页匹配遍历所有的Key。
-* EVALSHA 可被直接Repliate，不需要翻译成EVAl，节约了Replicate的带宽。
+* EVALSHA ，用sha1执行的Lua脚本可被直接Replicate，不需要翻译成完整的Lua脚本再replicate，节约了Replicate的带宽。
 * 提升了Expired keys的收集算法，在CPU繁忙时也不会累积大量超时的Key??
 * 说了很久的半同步，Slave暂时断开时不需要做全同步。
 * 支持IPv6，并可绑定多个IP地址。
-* ps能分得清一台机器上的多个redis，或者是fork出来的bgrewrite/aofrewrite进程了，进程名会带上端口号和是否子进程的标识。
+* 进程名会带上端口号和是否子进程的标识，ps时能分得清一台机器上的多个redis，或者是fork出来的bgrewrite/bgrewriteaof进程了。
 
-其他没有使用或没搞懂的new feature：
+其他用不上的new feature：
 
-* PUBSUB command for Pub/Sub introspection capabilities.
+* PUBSUB 收取keyspace 更新信息.
 * Masters can stop accepting writes if not enough slaves with a given maximum latency are connected. 默认为0.
 
 
