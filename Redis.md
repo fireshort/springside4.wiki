@@ -499,9 +499,9 @@ Master Elector基于redis setNx()与expire()两个api实现，与基于Zookeeper
 * [SCAN](http://redis.readthedocs.org/en/latest/key/scan.html)命令，分页匹配遍历所有的Key。
 * EVALSHA ，用sha1执行的Lua脚本可被直接Replicate，不需要翻译成完整的Lua脚本再replicate，节约了Replicate的带宽。
 * 提升了Expired keys的收集算法，在CPU繁忙时也不会累积大量超时的Key??
-* 说了很久的半同步，Slave暂时断开时不需要做全同步。
+* 说了很久的半同步，Slave短时间断开后不需要做全同步。
 * 支持IPv6，并可绑定多个IP地址。
-* 进程名会带上端口号和是否子进程的标识，ps时能分得清一台机器上的多个redis，或者是fork出来的bgrewrite/bgrewriteaof进程了。
+* 进程名会带上端口号和是否子进程的标识，ps时能分得清一台机器上的多个redis，或者是fork出来的bgrewrite/bgrewriteaof字进程了。
 
 其他用不上的new feature：
 
