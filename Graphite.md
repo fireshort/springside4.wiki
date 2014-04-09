@@ -127,9 +127,14 @@ Grafana既有用户体验良好的Dashboard，也支持用户动态创建编辑�
 
 #### 5.2 Grafana
 #### 5.2.1 安装
-Grafana是一个纯粹的html/js 应用，丢进任何Web容器里即可。不过Grafana需要ajax 查询Graphite-Web内容，会有跨域访问的限制，需要修改Graphite Web的容器支持跨域访问，不过我的做法是直接把Grafana丢进Graphite Web的Content里，修改一下Url Mapping文件。
+Grafana是一个纯粹的html/js 应用，丢进任何Web容器里即可。不过Grafana需要ajax 查询Graphite-Web内容，会有跨域访问的限制，需要修改Graphite Web的容器支持跨域访问，不过我的做法是直接把Grafana丢进Graphite webapp目录，修改一下webapp\graphite\urls.py文件，比如添加一句
+···
+  ('^grafana/(?P<path>.*)$', 'django.views.static.serve', {'document_root' : settings.GRAPHITE_ROOT+'/webapp/grafana'}),
+···
 
 Grafana目前的版本更新非常迅速，可经常留意。
+
+再然后copy config.sample.js 成 config.js，就可以访问http://graphite/grafana/index.html 了
 
 #### 5.2.2 Tips
 * 它要求ElasticsSearch来存储多个DashBoard的定义文件，如果实在没有装ElasticSearch，也可以JSON文件的干活，Export出JSON文件(Save
