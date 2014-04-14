@@ -24,7 +24,7 @@ Cassandra还用到了一个辅助项目[Metrics Reporter Config](https://github.
 看Cassandra的Java Driver的Stress Application，就是很郁闷的自己在程序里解决上面2、3的问题，自己记录上一次的Counter和TPS，计算报告期内的Counter变化；自己先用一个对象缓存数据，然后自行输出到CSV和Console。
 
 ## 2. SpringSide改造
-结合[Statsd](https://github.com/etsy/statsd/)的做法，在Yammer Codahale Metircs的基础上重写:
+结合[Statsd](https://github.com/etsy/statsd/)的做法，在Yammer Codahale Metircs的基础上重写，其实两者一个最核心的差别，就是Statsd有一个报告期的概念，每次报告生成后数据清零:
 
 * Reporter机制，所有Reporter可共用一个Scheduler，触发时计算一次metrics值的Snapshot，然后在各个reporter间共享。暂时没有了JMXReporter。
 * Counter和Meter合一，Meter不再提供原来的所有rate值，只提供上一次report到现在的rate。
