@@ -12,10 +12,11 @@ Codehale有几种Metrics类型：
 向后报告的方式包括定期报告的如graphite, console, slf4j log，也有即时报告的如JMX(不建议用于生产环境)。各个reporter间独立Scheduler。
 
 ### 1.2 缺点
-1. 很多数据并不是我们想要的，白白计算白白浪费性能，比如meter里的所有数值，我们更常用的还是某一个长度可选的最近一段时间内的TPS。
-又比如HIsogram，方差对一般人来说不敏感，50%，75%, 90%, 95%, 98%, 99%, and 99.9% 也是太多了，最好可以自行配置需要的数值。
+1. 很多数据并不是我们想要的，白白计算白白浪费性能，Meter经常计算推导的1/5/15分钟值有点浪费，影响traffic，
+又比如Hisogram，方差对一般人来说不敏感，50%，75%, 90%, 95%, 98%, 99%, and 99.9% 也是太多了，最好可以自行配置需要的数值。
+2. 而且Meter里只有一个从开始到现在的Counter和Mean Rate，这种数据其实不能很好的解决服务重启，Long值达到最大值的情况，其实更好的是给一个每个报告期间内的TPS和Counter的变化值，在Graphite等后端更好处理。当然，长期的Counter和Mean Rate可以作为一个辅助数据同时提供。
+
 2. Reporter不能同时使用，ConsoleReporter计算一次值，GraphiteReporter再计算一次值。
-3. Meter经常计算推导的1/5/15分钟值有点浪费，影响traffic。
 
 ## 2. SpringSide改造
 结合[Statsd](https://github.com/etsy/statsd/)的做法，在Yammer Codahale Metircs的基础上重写:
@@ -24,4 +25,3 @@ Codehale有几种Metrics类型：
 * Counter和Meter合一，Meter不再提供原来的所有rate值，只提供上一次report到现在的rate。
 * Histogram，去除了方差，而50%，75%, 90%, 95%, 98%, 99%, and 99.9%变成可配置多个任意值。基本数据只存储上一次report到现在的数据。以后还可能支持设置采样算法，以及最大存储量限制。
 * Graphite，改变原来每条记录flush()一次，学习Collectd的Graphite Reporter，成为尽量buffer到足够大再flush()。以后可能增加健壮性，比如如果Graphite失效时本地临时缓存。
-
