@@ -11,6 +11,7 @@ Codehale有几种Metrics类型：
 
 向后报告的方式包括定期报告的如graphite, console, slf4j log，也有即时报告的如JMX(不建议用于生产环境)。各个reporter间独立Scheduler。
 
+[Metrics Spring](https://github.com/ryantenney/metrics-spring)支持Spring applicationContext.xml里定义Reporter，以及用\@Countered 这样的annotation定义方法，用AOP生成Counter
 
 Cassandra还用到了一个辅助项目[Metrics Reporter Config](https://github.com/addthis/metrics-reporter-config),支持用Yaml定义Reporter。
 
