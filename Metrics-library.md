@@ -11,14 +11,17 @@ Codehale有几种Metrics类型：
 
 向后报告的方式包括定期报告的如graphite, console, slf4j log，也有即时报告的如JMX(不建议用于生产环境)。各个reporter间独立Scheduler。
 
+
+Cassandra还用到了一个辅助项目[Metrics Reporter Config](https://github.com/addthis/metrics-reporter-config),支持用Yaml定义Reporter。
+
 ### 1.2 缺点
 1. 很多数据并不是我们想要的，白白计算白白浪费性能，Meter经常性计算推导的1/5/15分钟平均TPS值有点浪费，影响traffic，
 又比如Hisogram，方差对一般人来说不敏感，50%，75%, 90%, 95%, 98%, 99%, and 99.9% 也是太多了，最好可以自行配置需要的数值。
-2. Meter里只有一个从开始到现在的Counter和Mean Rate，这种数据其实不能很好的解决服务重启以及Long值达到最大值等情况，其实更多情况需要的是StatsD那种每个报告期内的Counter的变化值和TPS。(当然，长期的Counter和Mean Rate可以作为一个辅助数据同时提供。)
+2. Meter里只有一个从服务启动到现在的Counter和Mean Rate，这种数据其实不能很好的解决服务重启以及Long值达到最大值等情况，其实更多情况需要的是StatsD那种每个报告期内的Counter的变化值和TPS。(当然，启动到现在的Counter和平均Rate可以作为一个辅助数据同时提供)
 
-3. Reporter不能同时使用，ConsoleReporter计算一次值，GraphiteReporter再计算一次值。
+3. 多种Reporter同时使用的话，ConsoleReporter计算一次值，GraphiteReporter再计算一次值。
 
-看Cassandra的Java Driver的Stress Application，就是很郁闷的自己在程序里解决上面2、3的问题。
+看Cassandra的Java Driver的Stress Application，就是很郁闷的自己在程序里解决上面2、3的问题，自己记录上一次的Counter和TPS，计算报告期内的Counter变化；自己先用一个对象缓存数据，然后自行输出到CSV和Console。
 
 ## 2. SpringSide改造
 结合[Statsd](https://github.com/etsy/statsd/)的做法，在Yammer Codahale Metircs的基础上重写:
