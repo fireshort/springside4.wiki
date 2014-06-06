@@ -22,7 +22,7 @@ Cassandra还用到了一个辅助项目[Metrics Reporter Config](https://github.
 
 3. 多种Reporter同时使用的话，ConsoleReporter计算一次值，GraphiteReporter再计算一次值。
 
-看Cassandra的Java Driver的Stress Application，就是很郁闷的自己在程序里解决上面2、3的问题，自己记录上一次的Counter和TPS，计算报告期内的Counter变化；自己先用一个对象缓存数据，然后自行输出到CSV和Console。
+看Cassandra的Java Driver的Stress Application，就是很郁闷的自己在程序里解决上面2、3的问题，自己记录上一次的Counter和TPS，计算报告期内的Counter变化；也没有使用Reporter，而是自己先用一个对象缓存数据，然后自行输出到CSV和Console。
 
 ## 2. SpringSide改造
 结合[Statsd](https://github.com/etsy/statsd/)的做法，在Yammer Codahale Metircs的基础上重写，其实两者一个最核心的差别，就是Statsd有一个报告期的概念，每次报告生成后数据清零:
