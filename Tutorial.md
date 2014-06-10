@@ -1,4 +1,8 @@
 # CRUD页面教程
+## 0. 准备
+
+[基于SpringSide生成项目](https://github.com/springside/springside4/wiki/CreateNewProject)
+
 ## 1. 数据库设计
    在src/resouces/sql/h2/schema.sql 中手工编写创建表的sql。 
 
