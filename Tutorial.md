@@ -35,7 +35,7 @@ public class User extends IdEntity {
         //... getter and setter
 }
 ```
-   2.2 执行test中的JpaMapptingTest.java校验ORM配置正确。
+   2.2 执行test中的JpaMappingTest.java校验ORM配置正确。
 
    2.3 Spring的LocalContainerEntityManagerFactoryBean能自动扫描packagesToScan中的@Entity类，无需逐一配置。
 
