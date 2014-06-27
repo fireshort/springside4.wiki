@@ -76,7 +76,7 @@ Key-HashMap结构，相比String类型将这整个对象持久化成JSON格式�
 另一个用法是土法建索引。比如User对象，除了id有时还要按name来查询。可以有如下的数据记录:
 * (String) user:101 -> {"id":101,"name":"calvin"...}
 * (String) user:102 -> {"id":102,"name":"kevin"...}
-* (Hash) user:index-> "calvin"->101, "kevin" -> 102
+* (Hash) user:name:index-> "calvin"->101, "kevin" -> 102
 
 底层实现是[hash table](http://www.redisbook.com/en/latest/internal-datastruct/dict.html)，一般操作复杂度是O(1)，要同时操作多个field时就是O(N)，N是field的数量。
 
@@ -106,7 +106,7 @@ Set就是Set，可以将重复的元素随便放入而Set会自动去重，底�
 * [SInter](http://redis.readthedocs.org/en/latest/set/sinter.html)/[SInterStore](http://redis.readthedocs.org/en/latest/set/sinterstore.html)/[SUnion](http://redis.readthedocs.org/en/latest/set/sunion.html)/[SUnionStore](http://redis.readthedocs.org/en/latest/set/sunionstore.html)/[SDiff](http://redis.readthedocs.org/en/latest/set/sdiff.html)/[SDiffStore](http://redis.readthedocs.org/en/latest/set/sdiffstore.html)，各种集合操作。交集运算可以用来显示在线好友(在线用户 交集 好友列表)，共同关注(两个用户的关注列表的交集)。O(N)，并集和差集的N是集合大小之和，交集的N是小的那个集合的大小*2。
 
 ### 2.6 Sorted Set
-有序集，元素放入集合时还要提供该元素的分数。
+有序集，元素放入集合时还要提供该元素的分数，默认从小到大排列。
 * [ZRange](http://redis.readthedocs.org/en/latest/sorted_set/zrange.html)/[ZRevRange](http://redis.readthedocs.org/en/latest/sorted_set/zrevrange.html)，按排名的上下限返回元素，正数与倒数。
 * [ZRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrangebyscore.html)/[ZRevRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zrevrangebyscore.html)，按分数的上下限返回元素，正数与倒数。
 * [ZRemRangeByRank](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyrank.html)/[ZRemRangeByScore](http://redis.readthedocs.org/en/latest/sorted_set/zremrangebyscore.html)，按排名/按分数的上下限删除元素。
@@ -192,7 +192,7 @@ redis-benchmark -t SET -c 100 -n 10000000 -r 10000000 -d 256
 * [官方文档关于各种产生Latency的原因的详细分析] (http://www.redis.io/topics/latency), [中文版](http://www.oschina.net/translate/redis-latency-problems-troubleshooting)
 * 正视网络往返时间：    
   1.MSet/LPush/ZAdd等都支持一次输入多个Key。    
-  2.[PipeLining模式](http://www.redis.io/topics/pipelining) 可以一次输入多个指令。    
+  2.[PipeLining模式](http://www.redis.io/topics/pipelining) 可以一次输入多个指令。在Jedis的实现里，所有指令先在本地的buffer中存着，直到调用sync。   
   3.更快的是Lua Script模式，还可以包含逻辑，直接在服务端又get又set的，见2.8 Lua Script。
 * [发现执行缓慢的命令](http://redis.readthedocs.org/en/latest/server/slowlog.html)，可配置执行超过多少时间的指令算是缓慢指令(默认10毫秒，不含IO时间)，可以用slowlog get 指令查看(默认只保留最后的128条)。单线程的模型下，一个请求占掉10毫秒是件大事情，注意设置和显示的单位为微秒。
 * CPU永远是瓶颈，但top看到单个CPU 100%时，就是垂直扩展的时候了。
