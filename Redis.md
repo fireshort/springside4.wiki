@@ -435,11 +435,11 @@ Jedis的blocking pop函数，应用执行ExecutorService.shutdownNow()中断线�
 * Redis默认不对Client做Timeout处理，可以用timeout 项配置，但即使配了也不会非常精确。
 
 ## 8. Windows的版本
-Windows版本方便对应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，https://github.com/MSOpenTech/redis，但redis作者拒绝合并到master中，微软只好苦憋的时时人工同步。 目前的稳定版是2.6版本，支持Lua脚本。
+Windows版本方便对应用的本地开发调试，但Redis并没有提供，好在微软提供了一个依赖LibUV实现兼容的补丁，https://github.com/MSOpenTech/redis ，但redis作者拒绝合并到master中，微软只好苦憋的时时人工同步。 目前的稳定版是2.6版本，支持Lua脚本。
  
 因为github现在已经没有Download服务了，所以编译好的可执行文件藏在这里：
 * https://github.com/MSOpenTech/redis/tree/2.6/bin/release
-× https://github.com/msopenTech/redis/tree/2.8.4_msopen
+* https://github.com/MSOpenTech/redis/tree/2.8/bin/release
 
 ## 9. 单元测试、集成测试
 [NoSQL Unit](https://github.com/lordofthejars/nosql-unit) 是使用了Redis的项目的福音，它提供三个功能：
