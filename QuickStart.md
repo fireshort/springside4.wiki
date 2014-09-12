@@ -36,7 +36,7 @@
 ## Eclipse
 Eclipse需要安装[最新版的M2Eclipse插件](https://github.com/springside/springside4/wiki/Eclipse#21-m2eclipse)，点击File->Import->Maven->Existing Maven Projects, 选择SpringSide的根目录，选择底层的7个子项目。
 
-要在Eclipse里运行项目的话，推荐的做法是运行src/test/functional目录里面那个XXXServer.java，用嵌入式的Jetty启动项目。  
+要在Eclipse里运行项目的话，推荐的做法是运行src/test/java目录里面那个XXXServer.java，用嵌入式的Jetty启动项目。  
 要保证Eclipse使用的是JDK而不是JRE(Preference->Java->Install JREs)。  
 
 ## Production server and database
