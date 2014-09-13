@@ -15,5 +15,9 @@ git push origin :refs/tags/V4.0.0.GA
 ## Tips
 如果想提交空目录到仓库，可以放一个.gitkeep文件在里头。
 
+设置proxy，git config --global http.proxy http://proxy.yourname.com:8080
+
+取消Proxy， git config --global --unset http.proxy
+
 ## 资料
 * eBook: \<Version Control with Git, 2nd Edition\> 2012
