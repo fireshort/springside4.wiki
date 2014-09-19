@@ -4,6 +4,7 @@
 ### 1.1 资料
 * [\<The Little Redis Book\>](http://openmymind.net/2012/1/23/The-Little-Redis-Book/) ，最好的入门小册子，可以先于一切文档之前看，免费。
 * [作者Antirez的博客] (http://antirez.com/)，[Antirez维护的Redis推特](https://twitter.com/redisfeed)。
+* [Redis weekly] (http://redisweekly.com/) redis周报。
 * [Redis 命令中文版] (http://redis.readthedocs.org/en/latest/)， [huangz](http://weibo.com/huangz1990)同学的翻译，同时还有Redis官网几篇重要文档的翻译。
 * [Redis设计与实现](http://www.redisbook.com/en/latest/) ，又是huangz同学的巨作，深入了解内部实现机制。
 * [Redis 2.6源码中文注释版] (https://github.com/huangz1990/annotated_redis_source/) ，继续是huangz同学的大功德。
