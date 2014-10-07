@@ -1,10 +1,4 @@
-##4.2.2 继续八和九生版 --2014.2.21
-重新开始三周一个迭代的发布流程。
-
-*  #332 Jedis 目前的SentinelPool的健壮性不够，提交SpringSide自己的版本。
-*  #323 Logstash演示使用metrics和graphite插件，从业务日志分析metircs数据并提交到Graphite。
-*  三方类库升级到最新版
-*  一些细微的代码改动。
+4.2.1 之后版本的ChangeLog直接看[Release页面](https://github.com/springside/springside4/releases)
 
 ##4.2.1 八和九生版 --2014.1.26
 SpringSide的发布越来越有窦大仙的风格，东玩一下，西玩一下，《五鹊六雁》之后就是《八和九生》 
