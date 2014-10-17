@@ -15,17 +15,20 @@
   Java->Code Style->Formatter, 基于Eclipse-Buildin new 一个出来，设置Line Wrapping 和 Comments里的Line Width。    
   同时修改XML->XML Files->Editor。
 
-2.设置JavaDoc格式
+2.设置JavaDoc格式    
   依然是Java->Code Style->Formatter，在new出来的profile中，Comments里， 勾选Never Join lines，取消 New Line after @param tags
 
 3.import static org.junit.Assert.* 不会被解开成import static org.junit.Assert.Equal  
 修改Java->Code Style->Organize Import, 设置Number of static imports needed of * to 1.  
 单元测试中不愿意写Assert.equals()/Assert.isTrue(), 又不想一个个的import所有可能用到的assert函数时有用.
 
-4.设置Actions    
+4. assertThat()后自动提示引入org.assertj.core.api.Assertions.*    
+修改Java->Editor->Content Assist->Favorites, new Member, 增加 org.assertj.core.api.Assertions.assertThat
+
+5.设置Actions    
 Java -> Editor -> Save Actions，code style中勾选Use Blocks in if/while，钩选Convert For Loop to enhanced，钩选Use parenthese，取消Use Final Modifer where posibble。
 
-5.设置代码Warning
+6.设置代码Warning
 Java-> Compiler -> Errors/Warning
 * Code Style，选Parameter Assignment/Undocument empty block
 * Potential programming problems，选Possible boolean assignment/Empty Statement/Unused object alllocation/  Switch case fall through/ Missing synchronizied modifier on inherited method / Class override equals not hashcode
@@ -34,11 +37,11 @@ Java-> Compiler -> Errors/Warning
 * Generic Type，全部取消。
 * Null analysis, 选potential null access/redudant null check
 
-6.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
+7.XML取消掉必须有DTD的warning，XML->XML Files->Validation，将No gammer specied改为Ignore.
 
-7.(手工)设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
+8.(手工)设置Package Explorer展现，View Menu->Package presentation->Hierarchical.
 
-8.(手工)设置Console， 取消Limit Console Output.
+9.(手工)设置Console， 取消Limit Console Output.
 
 9.(手工)设置右下方的窗口，将用不上的窗口关掉，如properties, database exporler, snippets等。
 
