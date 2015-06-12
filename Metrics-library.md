@@ -27,7 +27,7 @@ Cassandra还用到了一个辅助项目[Metrics Reporter Config](https://github.
 ## 2. SpringSide改造
 结合[Statsd](https://github.com/etsy/statsd/)的做法，在Yammer Codahale Metircs的基础上重写，其实两者一个最核心的差别，就是Statsd有一个报告期的概念，每次报告生成后数据清零:
 
-* Reporter机制，所有Reporter可共用一个Scheduler，触发时计算一次metrics值的Snapshot，然后在各个reporter间共享。暂时没有了JMXReporter。
+* Reporter机制，所有Reporter可共用一个Scheduler，触发时计算一次metrics值的Snapshot，然后在各个reporter以及JMX Exporter， REST exporter间共享。
 * Counter和Meter合一，并且提供上一次report到现在的counter变化值和rate。
 * Histogram，去除了方差，而50%，75%, 90%, 95%, 98%, 99%, and 99.9%变成可配置多个任意值。基本数据只存储上一次report到现在的数据。目前算法是存储当前报告期内的所有数据进行计算，以后还可能支持设置采样算法，以及最大存储量限制，防止数量大过大时占用内存过多。
 * Graphite，改变原来每条记录flush()一次，学习Collectd的Graphite Reporter，尽量buffer到足够大再flush()以加强性能。
