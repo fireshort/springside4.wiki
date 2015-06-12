@@ -1,7 +1,7 @@
 ## 1.Yammer Codehale评测
 ### 1.1 简介
 堂堂Java界，只有一个[Yammer Codehale](http://metrics.codahale.com/)作为metrics库，其余就是不成熟的Netfilx
-Servo，以及JavaSimon, JaMon, Perf4j这些单调的更接近的Profiler。所以，Cassandra是用Yammer， Spring Boot里也是用Yammer。
+Servo，以及JavaSimon, JaMon, Perf4j这些单调的更接近于Profiler。所以，Cassandra是用Yammer， Spring Boot里也是用Yammer。
 
 Codehale有几种Metrics类型：
 * Counter，最单纯的Couter。
@@ -17,8 +17,8 @@ Cassandra还用到了一个辅助项目[Metrics Reporter Config](https://github.
 
 ### 1.2 缺点
 1. 很多数据并不是我们想要的，白白计算白白浪费性能，Meter经常性计算推导的1/5/15分钟平均TPS值有点浪费，影响traffic，
-又比如Hisogram，方差对一般人来说不敏感，50%，75%, 90%, 95%, 98%, 99%, and 99.9% 也是太多了，最好可以自行配置需要的数值。
-2. Meter里只有一个从服务启动到现在的Counter和Mean Rate，这种数据其实不能很好的解决服务重启以及Long值达到最大值等情况，其实更多情况需要的是StatsD那种每个报告期内的Counter的变化值和TPS。(当然，启动到现在的Counter和平均Rate可以作为一个辅助数据同时提供)
+又比如Hisogram，方差对一般人来说不敏感，”50%，75%, 90%, 95%, 98%, 99%, and 99.9% 都会小于某个值“ 也是太多了，最好可以自行配置需要的数值。
+2. Meter里只有一个从服务启动到现在的Counter和Mean Rate，以及推导出来的1/5/15分钟平均值。总Counter其实不能很好的解决服务重启以及Long值达到最大值等情况，其实更多情况需要的是StatsD那种每个报告期内的Counter的变化值和TPS。(当然，启动到现在的Counter和平均Rate可以作为一个辅助数据同时提供)
 
 3. 多种Reporter同时使用的话，ConsoleReporter计算一次值，GraphiteReporter再计算一次值。
 
