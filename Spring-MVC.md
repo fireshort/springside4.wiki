@@ -66,7 +66,7 @@
 ***
 
 ### 4.CheckBox/RadioButtons的绑定
-在采用ORM的应用中，如和绑定子对象到页面上，以及在表单提交时如何把checkbox的内容重新绑回父对象是一个头痛的问题。
+在采用ORM的应用中，如何绑定子对象到页面上，以及在表单提交时如何把checkbox的内容重新绑回父对象是一个头痛的问题。
 
 在showcase示例中，User-Role组合中的Role是一个对象而不是简单的枚举(对于简单的枚举，什么都不用做，直接用checkboxes的taglib就可以了。
 
